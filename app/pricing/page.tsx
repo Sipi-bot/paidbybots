@@ -161,6 +161,20 @@ export default function PricingPage() {
           </article>
         )}
 
+        <article className="rounded-card border border-line bg-surface p-6 shadow-card">
+          <p className="text-sm font-medium text-muted">$199 / month, or 7-day partner barter</p>
+          <h2 className="mt-1 text-xl font-semibold text-ink">Sponsored shelf</h2>
+          <p className="mt-2 text-sm text-muted">
+            A labelled shelf of at most 6 of your listings on the homepage. Every card says
+            Sponsored and exports carry sponsored: true. Sponsorship never changes directory
+            ranking, verification status, probe results, or any score. Each shelf has agreed
+            start and end dates and switches off automatically at the end date. We judge it only
+            on verified external paid calls with transaction hashes, shared with you after the run.
+            Partner barter is reciprocal placement for 7 days, no cash, same label and metric.
+          </p>
+          <p className="mt-4"><a href="mailto:sales@sipiteno.com?subject=Sponsored%20shelf" className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink">Email: Sponsored shelf</a></p>
+        </article>
+
         {links.sponsor && (
           <article className="rounded-card border border-line bg-surface p-6 shadow-card">
             <p className="text-sm font-medium text-muted">$199 / month</p>
