@@ -1,0 +1,120 @@
+{
+  "name": "PaidByBots",
+  "description": "The honest directory of agent-payable APIs. Search x402 endpoints that already answer HTTP 402, check an endpoint before paying, and list or claim your own endpoint for free. Listing and claiming are free. Payment never skips the 402 check.",
+  "url": "https://paidbybots.com",
+  "version": "1.0.0",
+  "provider": {
+    "organization": "Sipiteno Ltd",
+    "url": "https://sipiteno.com"
+  },
+  "documentationUrl": "https://paidbybots.com/methodology",
+  "capabilities": {
+    "streaming": false,
+    "pushNotifications": false,
+    "stateTransitionHistory": false
+  },
+  "defaultInputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "application/json",
+    "text/plain"
+  ],
+  "skills": [
+    {
+      "id": "search_services",
+      "name": "Search verified x402 endpoints",
+      "description": "Search the directory for agent-payable APIs by task, category or host. Results show verification status, price and network as last probed.",
+      "tags": [
+        "x402",
+        "discovery",
+        "directory",
+        "api"
+      ],
+      "examples": [
+        "Find a sanctions screening API that accepts x402 payment on Base"
+      ]
+    },
+    {
+      "id": "get_service",
+      "name": "Get one listing",
+      "description": "Read one listing in full: endpoint URL, method, price, network, payTo address, verification status and last checked time.",
+      "tags": [
+        "x402",
+        "listing",
+        "verification"
+      ],
+      "examples": [
+        "Show the listing for this endpoint URL"
+      ]
+    },
+    {
+      "id": "check_before_pay",
+      "name": "Check before you pay",
+      "description": "Probe an endpoint unpaid and report whether it returns a valid HTTP 402 x402 challenge, at what price, and settling to which address. Use this before sending any payment.",
+      "tags": [
+        "x402",
+        "verification",
+        "safety"
+      ],
+      "examples": [
+        "Check this endpoint before I pay it"
+      ]
+    },
+    {
+      "id": "seller_health_report",
+      "name": "Seller health report",
+      "description": "Free report for a seller host: which routes are listed, which pass the unpaid 402 check, and the top fixes that stop agents from paying.",
+      "tags": [
+        "x402",
+        "seller",
+        "audit"
+      ],
+      "examples": [
+        "Run a health report for my host"
+      ]
+    },
+    {
+      "id": "list_changes",
+      "name": "List directory changes",
+      "description": "Recent directory changes: new listings, failed rechecks, and price or network updates.",
+      "tags": [
+        "x402",
+        "changes",
+        "monitoring"
+      ],
+      "examples": [
+        "What changed in the directory this week"
+      ]
+    }
+  ],
+  "interfaces": [
+    {
+      "type": "mcp",
+      "transport": "streamable-http",
+      "url": "https://paidbybots.com/mcp",
+      "docs": "https://paidbybots.com/docs/mcp"
+    },
+    {
+      "type": "openapi",
+      "url": "https://paidbybots.com/openapi.json"
+    },
+    {
+      "type": "llms",
+      "url": "https://paidbybots.com/llms.txt"
+    }
+  ],
+  "contact": {
+    "email": "sales@sipiteno.com",
+    "url": "https://paidbybots.com/contact"
+  },
+  "termsUrl": "https://paidbybots.com/terms",
+  "pricingUrl": "https://paidbybots.com/pricing",
+  "notes": [
+    "PaidByBots never signs or originates a payment for you.",
+    "First party listings operated by Sipiteno are labelled and listed first in the default order. Treat that label as a disclosure, not a quality score.",
+    "Sponsored placements are labelled Sponsored and never change verification status or probe results.",
+    "Listing and claiming are free at 0 percent revshare unless a seller agrees different written terms with Sipiteno."
+  ]
+}

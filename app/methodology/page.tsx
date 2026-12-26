@@ -312,6 +312,57 @@ export default function MethodologyPage() {
             <li>IP addresses of probe infrastructure (security)</li>
           </ul>
 
+
+          <h2>How verification works</h2>
+          <p>
+            We probe an endpoint unpaid, with a valid example input where the manifest or listing
+            provides one. A listing earns Verified 402 only when the probe returns HTTP 402 with a
+            parseable x402 challenge that states price, network and payTo address. A probe proves
+            that at probe time the endpoint asked for payment correctly. It does not prove the paid
+            response is correct, useful or worth the price.
+          </p>
+
+          <h2>Invalid input and 400 responses</h2>
+          <p>
+            Some endpoints return HTTP 400 for invalid input and HTTP 402 for valid unpaid input.
+            Our verifier probes with valid example input, so a correct 400 for empty or malformed
+            requests does not fail verification. Generic agent clients may still stop at the first
+            400 they see, which is why a recovery path in the 400 body matters for sales.
+          </p>
+
+          <h2>Headers</h2>
+          <p>
+            We parse the payment challenge from the response body and from payment headers. Sellers
+            should send one clear challenge that agrees in every place it appears: same version,
+            same price, same network, same payTo address. If the header says one x402 version and
+            the body says another, we flag the mismatch in the health report.
+          </p>
+
+          <h2>Sample size and cutoffs</h2>
+          <p>
+            Directory counts change as probes run. Any count we publish is a snapshot at a stated
+            time, not a permanent total. Health reports state how many routes were probed, how
+            many passed, and which routes failed, so a seller can reproduce the result route by
+            route.
+          </p>
+
+          <h2>Re-verification</h2>
+          <p>
+            Free submissions join the regular probe queue. After a seller fixes an endpoint,
+            re-verification is free: reply to the health report thread or resubmit the route, and
+            we re-probe and update the listing. Paid Fast-Track buys an immediate probe. It does
+            not buy a pass.
+          </p>
+
+          <h2>Sponsored placements</h2>
+          <p>
+            Sponsored placements are labelled Sponsored on the card and in machine readable exports
+            with sponsored set to true. Sponsorship never changes verification status, probe
+            results or any score. A sponsored endpoint that fails its check shows the failing
+            status like any other listing. First party Sipiteno listings are labelled as operated
+            by Sipiteno and are not sold as sponsored slots.
+          </p>
+
           <h2>Related Pages</h2>
           <ul>
             <li><Link href="/terms" className="text-blue-600 hover:underline">Terms of Service</Link> - Legal disclaimers and warranties</li>

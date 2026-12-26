@@ -152,12 +152,23 @@ const signature = await signer.signMessage(message);
 
           <h2>What Happens After Claiming</h2>
           <ul>
-            <li><strong>Dashboard access:</strong> Edit your listing anytime</li>
+            <li><strong>Listing control:</strong> Your verified claim is recorded and your edits take priority over imported data. There is no seller dashboard today, and claiming does not unlock one.</li>
             <li><strong>Verification badge:</strong> Shows "Claimed by owner"</li>
             <li><strong>Price updates:</strong> Change pricing when your endpoint changes</li>
-            <li><strong>Statistics:</strong> See how many agents discovered you</li>
+            <li><strong>Statistics, honestly:</strong> Public listing pages show verification status, price and last checked time. They do not show call counts, discovery counts or revenue, and claiming does not promise them.</li>
             <li><strong>Optional paid services:</strong> Fast-Track and Launch Boost are listed on <Link href="/pricing">/pricing</Link>. Claiming stays free.</li>
           </ul>
+
+
+          <h2>Already listed? Watch the money, not the wallet</h2>
+          <p>
+            Public listing pages show verification status, price and last checked time. They do not
+            show call counts or revenue. Seller Paid Call Watch at $29 per month pilot sends an
+            alert when a verified external paid call settles to your address, with the tx hash, and
+            an alert when a listing stops passing its check, with the exact failing route. Details
+            are on the <Link href="/pricing">pricing page</Link>. Watch does not guarantee paid
+            calls and does not change ranking or verification.
+          </p>
 
           <h2>Claiming Imported Listings</h2>
           <p>
