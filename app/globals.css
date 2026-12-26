@@ -1,0 +1,182 @@
+@import "tailwindcss";
+
+:root {
+  --canvas: #f3f5fb;
+  --surface: #ffffff;
+  --ink: #14182b;
+  --muted: #3c4662;
+  --faint: #4d5770;
+  --line: #d5dce8;
+  --accent: #0f766e;
+  --accent-ink: #ffffff;
+  --accent-soft: #d1fae5;
+  --accent-soft-ink: #064e3b;
+  --warm: #9a3412;
+  --warm-ink: #ffffff;
+  --warm-soft: #ffedd5;
+  --warm-soft-ink: #7c2d12;
+  --danger: #9f1239;
+  --danger-soft: #ffe4e6;
+  --warn: #92400e;
+  --warn-soft: #fef3c7;
+  --shadow: 0 1px 2px rgb(20 24 43 / 0.06), 0 10px 28px rgb(20 24 43 / 0.06);
+  --radius: 14px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --canvas: #0c1020;
+  --surface: #171d31;
+  --ink: #eef2ff;
+  --muted: #c9d2e8;
+  --faint: #b3bdd4;
+  --line: #313a56;
+  --accent: #5eead4;
+  --accent-ink: #042f2e;
+  --accent-soft: #134e4a;
+  --accent-soft-ink: #ccfbf1;
+  --warm: #fdba74;
+  --warm-ink: #431407;
+  --warm-soft: #7c2d12;
+  --warm-soft-ink: #ffedd5;
+  --danger: #fda4af;
+  --danger-soft: #4c0519;
+  --warn: #fcd34d;
+  --warn-soft: #451a03;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px rgb(0 0 0 / 0.28);
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --canvas: #0c1020;
+    --surface: #171d31;
+    --ink: #eef2ff;
+    --muted: #c9d2e8;
+    --faint: #b3bdd4;
+    --line: #313a56;
+    --accent: #5eead4;
+    --accent-ink: #042f2e;
+    --accent-soft: #134e4a;
+    --accent-soft-ink: #ccfbf1;
+    --warm: #fdba74;
+    --warm-ink: #431407;
+    --warm-soft: #7c2d12;
+    --warm-soft-ink: #ffedd5;
+    --danger: #fda4af;
+    --danger-soft: #4c0519;
+    --warn: #fcd34d;
+    --warn-soft: #451a03;
+    --shadow: 0 1px 2px rgb(0 0 0 / 0.35), 0 12px 32px rgb(0 0 0 / 0.28);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-soft-ink: var(--accent-soft-ink);
+  --color-warm: var(--warm);
+  --color-warm-ink: var(--warm-ink);
+  --color-warm-soft: var(--warm-soft);
+  --color-warm-soft-ink: var(--warm-soft-ink);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --radius-card: var(--radius);
+  --shadow-card: var(--shadow);
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+:focus-visible {
+  outline: 2px solid var(--warm);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lift {
+    transition: transform 160ms ease, box-shadow 160ms ease;
+  }
+
+  .lift:hover {
+    transform: translateY(-2px);
+  }
+}
+
+#directory {
+  scroll-margin-top: 5rem;
+}
+
+/* Pages that still use the earlier gray utilities stay readable in dark mode. */
+:root[data-theme="dark"] .bg-white {
+  background-color: var(--surface);
+}
+:root[data-theme="dark"] .bg-gray-50,
+:root[data-theme="dark"] .bg-gray-100,
+:root[data-theme="dark"] .hover\:bg-gray-50:hover {
+  background-color: var(--canvas);
+}
+:root[data-theme="dark"] .text-gray-900,
+:root[data-theme="dark"] .text-gray-800 {
+  color: var(--ink);
+}
+:root[data-theme="dark"] .text-gray-700,
+:root[data-theme="dark"] .text-gray-600,
+:root[data-theme="dark"] .text-gray-500 {
+  color: var(--muted);
+}
+:root[data-theme="dark"] .border-gray-200,
+:root[data-theme="dark"] .border-gray-300 {
+  border-color: var(--line);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .bg-white {
+    background-color: var(--surface);
+  }
+  :root:not([data-theme="light"]) .bg-gray-50,
+  :root:not([data-theme="light"]) .bg-gray-100,
+  :root:not([data-theme="light"]) .hover\:bg-gray-50:hover {
+    background-color: var(--canvas);
+  }
+  :root:not([data-theme="light"]) .text-gray-900,
+  :root:not([data-theme="light"]) .text-gray-800 {
+    color: var(--ink);
+  }
+  :root:not([data-theme="light"]) .text-gray-700,
+  :root:not([data-theme="light"]) .text-gray-600,
+  :root:not([data-theme="light"]) .text-gray-500 {
+    color: var(--muted);
+  }
+  :root:not([data-theme="light"]) .border-gray-200,
+  :root:not([data-theme="light"]) .border-gray-300 {
+    border-color: var(--line);
+  }
+}

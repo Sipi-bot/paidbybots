@@ -1,0 +1,14 @@
+.git
+.github
+.next
+node_modules
+coverage
+.vercel
+__tests__
+*.db
+*.db-journal
+.env
+.env.*
+*.tsbuildinfo
+test-results.json
+npm-debug.log*

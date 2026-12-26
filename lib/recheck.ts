@@ -1,0 +1,279 @@
+import { isFreeListingKind, LIVE_FREE_STATUS, publicListingWhere } from '@/lib/listing-kind';
+import { newProbeQueueWhere, PROBE_CRON_INTERVAL_MINUTES } from '@/lib/probe-queue';
+import { isTestnetNetwork, type ProbeResult } from '@/lib/x402-probe';
+
+export type RecheckRow = {
+  id: string;
+  endpointUrl: string;
+  category: string | null;
+  checkStatus: string | null;
+  operatorType: string;
+  verified402: boolean;
+  lastCheckedAt: Date | null;
+  listingKind?: string | null;
+  method?: string | null;
+};
+
+export type RecheckProbeResult = {
+  success: boolean;
+  status: string;
+  message: string;
+  paymentRequirements?: ProbeResult['paymentRequirements'];
+  x402Version?: string;
+  methodUsed?: string;
+};
+
+export type RecheckConfig = {
+  newBatch: number;
+  failedBatch: number;
+  verifiedBatch: number;
+  timeBudgetMs: number;
+  failedRetryMs: number;
+  concurrency: number;
+};
+
+type RecheckDb = {
+  listing: {
+    findMany: (args: {
+      where: Record<string, unknown>;
+      orderBy: Record<string, 'asc' | 'desc'>;
+      take: number;
+    }) => Promise<RecheckRow[]>;
+    update: (args: { where: { id: string }; data: Record<string, unknown> }) => Promise<unknown>;
+  };
+};
+
+/** Public catalog size the verified recheck cadence is sized for. */
+export const VERIFIED_RECHECK_CATALOG_SIZE = 9_329;
+/** Every public verified or live-free row should be probed at least this often. */
+export const VERIFIED_RECHECK_TARGET_HOURS = 48;
+
+const DEFAULTS: RecheckConfig = {
+  newBatch: 25,
+  failedBatch: 5,
+  // 60 public rows every 15 minutes covers 9,329 rows in 39 hours, inside the 48-hour target.
+  verifiedBatch: 60,
+  timeBudgetMs: 52_000,
+  failedRetryMs: 24 * 60 * 60 * 1000,
+  concurrency: 8,
+};
+
+export type VerifiedRecheckCadence = {
+  catalogSize: number;
+  verifiedBatch: number;
+  intervalMinutes: number;
+  targetHours: number;
+  runsPerTarget: number;
+  capacityPerTarget: number;
+  cycleRuns: number;
+  maxStalenessMinutes: number;
+  maxStalenessHours: number;
+  coversTarget: boolean;
+};
+
+export function verifiedRecheckCadence(
+  catalogSize: number,
+  verifiedBatch: number,
+  intervalMinutes = PROBE_CRON_INTERVAL_MINUTES,
+  targetHours = VERIFIED_RECHECK_TARGET_HOURS
+): VerifiedRecheckCadence {
+  const safeCatalog = Number.isFinite(catalogSize) && catalogSize > 0 ? Math.floor(catalogSize) : 0;
+  const safeBatch = Number.isFinite(verifiedBatch) && verifiedBatch > 0 ? Math.floor(verifiedBatch) : 1;
+  const safeInterval = Number.isFinite(intervalMinutes) && intervalMinutes > 0 ? Math.floor(intervalMinutes) : 1;
+  const safeTarget = Number.isFinite(targetHours) && targetHours > 0 ? targetHours : VERIFIED_RECHECK_TARGET_HOURS;
+  const runsPerTarget = Math.floor((safeTarget * 60) / safeInterval);
+  const capacityPerTarget = runsPerTarget * safeBatch;
+  const cycleRuns = safeCatalog === 0 ? 0 : Math.ceil(safeCatalog / safeBatch);
+  const maxStalenessMinutes = cycleRuns * safeInterval;
+  return {
+    catalogSize: safeCatalog,
+    verifiedBatch: safeBatch,
+    intervalMinutes: safeInterval,
+    targetHours: safeTarget,
+    runsPerTarget,
+    capacityPerTarget,
+    cycleRuns,
+    maxStalenessMinutes,
+    maxStalenessHours: maxStalenessMinutes / 60,
+    coversTarget: capacityPerTarget >= safeCatalog && maxStalenessMinutes <= safeTarget * 60,
+  };
+}
+
+function positiveInt(value: string | undefined, fallback: number): number {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 1) return fallback;
+  return Math.floor(parsed);
+}
+
+export function recheckConfig(env: NodeJS.ProcessEnv = process.env): RecheckConfig {
+  return {
+    newBatch: positiveInt(env.RECHECK_NEW_BATCH, DEFAULTS.newBatch),
+    failedBatch: positiveInt(env.RECHECK_FAILED_BATCH, DEFAULTS.failedBatch),
+    verifiedBatch: positiveInt(env.RECHECK_VERIFIED_BATCH, DEFAULTS.verifiedBatch),
+    timeBudgetMs: positiveInt(env.RECHECK_TIME_BUDGET_MS, DEFAULTS.timeBudgetMs),
+    failedRetryMs: positiveInt(env.RECHECK_FAILED_RETRY_HOURS, 24) * 60 * 60 * 1000,
+    concurrency: DEFAULTS.concurrency,
+  };
+}
+
+export function notMcp(category: string | null): boolean {
+  return category !== 'mcp';
+}
+
+function skipImportedMcp(listing: RecheckRow): boolean {
+  if (isFreeListingKind(listing.listingKind)) return false;
+  // Paid MCP endpoints can charge inside JSON-RPC. Keep probing x402 rows even when category is mcp.
+  if (listing.listingKind === 'x402' || !listing.listingKind) return false;
+  return !notMcp(listing.category);
+}
+
+export function includeInRecheck(
+  listing: RecheckRow,
+  kind: 'new' | 'failed' | 'verified',
+  now: Date,
+  failedRetryMs: number
+): boolean {
+  if (skipImportedMcp(listing) || listing.checkStatus === 'service_level') return false;
+  if (kind === 'new') {
+    return listing.operatorType === 'third_party' && listing.checkStatus === 'not_probed';
+  }
+  if (kind === 'failed') {
+    if (listing.operatorType !== 'third_party') return false;
+    if (listing.checkStatus !== 'invalid' && listing.checkStatus !== 'error') return false;
+    if (!listing.lastCheckedAt) return true;
+    return now.getTime() - listing.lastCheckedAt.getTime() >= failedRetryMs;
+  }
+  if (isFreeListingKind(listing.listingKind)) return listing.checkStatus === LIVE_FREE_STATUS;
+  return listing.verified402 === true;
+}
+
+async function mapPool<T>(items: T[], concurrency: number, worker: (item: T) => Promise<void>) {
+  if (items.length === 0) return;
+  let index = 0;
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, async () => {
+    while (index < items.length) {
+      const current = index;
+      index += 1;
+      if (current >= items.length) return;
+      await worker(items[current]);
+    }
+  });
+  await Promise.all(workers);
+}
+
+export function failedRecheckWhere(now: Date, failedRetryMs: number): Record<string, unknown> {
+  return {
+    operatorType: 'third_party',
+    checkStatus: { in: ['invalid', 'error'] },
+    lastCheckedAt: { lt: new Date(now.getTime() - failedRetryMs) },
+    OR: [
+      { listingKind: { in: ['mcp_free', 'api_free'] } },
+      { listingKind: 'x402' },
+    ],
+  };
+}
+
+export async function runRecheck(options: {
+  db: RecheckDb;
+  probe: (listing: RecheckRow) => Promise<RecheckProbeResult>;
+  now?: Date;
+  config?: Partial<RecheckConfig>;
+  clock?: () => number;
+}): Promise<{ checked: number; skipped: number; results: Array<{ id: string; endpointUrl: string; status: string; verified402: boolean }> }> {
+  const config = { ...recheckConfig(), ...options.config };
+  const now = options.now ?? new Date();
+  const clock = options.clock ?? Date.now;
+  const deadline = clock() + config.timeBudgetMs;
+
+  const [freshRows, failedRows, verifiedRows] = await Promise.all([
+    options.db.listing.findMany({
+      where: newProbeQueueWhere(),
+      orderBy: { observedAt: 'asc' },
+      take: config.newBatch,
+    }),
+    options.db.listing.findMany({
+      where: failedRecheckWhere(now, config.failedRetryMs),
+      orderBy: { lastCheckedAt: 'asc' },
+      take: config.failedBatch,
+    }),
+    options.db.listing.findMany({
+      where: publicListingWhere() as Record<string, unknown>,
+      orderBy: { lastCheckedAt: 'asc' },
+      take: config.verifiedBatch,
+    }),
+  ]);
+  const fresh = freshRows.filter((row) => includeInRecheck(row, 'new', now, config.failedRetryMs)).slice(0, config.newBatch);
+  const failed = failedRows.filter((row) => includeInRecheck(row, 'failed', now, config.failedRetryMs)).slice(0, config.failedBatch);
+  const verified = verifiedRows.filter((row) => includeInRecheck(row, 'verified', now, config.failedRetryMs)).slice(0, config.verifiedBatch);
+
+  const seen = new Set<string>();
+  const queue: Array<{ row: RecheckRow; kind: 'new' | 'failed' | 'verified' }> = [];
+  // New submissions stay first. Verified rows run before failed retries so a tight
+  // time budget cannot starve the 48-hour public recheck cycle.
+  for (const [kind, rows] of [['new', fresh], ['verified', verified], ['failed', failed]] as const) {
+    for (const row of rows) {
+      if (seen.has(row.id) || !includeInRecheck(row, kind, now, config.failedRetryMs)) continue;
+      seen.add(row.id);
+      queue.push({ row, kind });
+    }
+  }
+
+  const results: Array<{ id: string; endpointUrl: string; status: string; verified402: boolean }> = [];
+  let skipped = 0;
+  await mapPool(queue, config.concurrency, async ({ row }) => {
+    if (clock() >= deadline) {
+      skipped += 1;
+      return;
+    }
+    const probeResult = await options.probe(row);
+    const checkedAt = new Date();
+    if (isFreeListingKind(row.listingKind)) {
+      await options.db.listing.update({
+        where: { id: row.id },
+        data: {
+          lastCheckedAt: checkedAt,
+          checkStatus: probeResult.success ? LIVE_FREE_STATUS : probeResult.status,
+          checkMessage: probeResult.message,
+          verified402: false,
+        },
+      });
+      results.push({
+        id: row.id,
+        endpointUrl: row.endpointUrl,
+        status: probeResult.success ? LIVE_FREE_STATUS : probeResult.status,
+        verified402: false,
+      });
+      return;
+    }
+    const terms = probeResult.success ? probeResult.paymentRequirements : undefined;
+    const mainnet = terms ? !isTestnetNetwork(terms.network) : false;
+    await options.db.listing.update({
+      where: { id: row.id },
+      data: {
+        lastCheckedAt: checkedAt,
+        checkStatus: probeResult.status,
+        checkMessage: probeResult.message,
+        verified402: probeResult.success && mainnet,
+        ...(terms && mainnet
+          ? {
+              priceUsd: terms.price,
+              priceAtomic: terms.priceAtomic,
+              asset: terms.asset,
+              network: terms.network,
+              payTo: terms.payTo,
+              x402Version: probeResult.x402Version,
+              ...(probeResult.methodUsed === 'mcp-jsonrpc' ? { method: 'mcp-jsonrpc' } : {}),
+            }
+          : {}),
+      },
+    });
+    results.push({
+      id: row.id,
+      endpointUrl: row.endpointUrl,
+      status: probeResult.status,
+      verified402: probeResult.success,
+    });
+  });
+
+  return { checked: results.length, skipped, results };
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "endpointUrl": "https://api.example-sipiteno.com/weather/v1",
+    "name": "Example Weather API",
+    "description": "Real-time weather data for cities worldwide. Example data only - replace with actual endpoints.",
+    "category": "Weather",
+    "price": "0.001",
+    "asset": "USDC",
+    "network": "base",
+    "payTo": "0x1234567890123456789012345678901234567890",
+    "sellerName": "Sipiteno Ltd",
+    "sellerContact": "example@sipiteno.com",
+    "sellerWebsite": "https://sipiteno.com",
+    "operatorOwned": true
+  },
+  {
+    "endpointUrl": "https://api.example-sipiteno.com/crypto-prices/v1",
+    "name": "Example Crypto Prices API",
+    "description": "Real-time cryptocurrency prices and market data. Example data only - replace with actual endpoints.",
+    "category": "Finance",
+    "price": "0.002",
+    "asset": "USDC",
+    "network": "base",
+    "payTo": "0x1234567890123456789012345678901234567890",
+    "sellerName": "Sipiteno Ltd",
+    "sellerContact": "example@sipiteno.com",
+    "sellerWebsite": "https://sipiteno.com",
+    "operatorOwned": true
+  },
+  {
+    "endpointUrl": "https://api.example-sipiteno.com/sentiment/v1",
+    "name": "Example Sentiment Analysis API",
+    "description": "AI-powered sentiment analysis for text. Example data only - replace with actual endpoints.",
+    "category": "AI",
+    "price": "0.005",
+    "asset": "USDC",
+    "network": "base",
+    "payTo": "0x1234567890123456789012345678901234567890",
+    "sellerName": "Sipiteno Ltd",
+    "sellerContact": "example@sipiteno.com",
+    "sellerWebsite": "https://sipiteno.com",
+    "operatorOwned": true
+  }
+]

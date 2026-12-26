@@ -1,0 +1,92 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { logRequest } from '@/lib/access-log';
+import { prisma } from '@/lib/db';
+import { directoryOrderBy } from '@/lib/ranking';
+import { siteOrigin } from '@/lib/discovery-docs';
+import { fastTrackDiscoveryItem, fastTrackMatchesQuery } from '@/lib/fast-track';
+import { bazaarListingFields } from '@/lib/bazaar-listing';
+import { publicListingAnd } from '@/lib/listing-kind';
+import { BAZAAR_DOCUMENT_VERSION } from '@/lib/x402-version';
+
+// Implements Bazaar-compatible /discovery/search endpoint
+// Spec: https://github.com/x402-foundation/x402/blob/main/specs/extensions/bazaar.md
+
+export async function GET(request: NextRequest) {
+  await logRequest(request, { path: '/discovery/search', channel: 'rest' });
+  try {
+    const { searchParams } = new URL(request.url);
+    
+    const query = searchParams.get('q') || searchParams.get('query') || '';
+    const limit = Math.min(parseInt(searchParams.get('limit') || '50'), 500);
+    const cursor = searchParams.get('cursor');
+    
+    if (!query) {
+      return NextResponse.json(
+        { error: 'Query parameter required' },
+        { status: 400 }
+      );
+    }
+    
+    // Parse cursor (offset)
+    const offset = cursor ? parseInt(cursor) : 0;
+    
+    const where = publicListingAnd({
+      OR: [
+        { name: { contains: query } },
+        { description: { contains: query } },
+        { endpointUrl: { contains: query } },
+        { category: { contains: query } },
+      ],
+    });
+    
+    // Get results
+    const listings = await prisma.listing.findMany({
+      where,
+      orderBy: directoryOrderBy(),
+      take: limit + 1, // Get one extra to check if there are more
+      skip: offset,
+    });
+    
+    const hasMore = listings.length > limit;
+    const results = listings.slice(0, limit);
+    
+    // Transform to Bazaar search format
+    const resources = results.map(listing => ({
+      ...bazaarListingFields(listing),
+      operator_type: listing.operatorType,
+      sponsored: listing.sponsored && listing.operatorType !== 'first_party' && process.env.ENABLE_FEATURED === 'true' ? true : undefined,
+      ...(listing.source
+        ? {
+            source: {
+              type: listing.source,
+              license: listing.sourceLicense || null,
+              url: listing.sourceUrl || null,
+            },
+          }
+        : {}),
+    }));
+    
+    if (offset === 0 && fastTrackMatchesQuery(query)) {
+      resources.unshift(fastTrackDiscoveryItem(siteOrigin()));
+      if (resources.length > limit) resources.pop();
+    }
+
+    const response: any = {
+      x402Version: BAZAAR_DOCUMENT_VERSION,
+      resources,
+      partialResults: false, // We search our full catalog
+      pagination: {
+        limit,
+        cursor: hasMore ? String(offset + limit) : null,
+      },
+    };
+    
+    return NextResponse.json(response);
+  } catch (error) {
+    console.error('Discovery search error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}

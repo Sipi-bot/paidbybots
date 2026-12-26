@@ -1,0 +1,138 @@
+import { NextResponse } from 'next/server';
+import { prisma } from '@/lib/db';
+import { getPublicStats, type StatsDb } from '@/lib/stats';
+import { licencePlainLines } from '@/lib/third-party-licences';
+import { publicListingAnd } from '@/lib/listing-kind';
+
+export async function GET() {
+  try {
+    const stats = await getPublicStats(prisma as unknown as StatsDb);
+    const categories = await prisma.listing.groupBy({
+      by: ['category'],
+      where: publicListingAnd({ NOT: { category: null } }),
+      _count: { _all: true },
+    });
+    const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://paidbybots.com';
+    const siteName = process.env.NEXT_PUBLIC_SITE_NAME || 'PaidByBots';
+    const verified = stats.listings.verified402;
+    const firstPartyCount = stats.listings.firstParty;
+    const thirdPartyCount = stats.listings.thirdParty;
+
+    // Generate llms.txt format
+    let content = `# ${siteName}
+
+Get paid by bots: the honest directory of agent-payable APIs.
+
+This directory lists verified paid API endpoints that use the x402 protocol.
+x402 endpoints require payment (usually in USDC on Base) before delivering data.
+Free MCP servers and free or keyed APIs can also be listed with a free label, not a Verified 402 badge.
+Paid MCP servers that charge with x402 inside JSON-RPC (HTTP 200 plus a payment challenge) are listed as paid x402 (MCP).
+
+## Discovery Endpoints
+
+For programmatic access, use these machine-readable formats:
+
+- Bazaar-compatible API: ${siteUrl}/discovery/resources and /discovery/search
+- MCP server: ${siteUrl}/mcp
+- OpenAPI 3.1: ${siteUrl}/openapi.json
+- JSON catalog (CC BY 4.0), paged with limit and offset, first-party rows first: ${siteUrl}/api/catalog?limit=1000&offset=0
+- Well-known file: ${siteUrl}/.well-known/x402
+- ARD format: ${siteUrl}/.well-known/ard.json
+- API catalog: ${siteUrl}/.well-known/api-catalog
+- SKILL.md: ${siteUrl}/SKILL.md
+
+## About
+
+- Directory: ${siteUrl}
+- Operator: ${process.env.NEXT_PUBLIC_COMPANY_NAME || 'Sipiteno Ltd'}
+- Location: ${process.env.NEXT_PUBLIC_COMPANY_LOCATION || 'Larnaca, Cyprus'}
+- Contact: ${process.env.NEXT_PUBLIC_CONTACT_EMAIL || '[contact email]'}
+
+## Conflict of Interest Disclosure
+
+This directory is operated by an entity that also operates paid endpoints. First-party endpoints are:
+- Clearly marked with operator_type: "first_party"
+- Excluded from featured/sponsored slots
+- Listed first in the default directory order (disclosed), with no other ranking advantage
+- Subject to the same rules as all other listings
+
+See ${siteUrl}/conflict-of-interest for full details.
+
+First-party share: ${stats.listings.firstPartyShare}% of all rows (${firstPartyCount} first-party, ${thirdPartyCount} third-party). Counts match ${siteUrl}/stats.
+
+## Trademarks
+
+x402 and the x402 logo design are trademarks of LF Projects, LLC.
+This service is not affiliated with the x402 Foundation, Coinbase or the Linux Foundation.
+
+## Data Sources & Attribution
+
+Listings come from:
+- Direct seller submissions
+- Sellers' own published discovery files (OpenAPI, .well-known/x402)
+- x402 List (CC BY 4.0) - https://x402-list.com
+- nohumans.directory (CC BY 4.0) - https://nohumans.directory
+- MCP Registry (CC0) - https://modelcontextprotocol.io/registry
+${licencePlainLines().join('\n')}
+
+Full attribution: ${siteUrl}/attribution
+
+## Statistics
+
+- Total verified endpoints: ${verified}
+- First-party rows: ${firstPartyCount}
+- Third-party rows: ${thirdPartyCount}
+- Categories: ${categories.length}
+
+## Categories
+
+${categories.map((row) => `- ${row.category}: ${row._count._all} verified endpoints`).join('\n')}
+
+## Submission
+
+Submit your endpoint at ${siteUrl}/submit
+- Free submission with automated verification
+- Claim a listing for free at ${siteUrl}/claim
+- Pricing for optional paid services: ${siteUrl}/pricing
+- Verified x402 Market Dataset: ${siteUrl}/dataset
+- One-click removal honored within 72 hours
+- Longer machine-readable copy: ${siteUrl}/llms-full.txt
+- Check an endpoint without paying: ${siteUrl}/check
+- Free x402 seller health report: ${siteUrl}/health
+- MCP client setup: ${siteUrl}/docs/mcp
+- Partner revshare attribution: ${siteUrl}/docs/partners
+
+## For AI Agents
+
+Use our Bazaar-compatible API or MCP server for programmatic access.
+Each listing includes complete payment requirements in CAIP-2 format.
+
+Key fields:
+- resource: The API endpoint URL
+- accepts[]: Payment options with network (CAIP-2), asset, amount (atomic), payTo
+- operator_type: "first_party" or "third_party"
+- sponsored: Present and true for paid placements
+- source: Where the listing came from, with license
+
+Machine-readable formats are designed for SDK clients and agent frameworks.
+See ${siteUrl}/SKILL.md for integration guide.
+
+## Legal
+
+- Privacy: ${siteUrl}/privacy
+- Terms: ${siteUrl}/terms
+- Acceptable use: ${siteUrl}/acceptable-use
+- Methodology: ${siteUrl}/methodology
+- Imprint: ${siteUrl}/imprint
+`;
+
+    return new NextResponse(content, {
+      headers: {
+        'Content-Type': 'text/plain; charset=utf-8',
+      },
+    });
+  } catch (error) {
+    console.error('llms.txt error:', error);
+    return new NextResponse('Error generating llms.txt', { status: 500 });
+  }
+}

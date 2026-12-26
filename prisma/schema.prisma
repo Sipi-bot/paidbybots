@@ -1,0 +1,252 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model Listing {
+  id              String   @id @default(cuid())
+  endpointUrl     String   @unique
+  method          String   @default("GET") // HTTP method
+  name            String?
+  description     String?
+  category        String?
+  
+  // x402 payment details (atomic amounts)
+  priceUsd        String?  // USD decimal e.g. "0.01"
+  priceAtomic     String?  // Atomic units e.g. "10000" for 0.01 USDC
+  asset           String?  // e.g. "USDC"
+  network         String?  // CAIP-2 format e.g. "eip155:8453"
+  payTo           String?  // wallet address (lowercase)
+  scheme          String?  // e.g. "erc20"
+  x402Version     String?  // "v1" or "v2"
+  
+  // Operator classification
+  operatorType    String   @default("third_party") // "first_party" or "third_party"
+  
+  // Source and licensing
+  source          String?  // "seller_submission", "x402_list", "nohumans", "mcp_registry", "origin_file", "open402", "allagents", "pay_skills"
+  sourceLicense   String?  // "CC BY 4.0", "CC0", "Public"
+  sourceUrl       String?  // Attribution URL
+  additionalSources String? // other catalogs that also list this endpoint, comma-separated
+  
+  // Claim status
+  claimed         Boolean  @default(false)
+  claimedAt       DateTime?
+  claimMethod     String?  // "well_known_file", "dns_txt", "eip191_signature"
+  claimProof      String?  // Proof data
+  
+  // Seller info (only from claims, never from imports)
+  sellerContact   String?
+  sellerWebsite   String?
+  
+  // Legal readiness
+  termsUrl        String?
+  privacyUrl      String?
+  contactEmail    String?  // Never stored from imports
+  sanctionsScreen DateTime? // Last OFAC/EU check
+  sanctionsPass   Boolean?
+  
+  // Discovery files present
+  hasOpenapi      Boolean  @default(false)
+  hasWellKnownX402 Boolean  @default(false)
+  hasLlmsTxt      Boolean  @default(false)
+  hasArd          Boolean  @default(false)
+  
+  // Verification status
+  listingKind     String   @default("x402") // "x402", "mcp_free", "api_free"
+  verified402     Boolean  @default(false)
+  lastCheckedAt   DateTime?
+  checkStatus     String?  // "valid", "invalid", "error", "not_probed", "live_free"
+  checkMessage    String?
+  checkReport     Json?    // full /check diagnosis saved by paid fast-track
+  priceMatchesListing Boolean?
+  payToStableSince DateTime?
+  
+  // Revenue features (behind flag)
+  sponsored       Boolean  @default(false)
+  featuredPaidTx  String?  // transaction hash if paid for featured
+  
+  // Timestamps
+  observedAt      DateTime @default(now())
+  submittedAt     DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  
+  @@index([category])
+  @@index([verified402])
+  @@index([listingKind])
+  @@index([listingKind, checkStatus])
+  @@index([operatorType])
+  @@index([verified402, operatorType, endpointUrl])
+  @@index([verified402, operatorType, submittedAt(sort: Desc)])
+  @@index([claimed])
+  @@index([sponsored])
+  @@index([network])
+  @@index([asset])
+}
+
+model ClaimToken {
+  id          String   @id @default(cuid())
+  listingId   String
+  token       String   @unique
+  method      String   // "pending", "well_known", "dns", "wallet"
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+  
+  @@index([listingId])
+  @@index([token])
+  @@index([expiresAt])
+}
+
+model AccessLog {
+  id          String   @id @default(cuid())
+  hashedIp    String   // sha256(daily salt + ip); not reversible
+  periodHash  String   // sha256(30-day salt + ip); distinct-visitor counts only
+  userAgent   String?
+  path        String
+  channel     String   // "rest", "mcp", "openapi", "sdk", "web", "meta"
+  mcpTool     String?
+  timestamp   DateTime @default(now())
+  
+  @@index([hashedIp])
+  @@index([periodHash])
+  @@index([timestamp])
+  @@index([channel])
+  @@index([mcpTool])
+}
+
+model ClaimHistory {
+  id          String   @id @default(cuid())
+  listingId   String
+  method      String   // "well_known", "dns", "wallet"
+  claimedAt   DateTime @default(now())
+  claimedBy   String?  // Email if provided
+  
+  @@index([listingId])
+}
+
+/// One row of aggregate fast-track counts. No payer, address, or request data.
+model FastTrackTally {
+  id        String   @id
+  paid      Int      @default(0)
+  listed    Int      @default(0)
+  rejected  Int      @default(0)
+  updatedAt DateTime @updatedAt
+}
+
+/// Email captured when a seller unlocks the full x402 health report.
+model SellerLead {
+  id          String   @id @default(cuid())
+  email       String
+  domain      String
+  score       Int
+  createdAt   DateTime @default(now())
+  consent     Boolean
+  utmSource   String?
+  utmMedium   String?
+  utmCampaign String?
+  utmContent  String?
+  utmTerm     String?
+  sourcePage  String?
+
+  @@index([email])
+  @@index([domain])
+  @@index([createdAt])
+}
+
+/// Revshare partner terms. One row per listing. Not a public ranking signal.
+model RevsharePartner {
+  id                     String   @id @default(cuid())
+  slug                   String   @unique
+  name                   String
+  listingId              String
+  endpointUrl            String
+  payTo                  String
+  rate                   String
+  startDate              DateTime
+  attributionWindowDays  Int      @default(30)
+  payoutThresholdUsd     String   @default("10")
+  enabled                Boolean  @default(true)
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+  referrals              ReferralHit[]
+  attributions           WalletAttribution[]
+  exclusions             RevshareExclusion[]
+  statements             RevshareStatement[]
+
+  @@index([listingId])
+  @@index([endpointUrl])
+  @@index([payTo])
+  @@index([enabled])
+}
+
+/// Unpaid or paid hit on a partner referral proxy or MCP call_service.
+model ReferralHit {
+  id         String   @id @default(cuid())
+  partnerId  String
+  listingId  String
+  channel    String
+  agentId    String?
+  wallet     String?
+  hashedIp   String?
+  userAgent  String?
+  paid       Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  partner    RevsharePartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, createdAt])
+  @@index([listingId])
+  @@index([wallet])
+}
+
+/// First time a paying wallet was observed on a referred partner call.
+model WalletAttribution {
+  id               String   @id @default(cuid())
+  partnerId        String
+  wallet           String
+  firstReferralAt  DateTime
+  firstChannel     String
+  agentId          String?
+  lastSeenAt       DateTime
+  partner          RevsharePartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@unique([partnerId, wallet])
+  @@index([wallet])
+}
+
+/// Wallets that never count toward revshare. partnerId null means global.
+model RevshareExclusion {
+  id         String   @id @default(cuid())
+  partnerId  String?
+  wallet     String
+  reason     String
+  note       String?
+  createdAt  DateTime @default(now())
+  partner    RevsharePartner? @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([wallet])
+  @@index([partnerId])
+}
+
+/// Stored monthly statement so unpaid amounts below the threshold can roll over.
+model RevshareStatement {
+  id              String   @id @default(cuid())
+  partnerId       String
+  periodStart     DateTime
+  periodEnd       DateTime
+  grossUsd        String
+  shareUsd        String
+  rolloverInUsd   String
+  payoutUsd       String
+  rolloverOutUsd  String
+  payloadJson     Json
+  createdAt       DateTime @default(now())
+  partner         RevsharePartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@unique([partnerId, periodStart, periodEnd])
+  @@index([partnerId, periodEnd])
+}

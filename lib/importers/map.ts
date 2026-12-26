@@ -1,0 +1,446 @@
+import { provenanceIsForbidden, urlIsForbiddenSource } from '@/lib/importers/policy';
+import type { ImportRow } from '@/lib/importers/types';
+import { isKaspaAddress } from '@/lib/kaspa-address';
+import { decimalToAtomic } from '@/lib/payment-display';
+
+const PERSONAL_KEYS = new Set([
+  'email',
+  'contact',
+  'contact_email',
+  'contactemail',
+  'seller_email',
+  'seller_name',
+  'seller_contact',
+  'owner',
+  'owner_email',
+  'owner_name',
+  'author',
+  'author_email',
+]);
+
+export function stringField(record: Record<string, unknown>, keys: string[]): string | null {
+  for (const key of keys) {
+    const value = record[key];
+    if (typeof value === 'string' && value.trim()) return value.trim();
+    if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+  }
+  return null;
+}
+
+export function normalizeNetwork(value: string | null): string | null {
+  if (!value) return null;
+  const network = value.trim().toLowerCase();
+  if (network === 'base' || network === 'base-mainnet' || network === 'bse') return 'eip155:8453';
+  return network;
+}
+
+export function normalizePayTo(value: string | null): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  const evm = trimmed.toLowerCase();
+  if (/^0x[a-f0-9]{40}$/.test(evm)) return evm;
+  return isKaspaAddress(trimmed) ? trimmed : null;
+}
+
+export function priceToAtomic(priceUsd: string | null, asset: string | null): string | null {
+  if (!priceUsd) return null;
+  return decimalToAtomic(priceUsd, asset || '');
+}
+
+function baseRow(partial: Omit<ImportRow, 'claimed' | 'sponsored' | 'operatorType' | 'verified402' | 'hasOpenapi' | 'hasWellKnownX402' | 'method'> & {
+  method?: string;
+  verified402?: boolean;
+  hasOpenapi?: boolean;
+  hasWellKnownX402?: boolean;
+}): ImportRow {
+  return {
+    method: partial.method || 'GET',
+    claimed: false,
+    sponsored: false,
+    operatorType: 'third_party',
+    verified402: partial.verified402 === true,
+    hasOpenapi: partial.hasOpenapi === true,
+    hasWellKnownX402: partial.hasWellKnownX402 === true,
+    endpointUrl: partial.endpointUrl,
+    name: partial.name,
+    description: partial.description,
+    category: partial.category,
+    priceUsd: partial.priceUsd,
+    priceAtomic: partial.priceAtomic,
+    asset: partial.asset,
+    network: partial.network,
+    payTo: partial.payTo,
+    scheme: partial.scheme,
+    source: partial.source,
+    sourceLicense: partial.sourceLicense,
+    sourceUrl: partial.sourceUrl,
+  };
+}
+
+function paymentFrom(record: Record<string, unknown>, fallback: Record<string, unknown>): {
+  priceUsd: string | null;
+  asset: string | null;
+  network: string | null;
+  payTo: string | null;
+  scheme: string | null;
+  priceAtomic: string | null;
+} {
+  const accepts = Array.isArray(record.accepts) ? (record.accepts[0] as Record<string, unknown> | undefined) : undefined;
+  const nested = accepts && typeof accepts === 'object' ? accepts : {};
+  const priceUsd = stringField(record, ['price_usd', 'priceUsd', 'price', 'min_price_usd', 'amount_usd'])
+    ?? stringField(fallback, ['min_price_usd', 'price_usd'])
+    ?? stringField(nested, ['price', 'maxAmountRequired']);
+  const asset = (stringField(record, ['asset', 'price_currency', 'currency']) ?? stringField(nested, ['asset']) ?? 'USDC')?.toUpperCase() ?? null;
+  const network = normalizeNetwork(
+    stringField(record, ['network'])
+      ?? (Array.isArray(fallback.networks_caip2) ? String(fallback.networks_caip2[0] ?? '') : null)
+      ?? (Array.isArray(record.chains) ? String(record.chains[0] ?? '') : null)
+      ?? stringField(nested, ['network'])
+  );
+  const payTo = normalizePayTo(stringField(record, ['payTo', 'pay_to', 'payout']) ?? stringField(nested, ['payTo', 'pay_to']));
+  const scheme = stringField(record, ['scheme']) ?? stringField(nested, ['scheme']);
+  const explicitAtomic = stringField(record, ['price_atomic', 'priceAtomic', 'maxAmountRequired', 'amount'])
+    ?? stringField(nested, ['maxAmountRequired', 'amount']);
+  const priceAtomic = explicitAtomic && /^\d+$/.test(explicitAtomic) ? explicitAtomic : priceToAtomic(priceUsd, asset);
+  return { priceUsd, asset, network, payTo, scheme, priceAtomic };
+}
+
+export function endpointUrlFrom(record: Record<string, unknown>, baseUrl: string | null): string | null {
+  const direct = stringField(record, ['url', 'endpoint_url', 'endpointUrl', 'resource', 'href']);
+  if (direct && /^https?:\/\//i.test(direct)) return direct;
+  const path = stringField(record, ['path']);
+  if (path && baseUrl) {
+    try {
+      return new URL(path, baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`).toString();
+    } catch {
+      return null;
+    }
+  }
+  return direct;
+}
+
+const KNOWN_USDC = new Set([
+  '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',
+  '0xaf88d065e77c8cc2239327c5edb3a432268e5831',
+]);
+
+/** x402 List detail responses are `{ data, provenance }`. List rows are already flat. */
+export function unwrapX402ListDetail(payload: unknown): Record<string, unknown> | null {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+  const record = payload as Record<string, unknown>;
+  const data = record.data;
+  if (data && typeof data === 'object' && !Array.isArray(data)) return data as Record<string, unknown>;
+  return record;
+}
+
+function trimDecimal(value: string): string {
+  if (!/^\d+(\.\d+)?$/.test(value)) return value;
+  if (!value.includes('.')) return value;
+  const trimmed = value.replace(/0+$/, '').replace(/\.$/, '');
+  return trimmed === '' ? '0' : trimmed;
+}
+
+function assetSymbol(record: Record<string, unknown>): string | null {
+  const name = stringField(record, ['asset_name', 'asset']);
+  if (name && /^(usdc|usd coin)$/i.test(name)) return 'USDC';
+  const address = (stringField(record, ['asset_address_norm', 'asset_address']) ?? '').toLowerCase();
+  if (KNOWN_USDC.has(address)) return 'USDC';
+  if (name && /^[A-Za-z0-9.]{2,12}$/.test(name)) return name.toUpperCase();
+  return null;
+}
+
+function paymentFromListPricing(
+  record: Record<string, unknown>,
+  fallback: Record<string, unknown>
+): ReturnType<typeof paymentFrom> {
+  const base = paymentFrom(record, fallback);
+  const pricing = Array.isArray(record.pricing)
+    ? record.pricing.filter((item): item is Record<string, unknown> => !!item && typeof item === 'object')
+    : [];
+  if (pricing.length === 0) return base;
+  const preferred = pricing.find((item) => normalizeNetwork(stringField(item, ['network_caip2', 'network'])) === 'eip155:8453')
+    ?? pricing[0];
+  const priceUsdRaw = stringField(preferred, ['price_usd', 'priceUsd']);
+  const atomic = stringField(preferred, ['price', 'maxAmountRequired', 'amount']);
+  return {
+    priceUsd: priceUsdRaw ? trimDecimal(priceUsdRaw) : base.priceUsd,
+    priceAtomic: atomic && /^\d+$/.test(atomic) ? atomic : base.priceAtomic,
+    asset: assetSymbol(preferred) ?? base.asset,
+    network: normalizeNetwork(stringField(preferred, ['network_caip2', 'network'])) ?? base.network,
+    payTo: normalizePayTo(stringField(preferred, ['pay_to', 'payTo'])) ?? base.payTo,
+    scheme: stringField(preferred, ['scheme']) ?? base.scheme,
+  };
+}
+
+function isServiceRoot(url: string, baseUrl: string): boolean {
+  try {
+    const resource = new URL(url);
+    const base = new URL(baseUrl);
+    return resource.origin === base.origin && (resource.pathname === '/' || resource.pathname === '') && resource.search === '';
+  } catch {
+    return url.replace(/\/$/, '') === baseUrl.replace(/\/$/, '');
+  }
+}
+
+export function mapX402ListService(
+  service: Record<string, unknown>,
+  detail?: Record<string, unknown> | null
+): ImportRow[] {
+  const detailService = unwrapX402ListDetail(detail);
+  if (provenanceIsForbidden(service.source) || provenanceIsForbidden(detailService?.source)) return [];
+  const merged = { ...service, ...(detailService ?? {}) };
+  const slug = stringField(merged, ['slug']) ?? '';
+  const sourceUrl = slug
+    ? `https://x402-list.com/api/v1/services/${encodeURIComponent(slug)}`
+    : 'https://x402-list.com/api/v1/services';
+  const baseUrl = stringField(merged, ['base_url', 'baseUrl']);
+  const endpoints = Array.isArray(detailService?.endpoints) ? detailService.endpoints : [];
+  const rows: ImportRow[] = [];
+
+  for (const endpoint of endpoints) {
+    if (!endpoint || typeof endpoint !== 'object') continue;
+    const record = endpoint as Record<string, unknown>;
+    if (record.is_active === false) continue;
+    const endpointUrl = endpointUrlFrom(record, baseUrl);
+    if (!endpointUrl || !baseUrl || isServiceRoot(endpointUrl, baseUrl) || urlIsForbiddenSource(endpointUrl)) continue;
+    const payment = paymentFromListPricing(record, merged);
+    rows.push(baseRow({
+      endpointUrl,
+      method: (stringField(record, ['method']) ?? 'GET').toUpperCase(),
+      name: stringField(record, ['name', 'title']) ?? stringField(merged, ['name']),
+      description: stringField(record, ['description']) ?? stringField(merged, ['description']),
+      category: stringField(merged, ['category']),
+      ...payment,
+      source: 'x402_list',
+      sourceLicense: 'CC BY 4.0',
+      sourceUrl,
+    }));
+  }
+
+  if (rows.length === 0 && baseUrl && !urlIsForbiddenSource(baseUrl)) {
+    const payment = paymentFrom(merged, merged);
+    const serviceRow = baseRow({
+      endpointUrl: baseUrl,
+      method: 'GET',
+      name: stringField(merged, ['name']),
+      description: stringField(merged, ['description']),
+      category: stringField(merged, ['category']),
+      ...payment,
+      source: 'x402_list',
+      sourceLicense: 'CC BY 4.0',
+      sourceUrl,
+    });
+    rows.push({
+      ...serviceRow,
+      verified402: false,
+      checkStatus: 'service_level',
+      checkMessage: 'x402 List published a service base URL and no paid resource path. Excluded from the verified directory.',
+    });
+  } else if (baseUrl && !urlIsForbiddenSource(baseUrl) && !rows.some((row) => isServiceRoot(row.endpointUrl, baseUrl))) {
+    const serviceRow = baseRow({
+      endpointUrl: baseUrl,
+      method: 'GET',
+      name: stringField(merged, ['name']),
+      description: stringField(merged, ['description']),
+      category: stringField(merged, ['category']),
+      ...paymentFrom(merged, merged),
+      source: 'x402_list',
+      sourceLicense: 'CC BY 4.0',
+      sourceUrl,
+    });
+    rows.push({
+      ...serviceRow,
+      verified402: false,
+      checkStatus: 'service_level',
+      checkMessage: 'Service base URL. Paid resources from this service are stored as separate rows.',
+    });
+  }
+
+  return rows;
+}
+
+export function mapNohumansListing(raw: Record<string, unknown>): ImportRow | null {
+  for (const key of Object.keys(raw)) {
+    if (PERSONAL_KEYS.has(key.toLowerCase())) {
+      // Personal fields are ignored below; this loop only documents the drop.
+    }
+  }
+  const protocol = stringField(raw, ['protocol']);
+  if (protocol && protocol.toLowerCase() !== 'x402') return null;
+  const endpointUrl = endpointUrlFrom(raw, null);
+  if (!endpointUrl || urlIsForbiddenSource(endpointUrl)) return null;
+  const id = stringField(raw, ['id', 'slug']);
+  const payment = paymentFrom(raw, raw);
+  const row = baseRow({
+    endpointUrl,
+    method: (stringField(raw, ['method']) ?? 'GET').toUpperCase(),
+    name: stringField(raw, ['name', 'title']),
+    description: stringField(raw, ['description']),
+    category: stringField(raw, ['category']),
+    ...payment,
+    source: 'nohumans',
+    sourceLicense: 'CC BY 4.0',
+    sourceUrl: id ? `https://api.nohumans.directory/v1/listings/${encodeURIComponent(id)}` : 'https://api.nohumans.directory/v1/export',
+  });
+  return row;
+}
+
+export function mapMcpServer(entry: Record<string, unknown>): ImportRow[] {
+  const server = entry.server && typeof entry.server === 'object'
+    ? (entry.server as Record<string, unknown>)
+    : entry;
+  const remotes = Array.isArray(server.remotes) ? server.remotes : [];
+  const name = stringField(server, ['title', 'name']);
+  const description = stringField(server, ['description']);
+  const serverName = stringField(server, ['name']);
+  const sourceUrl = serverName
+    ? `https://registry.modelcontextprotocol.io/v0/servers?search=${encodeURIComponent(serverName)}`
+    : 'https://registry.modelcontextprotocol.io/v0/servers';
+  const rows: ImportRow[] = [];
+  for (const remote of remotes) {
+    if (!remote || typeof remote !== 'object') continue;
+    const record = remote as Record<string, unknown>;
+    const type = stringField(record, ['type']);
+    if (type && !['streamable-http', 'sse', 'http'].includes(type.toLowerCase())) continue;
+    const endpointUrl = stringField(record, ['url']);
+    if (!endpointUrl || urlIsForbiddenSource(endpointUrl)) continue;
+    rows.push(baseRow({
+      endpointUrl,
+      method: 'POST',
+      name,
+      description,
+      category: 'mcp',
+      priceUsd: null,
+      priceAtomic: null,
+      asset: null,
+      network: null,
+      payTo: null,
+      scheme: null,
+      source: 'mcp_registry',
+      sourceLicense: 'CC0',
+      sourceUrl,
+    }));
+  }
+  return rows;
+}
+
+export function mapWellKnownX402(body: unknown, pageUrl: string): ImportRow[] {
+  if (!body || typeof body !== 'object') return [];
+  const resources = (body as { resources?: unknown }).resources;
+  if (!Array.isArray(resources)) return [];
+  const rows: ImportRow[] = [];
+  for (const resource of resources) {
+    if (!resource || typeof resource !== 'object') continue;
+    const record = resource as Record<string, unknown>;
+    const endpointUrl = endpointUrlFrom(record, pageUrl);
+    if (!endpointUrl || urlIsForbiddenSource(endpointUrl)) continue;
+    const payment = paymentFrom(record, record);
+    rows.push(baseRow({
+      endpointUrl,
+      method: (stringField(record, ['method']) ?? 'GET').toUpperCase(),
+      name: stringField(record, ['name', 'description']),
+      description: stringField(record, ['description']),
+      category: null,
+      ...payment,
+      source: 'origin_file',
+      sourceLicense: 'Public',
+      sourceUrl: pageUrl,
+      hasWellKnownX402: true,
+    }));
+  }
+  return rows;
+}
+
+export function mapOpenApiDocument(body: unknown, pageUrl: string): ImportRow[] {
+  if (!body || typeof body !== 'object') return [];
+  const doc = body as {
+    info?: { title?: string; description?: string };
+    servers?: Array<{ url?: string }>;
+    paths?: Record<string, Record<string, Record<string, unknown>>>;
+  };
+  const serverUrl = doc.servers?.find((server) => typeof server.url === 'string')?.url ?? new URL(pageUrl).origin;
+  const rows: ImportRow[] = [];
+  const paths = doc.paths ?? {};
+  for (const [path, item] of Object.entries(paths)) {
+    if (!item || typeof item !== 'object') continue;
+    for (const method of ['get', 'post', 'put', 'delete', 'head']) {
+      const operation = item[method];
+      if (!operation || typeof operation !== 'object') continue;
+      const paymentInfo = operation['x-payment-info'];
+      if (!paymentInfo || typeof paymentInfo !== 'object') continue;
+      let endpointUrl: string;
+      try {
+        endpointUrl = new URL(path, serverUrl.endsWith('/') ? serverUrl : `${serverUrl}/`).toString();
+      } catch {
+        continue;
+      }
+      if (urlIsForbiddenSource(endpointUrl)) continue;
+      const payment = paymentFrom(paymentInfo as Record<string, unknown>, paymentInfo as Record<string, unknown>);
+      rows.push(baseRow({
+        endpointUrl,
+        method: method.toUpperCase(),
+        name: stringField(operation, ['summary', 'operationId']) ?? doc.info?.title ?? null,
+        description: stringField(operation, ['description']) ?? doc.info?.description ?? null,
+        category: null,
+        ...payment,
+        source: 'origin_file',
+        sourceLicense: 'Public',
+        sourceUrl: pageUrl,
+        hasOpenapi: true,
+      }));
+    }
+  }
+  return rows;
+}
+
+export interface FirstPartyInput {
+  endpointUrl: string;
+  method?: string;
+  name?: string;
+  description?: string;
+  category?: string;
+  priceUsd?: string;
+  price?: string;
+  priceAtomic?: string;
+  asset?: string;
+  network?: string;
+  payTo?: string;
+  scheme?: string;
+  verified402?: boolean;
+  x402Version?: string;
+  sponsored?: boolean;
+  operatorType?: string;
+  email?: string;
+  contactEmail?: string;
+}
+
+export function toFirstPartyRow(input: FirstPartyInput): ImportRow {
+  const priceUsd = input.priceUsd ?? input.price ?? null;
+  const asset = input.asset ? input.asset.toUpperCase() : null;
+  const priceAtomic = input.priceAtomic && /^\d+$/.test(input.priceAtomic)
+    ? input.priceAtomic
+    : priceToAtomic(priceUsd, asset);
+  return {
+    endpointUrl: input.endpointUrl.trim(),
+    method: (input.method || 'GET').toUpperCase(),
+    name: input.name ?? null,
+    description: input.description ?? null,
+    category: input.category ?? null,
+    priceUsd,
+    priceAtomic,
+    asset,
+    network: normalizeNetwork(input.network ?? null),
+    payTo: normalizePayTo(input.payTo ?? null),
+    scheme: input.scheme ?? null,
+    x402Version: input.x402Version ?? null,
+    source: 'first_party',
+    sourceLicense: 'Public',
+    sourceUrl: 'https://paidbybots.com',
+    operatorType: 'first_party',
+    claimed: true,
+    sponsored: false,
+    verified402: input.verified402 === true,
+    hasOpenapi: false,
+    hasWellKnownX402: false,
+  };
+}

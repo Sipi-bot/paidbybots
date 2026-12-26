@@ -1,0 +1,181 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { PageHeader } from '@/components/PageHeader';
+import { siteOrigin } from '@/lib/discovery-docs';
+import { stripeLinks } from '@/lib/stripe-links';
+
+export const metadata: Metadata = {
+  title: 'Pricing',
+  description:
+    'Free listing, Verified Fast-Track at $49, Launch Boost at $99, the Verified x402 Market Dataset at $49, and optional seller services when checkout links are published.',
+  alternates: { canonical: '/pricing' },
+  openGraph: {
+    title: 'Pricing',
+    description:
+      'Free listing, Verified Fast-Track at $49, Launch Boost at $99, the Verified x402 Market Dataset at $49, and optional seller services when checkout links are published.',
+    url: `${siteOrigin()}/pricing`,
+  },
+};
+
+export default function PricingPage() {
+  const links = stripeLinks();
+  return (
+    <div>
+      <PageHeader
+        title="Pricing"
+        lede="Listing an endpoint is always free. Paid options are Stripe checkouts. There is no countdown, waitlist, or limited-seat claim."
+      />
+      <main className="mx-auto max-w-3xl space-y-4 px-4 py-8">
+        <article className="rounded-card border border-line bg-surface p-6 shadow-card">
+          <p className="text-sm font-medium text-accent">Always free</p>
+          <h2 className="mt-1 text-xl font-semibold text-ink">Free listing</h2>
+          <p className="mt-2 text-sm text-muted">
+            Submit an x402 endpoint at no charge. Free submissions join the regular probe queue.
+            Claiming an imported listing is also free.
+          </p>
+          <p className="mt-4 flex flex-wrap gap-3 text-sm">
+            <Link href="/submit" className="rounded-full bg-warm px-4 py-2 font-medium text-warm-ink">
+              List an endpoint
+            </Link>
+            <Link href="/claim" className="rounded-full border border-line px-4 py-2 text-ink hover:bg-canvas">
+              Claim a listing
+            </Link>
+          </p>
+        </article>
+
+        <article className="rounded-card border border-line bg-surface p-6 shadow-card">
+          <p className="text-sm font-medium text-muted">One-time · $49</p>
+          <h2 className="mt-1 text-xl font-semibold text-ink">Verified Fast-Track</h2>
+          <p className="mt-2 text-sm text-muted">
+            Pays for an immediate probe instead of waiting in the free queue. If the endpoint returns
+            a valid HTTP 402, it is listed and the /check diagnosis is saved on the listing. If the
+            probe fails, the endpoint is not listed.
+          </p>
+          <p className="mt-4">
+            <a
+              href={links.fastTrack}
+              className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink"
+              rel="noopener noreferrer"
+            >
+              Pay $49 with Stripe
+            </a>
+          </p>
+        </article>
+
+        <article className="rounded-card border border-line bg-surface p-6 shadow-card">
+          <p className="text-sm font-medium text-muted">One-time · $99 · 30 days</p>
+          <h2 className="mt-1 text-xl font-semibold text-ink">Launch Boost</h2>
+          <p className="mt-2 text-sm text-muted">
+            For 30 days the listing is ranked above non-boosted third-party listings. The card is
+            labeled Sponsored. Sipiteno first-party listings stay first on page 1. Boost does not
+            change probe results and is not offered as a quality score.
+          </p>
+          <p className="mt-4">
+            <a
+              href={links.launchBoost}
+              className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink"
+              rel="noopener noreferrer"
+            >
+              Pay $99 with Stripe
+            </a>
+          </p>
+        </article>
+
+        <article className="rounded-card border border-line bg-surface p-6 shadow-card">
+          <p className="text-sm font-medium text-muted">One-time · $49</p>
+          <h2 className="mt-1 text-xl font-semibold text-ink">Verified x402 Market Dataset</h2>
+          <p className="mt-2 text-sm text-muted">
+            CSV and JSON of verified live 402 endpoints. Factual fields only: URL, payment terms,
+            verification time, and provenance. Emailed within 1 hour of payment. Details are on{' '}
+            <Link href="/dataset" className="text-warm hover:underline">
+              /dataset
+            </Link>
+            .
+          </p>
+          <p className="mt-4">
+            <a
+              href={links.dataset}
+              className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink"
+              rel="noopener noreferrer"
+            >
+              Pay $49 with Stripe
+            </a>
+          </p>
+        </article>
+
+        {links.fixIt && (
+          <article className="rounded-card border border-line bg-surface p-6 shadow-card">
+            <p className="text-sm font-medium text-muted">One-time · $149</p>
+            <h2 className="mt-1 text-xl font-semibold text-ink">Fix-It Sprint</h2>
+            <p className="mt-2 text-sm text-muted">
+              We fix every item on the seller health report and list the domain in 35+ agent catalogs
+              in 7 days. Full refund if we cannot fix every item. This is a done-for-you service, not
+              a ranking boost.
+            </p>
+            <p className="mt-4">
+              <a
+                href={links.fixIt}
+                className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink"
+                rel="noopener noreferrer"
+              >
+                Pay $149 with Stripe
+              </a>
+            </p>
+          </article>
+        )}
+
+        {links.sponsor && (
+          <article className="rounded-card border border-line bg-surface p-6 shadow-card">
+            <p className="text-sm font-medium text-muted">$199 / month</p>
+            <h2 className="mt-1 text-xl font-semibold text-ink">Category Sponsor</h2>
+            <p className="mt-2 text-sm text-muted">
+              A labeled sponsored placement in one category. Sipiteno first-party listings stay first
+              on page 1. Sponsorship is disclosed on the card and is not a verification result.
+            </p>
+            <p className="mt-4">
+              <a
+                href={links.sponsor}
+                className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink"
+                rel="noopener noreferrer"
+              >
+                Pay $199 with Stripe
+              </a>
+            </p>
+          </article>
+        )}
+
+        {links.tape && (
+          <article className="rounded-card border border-line bg-surface p-6 shadow-card">
+            <p className="text-sm font-medium text-muted">$49 / month</p>
+            <h2 className="mt-1 text-xl font-semibold text-ink">Weekly x402 Market Tape</h2>
+            <p className="mt-2 text-sm text-muted">
+              A weekly email of verified live 402 changes: new listings, failed rechecks, and price
+              or network updates drawn from the directory. It is a factual digest, not a forecast.
+            </p>
+            <p className="mt-4">
+              <a
+                href={links.tape}
+                className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink"
+                rel="noopener noreferrer"
+              >
+                Pay $49 with Stripe
+              </a>
+            </p>
+          </article>
+        )}
+
+        <p className="text-sm text-muted">
+          Start with the free{' '}
+          <Link href="/health" className="text-warm hover:underline">
+            seller health report
+          </Link>
+          . Questions about a purchase go to the{' '}
+          <Link href="/contact" className="text-warm hover:underline">
+            contact page
+          </Link>
+          . Directory reads stay free.
+        </p>
+      </main>
+    </div>
+  );
+}

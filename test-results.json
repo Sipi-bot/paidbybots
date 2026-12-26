@@ -1,0 +1,22 @@
+{
+  "total": 2,
+  "successful": 0,
+  "failed": 1,
+  "errors": 1,
+  "v1Count": 0,
+  "v2Count": 0,
+  "details": [
+    {
+      "url": "https://api.payai.network/v1/example",
+      "status": "error",
+      "success": false,
+      "message": "Could not connect to endpoint"
+    },
+    {
+      "url": "https://x402.org/api/example",
+      "status": "invalid",
+      "success": false,
+      "message": "Expected HTTP 402, got 404 (tried GET and POST)"
+    }
+  ]
+}

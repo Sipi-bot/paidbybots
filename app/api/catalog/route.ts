@@ -1,0 +1,98 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { logRequest } from '@/lib/access-log';
+import { catalogNextOffset, catalogOrderBy, catalogWindow } from '@/lib/catalog';
+import { prisma } from '@/lib/db';
+import { listingKindOf, publicListingWhere } from '@/lib/listing-kind';
+
+export async function GET(request: NextRequest) {
+  await logRequest(request, { path: '/api/catalog', channel: 'rest' });
+  try {
+    const { limit, offset } = catalogWindow(request.nextUrl.searchParams);
+    const where = publicListingWhere();
+    const [total, listings] = await Promise.all([
+      prisma.listing.count({ where }),
+      prisma.listing.findMany({
+        where,
+        // Operator-owned (first_party) rows first, disclosed on /conflict-of-interest.
+        // submittedAt is the stored timestamp, read for order only.
+        orderBy: catalogOrderBy(),
+        take: limit,
+        skip: offset,
+        select: {
+          id: true,
+          endpointUrl: true,
+          name: true,
+          description: true,
+          category: true,
+          priceUsd: true,
+          priceAtomic: true,
+          asset: true,
+          network: true,
+          payTo: true,
+          sellerWebsite: true,
+          verified402: true,
+          listingKind: true,
+          method: true,
+          lastCheckedAt: true,
+          checkStatus: true,
+          sponsored: true,
+          operatorType: true,
+          source: true,
+          sourceLicense: true,
+          sourceUrl: true,
+          submittedAt: true,
+        },
+      }),
+    ]);
+
+    return NextResponse.json({
+      version: '1.0',
+      license: 'CC BY 4.0',
+      attribution: 'PaidByBots (https://paidbybots.com)',
+      generated: new Date().toISOString(),
+      count: total,
+      returned: listings.length,
+      limit,
+      offset,
+      next_offset: catalogNextOffset(offset, listings.length, total),
+      listings: listings.map((listing) => ({
+        id: listing.id,
+        endpoint_url: listing.endpointUrl,
+        name: listing.name,
+        description: listing.description,
+        category: listing.category,
+        payment: {
+          price_usd: listing.priceUsd,
+          price_atomic: listing.priceAtomic,
+          asset: listing.asset,
+          network: listing.network,
+          pay_to: listing.payTo,
+        },
+        seller: {
+          website: listing.sellerWebsite,
+        },
+        listing_kind: listingKindOf(listing.listingKind),
+        method: listing.method,
+        verification: {
+          verified_402: listing.verified402,
+          last_checked: listing.lastCheckedAt,
+          status: listing.checkStatus,
+          paid_mcp: listing.verified402 && listing.method === 'mcp-jsonrpc',
+          label: listing.verified402 && listing.method === 'mcp-jsonrpc' ? 'paid x402 (MCP)' : listing.verified402 ? 'Verified 402' : null,
+        },
+        sponsored: listing.operatorType === 'first_party' ? false : listing.sponsored,
+        operator_type: listing.operatorType,
+        source: listing.source,
+        source_license: listing.sourceLicense,
+        source_url: listing.sourceUrl,
+        submitted_at: listing.submittedAt,
+      })),
+    });
+  } catch (error) {
+    console.error('Catalog error:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}

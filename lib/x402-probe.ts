@@ -1,0 +1,624 @@
+import axios from 'axios';
+import { isKaspaAddress, isKaspaNetwork, kaspaAddressMatchesNetwork } from '@/lib/kaspa-address';
+import { atomicToDecimal } from '@/lib/payment-display';
+import { isPrivateOrLocalUrl } from '@/lib/ssrf';
+
+export interface X402PaymentRequirements {
+  price: string;
+  priceAtomic: string;
+  asset: string;
+  network: string;
+  payTo: string;
+}
+
+export type ProbeStatus = 'valid' | 'invalid' | 'error' | 'testnet' | 'solana';
+
+export type ProbeTransport = 'GET' | 'POST' | 'mcp-jsonrpc';
+
+export const PROBE_TIMEOUT_MS = 10_000;
+
+export type ProbeOptions = {
+  listingKind?: string | null;
+  category?: string | null;
+};
+
+export type ProbeFailure =
+  | 'deployment_disabled'
+  | 'solana_only'
+  | 'incomplete_v1'
+  | 'no_402'
+  | 'private_url'
+  | 'unparsed_402';
+
+export interface PaymentOption {
+  family: 'evm' | 'solana' | 'kaspa';
+  price: string;
+  priceAtomic: string;
+  asset: string;
+  network: string;
+  payTo: string;
+  testnet: boolean;
+  /** Complete non-testnet terms. Directory rows accept EVM or Kaspa mainnet. */
+  verifies: boolean;
+}
+
+export interface ProbeResult {
+  success: boolean;
+  status: ProbeStatus;
+  message: string;
+  paymentRequirements?: X402PaymentRequirements;
+  x402Version?: string;
+  options?: PaymentOption[];
+  methodUsed?: ProbeTransport;
+  httpStatus?: number;
+  postOnly?: boolean;
+  failureClass?: ProbeFailure | null;
+}
+
+/**
+ * Converts atomic amount to decimal string using asset decimals.
+ * Unknown assets stay in atomic units instead of assuming USDC's 6 decimals.
+ */
+function convertAtomicAmount(atomicAmount: string, asset: string): string {
+  return atomicToDecimal(atomicAmount, asset);
+}
+
+const USDC_ADDRESSES = new Set([
+  '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913',
+  '0x036cbd53842c5426634e7929541ec2318f3dcf7e',
+  '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48',
+  '0xaf88d065e77c8cc2239327c5edb3a432268e5831',
+  '0x3c499c542cef5e3811e1192ce70d8cc03d5c3359',
+  '0x0b2c639c533813f4aa9d7837caf62653d097ff85',
+  'epjfwdd5aufqssqem2qn1xzybapc8g4weggkzwytdt1v',
+]);
+
+const TESTNET_CHAIN_IDS = new Set([
+  '5', '97', '300', '420', '80001', '80002', '84531', '84532', '43113', '44787',
+  '59141', '17000', '560048', '421613', '421614', '534351', '11142220', '11155111',
+  '11155420', '168587773',
+]);
+
+export function isEvmAddress(value: string): boolean {
+  return /^0x[a-fA-F0-9]{40}$/.test(value);
+}
+
+export function isSolanaAddress(value: string): boolean {
+  return /^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(value);
+}
+
+export function isSolanaNetwork(network: string): boolean {
+  return network.trim().toLowerCase().includes('solana');
+}
+
+export { isKaspaAddress, isKaspaNetwork, kaspaAddressMatchesNetwork };
+
+export function isDeploymentDisabled(body: unknown, headers: Record<string, unknown> | undefined): boolean {
+  const blob = `${typeof body === 'string' ? body : JSON.stringify(body ?? '')} ${JSON.stringify(headers ?? {})}`;
+  return /DEPLOYMENT_DISABLED/i.test(blob) || /deployment (?:has been |is )?disabled/i.test(blob);
+}
+
+export function isTestnetNetwork(network: string): boolean {
+  const value = network.trim().toLowerCase();
+  if (/sepolia|goerli|holesky|hoodi|amoy|mumbai|fuji|testnet|devnet|alfajores|chapel|rinkeby|ropsten|kovan|mocha|bartio/.test(value)) {
+    return true;
+  }
+  const chainId = value.match(/^(?:eip155:)?(\d+)$/)?.[1];
+  return chainId ? TESTNET_CHAIN_IDS.has(chainId) : false;
+}
+
+export function isBaseMainnet(network: string): boolean {
+  if (isTestnetNetwork(network)) return false;
+  const value = network.trim().toLowerCase();
+  return value === 'base' || value === 'base-mainnet' || value === 'eip155:8453' || value === '8453';
+}
+
+function isUsdcAsset(asset: string): boolean {
+  const value = asset.trim().toLowerCase();
+  return value === 'usdc' || value === 'usd coin' || value === 'usdc.base' || USDC_ADDRESSES.has(value);
+}
+
+function integerAmount(accept: { maxAmountRequired?: unknown; amount?: unknown }): string | null {
+  const raw = accept.maxAmountRequired ?? accept.amount;
+  if (typeof raw === 'number' && Number.isInteger(raw) && raw >= 0) return String(raw);
+  if (typeof raw === 'string' && /^\d+$/.test(raw)) return raw;
+  return null;
+}
+
+export type AcceptSelection =
+  | { kind: 'ok'; terms: X402PaymentRequirements & { testnet: boolean } }
+  | { kind: 'solana'; terms: X402PaymentRequirements & { testnet: boolean } }
+  | { kind: 'bad_payto' }
+  | { kind: 'none' };
+
+type AcceptRecord = {
+  network?: unknown;
+  asset?: unknown;
+  payTo?: unknown;
+  pay_to?: unknown;
+  maxAmountRequired?: unknown;
+  amount?: unknown;
+};
+
+function readAccept(entry: unknown): AcceptRecord | null {
+  if (!entry || typeof entry !== 'object') return null;
+  return entry as AcceptRecord;
+}
+
+export function listPaymentOptions(accepts: unknown[]): PaymentOption[] {
+  const options: PaymentOption[] = [];
+  for (const entry of accepts) {
+    const accept = readAccept(entry);
+    if (!accept) continue;
+    const network = typeof accept.network === 'string' ? accept.network.trim() : '';
+    const assetRaw = typeof accept.asset === 'string' ? accept.asset.trim() : '';
+    const payRaw = typeof accept.payTo === 'string' ? accept.payTo : typeof accept.pay_to === 'string' ? accept.pay_to : '';
+    const payTo = payRaw.trim();
+    const atomic = integerAmount(accept);
+    const solana = isSolanaAddress(payTo) && (network === '' || isSolanaNetwork(network));
+    const evm = isEvmAddress(payTo);
+    const kaspa = Boolean(network) && kaspaAddressMatchesNetwork(payTo, network);
+    if (!solana && !evm && !kaspa) continue;
+    const family = evm ? 'evm' : kaspa ? 'kaspa' : 'solana';
+    const usdc = assetRaw ? isUsdcAsset(assetRaw) : false;
+    const asset = usdc ? 'USDC' : assetRaw;
+    const testnet = network ? isTestnetNetwork(network) : false;
+    const complete = Boolean(network && asset && atomic && payTo);
+    options.push({
+      family,
+      price: atomic && asset ? convertAtomicAmount(atomic, asset) : '',
+      priceAtomic: atomic ?? '',
+      asset,
+      network: network.toLowerCase(),
+      payTo: family === 'evm' ? payTo.toLowerCase() : payTo,
+      testnet,
+      verifies: complete && !testnet,
+    });
+  }
+  return options;
+}
+
+/** Pick any complete EVM accept. Base USDC wins, then other Base terms, then other mainnets. */
+export function selectAccept(accepts: unknown[]): AcceptSelection {
+  const candidates: Array<X402PaymentRequirements & { testnet: boolean; score: number }> = [];
+  let sawBadPayTo = false;
+  for (const entry of accepts) {
+    if (!entry || typeof entry !== 'object') continue;
+    const accept = entry as {
+      network?: unknown;
+      asset?: unknown;
+      payTo?: unknown;
+      pay_to?: unknown;
+      maxAmountRequired?: unknown;
+      amount?: unknown;
+    };
+    const network = typeof accept.network === 'string' ? accept.network.trim() : '';
+    const assetRaw = typeof accept.asset === 'string' ? accept.asset.trim() : '';
+    const payRaw = typeof accept.payTo === 'string' ? accept.payTo : typeof accept.pay_to === 'string' ? accept.pay_to : '';
+    const payTo = payRaw.trim();
+    const atomic = integerAmount(accept);
+    const solanaShaped = isSolanaAddress(payTo) && (network === '' || isSolanaNetwork(network));
+    const kaspaShaped = Boolean(network) && kaspaAddressMatchesNetwork(payTo, network);
+    if (payTo && !isEvmAddress(payTo) && !solanaShaped && !kaspaShaped) sawBadPayTo = true;
+    if (!network || !assetRaw || !atomic || !isEvmAddress(payTo)) continue;
+    const testnet = isTestnetNetwork(network);
+    const usdc = isUsdcAsset(assetRaw);
+    const base = isBaseMainnet(network);
+    const asset = usdc ? 'USDC' : assetRaw;
+    const score = testnet ? 0 : base && usdc ? 3 : base ? 2 : 1;
+    candidates.push({
+      price: convertAtomicAmount(atomic, asset),
+      priceAtomic: atomic,
+      asset,
+      network: network.toLowerCase(),
+      payTo: payTo.toLowerCase(),
+      testnet,
+      score,
+    });
+  }
+  if (candidates.length === 0) {
+    const kaspa = listPaymentOptions(accepts).find(
+      (option) => option.family === 'kaspa' && option.network && option.asset && option.priceAtomic && option.payTo
+    );
+    if (kaspa) {
+      return {
+        kind: 'ok',
+        terms: {
+          price: kaspa.price,
+          priceAtomic: kaspa.priceAtomic,
+          asset: kaspa.asset,
+          network: kaspa.network,
+          payTo: kaspa.payTo,
+          testnet: kaspa.testnet,
+        },
+      };
+    }
+    const solana = listPaymentOptions(accepts).find((option) => option.family === 'solana' && option.verifies);
+    if (solana) {
+      return {
+        kind: 'solana',
+        terms: {
+          price: solana.price,
+          priceAtomic: solana.priceAtomic,
+          asset: solana.asset,
+          network: solana.network,
+          payTo: solana.payTo,
+          testnet: false,
+        },
+      };
+    }
+    return sawBadPayTo ? { kind: 'bad_payto' } : { kind: 'none' };
+  }
+  candidates.sort((left, right) => right.score - left.score);
+  const best = candidates[0];
+  return {
+    kind: 'ok',
+    terms: {
+      price: best.price,
+      priceAtomic: best.priceAtomic,
+      asset: best.asset,
+      network: best.network,
+      payTo: best.payTo,
+      testnet: best.testnet,
+    },
+  };
+}
+
+export function parseX402Body(body: unknown): AcceptSelection {
+  if (!body || typeof body !== 'object') return { kind: 'none' };
+  const accepts = (body as { accepts?: unknown }).accepts;
+  if (!Array.isArray(accepts) || accepts.length === 0) return { kind: 'none' };
+  return selectAccept(accepts);
+}
+
+export function parseX402V2Header(header: string): AcceptSelection {
+  try {
+    const decoded = Buffer.from(header, 'base64').toString('utf-8');
+    return parseX402Body(JSON.parse(decoded));
+  } catch {
+    return { kind: 'none' };
+  }
+}
+
+export function paymentRequiredHeader(headers: unknown): string | undefined {
+  if (!headers || typeof headers !== 'object') return undefined;
+  const record = headers as Record<string, unknown>;
+  const value = record['payment-required'] ?? record['PAYMENT-REQUIRED'];
+  return typeof value === 'string' && value.trim() ? value : undefined;
+}
+
+function resultFromSelection(selection: AcceptSelection, method: string, version: 'v1' | 'v2'): ProbeResult | null {
+  if (selection.kind === 'bad_payto') {
+    return {
+      success: false,
+      status: 'invalid',
+      message: `Invalid payTo address format in ${version === 'v2' ? 'PAYMENT-REQUIRED header' : 'x402 body'}`,
+    };
+  }
+  if (selection.kind === 'solana') {
+    const paymentRequirements: X402PaymentRequirements = {
+      price: selection.terms.price,
+      priceAtomic: selection.terms.priceAtomic,
+      asset: selection.terms.asset,
+      network: selection.terms.network,
+      payTo: selection.terms.payTo,
+    };
+    return {
+      success: false,
+      status: 'solana',
+      message: `Solana x402 terms on ${paymentRequirements.network} verify as a payment option (${method}). The main directory lists EVM mainnet terms.`,
+      paymentRequirements,
+      x402Version: version,
+      failureClass: 'solana_only',
+    };
+  }
+  if (selection.kind !== 'ok') return null;
+  const { testnet, ...paymentRequirements } = selection.terms;
+  if (testnet) {
+    return {
+      success: false,
+      status: 'testnet',
+      message: `x402 terms are on testnet ${paymentRequirements.network} and are excluded from the main directory (${method})`,
+      paymentRequirements,
+      x402Version: version,
+    };
+  }
+  return {
+    success: true,
+    status: 'valid',
+    message: `Valid x402 ${version} endpoint (${method})`,
+    paymentRequirements,
+    x402Version: version,
+  };
+}
+
+/**
+ * Probes an endpoint to check if it returns a valid HTTP 402 response
+ * Supports x402 v1 (JSON body) and v2 (PAYMENT-REQUIRED header)
+ * Tries both GET and POST methods
+ * Includes SSRF protection
+ */
+export function acceptsFrom(body: unknown, header: string | undefined): unknown[] {
+  const lists: unknown[] = [];
+  if (header) {
+    try {
+      const decoded = JSON.parse(Buffer.from(header, 'base64').toString('utf-8')) as { accepts?: unknown };
+      if (Array.isArray(decoded.accepts)) lists.push(...decoded.accepts);
+    } catch {
+      // Ignore a header that is not base64 JSON. The body may still parse.
+    }
+  }
+  if (body && typeof body === 'object' && Array.isArray((body as { accepts?: unknown }).accepts)) {
+    lists.push(...(body as { accepts: unknown[] }).accepts);
+  }
+  return lists;
+}
+
+export function withTransport(
+  result: ProbeResult,
+  extras: { options: PaymentOption[]; method: ProbeTransport; httpStatus: number }
+): ProbeResult {
+  return {
+    ...result,
+    options: extras.options,
+    methodUsed: extras.method,
+    httpStatus: extras.httpStatus,
+    postOnly: extras.method === 'POST',
+    failureClass: result.failureClass ?? null,
+  };
+}
+
+export function evaluateX402Challenge(
+  body: unknown,
+  header: string | undefined,
+  method: string
+): { result: ProbeResult | null; options: PaymentOption[] } {
+  const options = listPaymentOptions(acceptsFrom(body, header));
+  if (header) {
+    const parsed = resultFromSelection(parseX402V2Header(header), method, 'v2');
+    if (parsed) return { result: parsed, options };
+  }
+  if (body && typeof body === 'object') {
+    const parsed = resultFromSelection(parseX402Body(body), method, 'v1');
+    if (parsed) return { result: parsed, options };
+  }
+  return { result: null, options };
+}
+
+export async function probeX402Endpoint(url: string, probeOptions?: ProbeOptions): Promise<ProbeResult> {
+  if (isPrivateOrLocalUrl(url)) {
+    return {
+      success: false,
+      status: 'invalid',
+      message: 'URL targets private or local network (not allowed)',
+      failureClass: 'private_url',
+    };
+  }
+
+  let getSnapshot: { status: number; data: unknown; headers: unknown } | null = null;
+  let postSnapshot: { status: number; data: unknown; headers: unknown } | null = null;
+
+  for (const method of ['GET', 'POST'] as const) {
+    try {
+      const response = await axios({
+        method,
+        url,
+        validateStatus: (status) => true,
+        timeout: PROBE_TIMEOUT_MS,
+        maxContentLength: 1024 * 1024,
+        maxBodyLength: 1024 * 1024,
+        maxRedirects: 5,
+        headers: {
+          'User-Agent': 'PaidByBotsProbe/1.0 (+https://paidbybots.com/contact)',
+          Accept: 'application/json, */*',
+        },
+      });
+
+      if (response.status !== 402) {
+        const snapshot = { status: response.status, data: response.data, headers: response.headers };
+        if (method === 'GET') {
+          getSnapshot = snapshot;
+          continue;
+        }
+        postSnapshot = snapshot;
+        const no402: ProbeResult = {
+          success: false,
+          status: 'invalid',
+          message: `Expected HTTP 402, got ${response.status} (tried GET and POST)`,
+          failureClass: 'no_402',
+          methodUsed: method,
+          httpStatus: response.status,
+          postOnly: true,
+        };
+        // Dynamic import breaks the cycle: the MCP probe reuses challenge parsing from this module.
+        const { looksLikeMcpEndpoint, probeMcpX402Endpoint } = await import('@/lib/mcp-x402-probe');
+        if (looksLikeMcpEndpoint(url, [getSnapshot, postSnapshot], probeOptions)) {
+          const mcp = await probeMcpX402Endpoint(url);
+          if (mcp) return mcp;
+          return {
+            ...no402,
+            message: `${no402.message}; MCP JSON-RPC tools/call returned no x402 challenge`,
+          };
+        }
+        return no402;
+      }
+
+      const paymentHeader = paymentRequiredHeader(response.headers);
+      if (isDeploymentDisabled(response.data, response.headers as Record<string, unknown>)) {
+        return {
+          success: false,
+          status: 'invalid',
+          message: 'HTTP 402 is a disabled deployment, not an x402 payment requirement',
+          failureClass: 'deployment_disabled',
+          methodUsed: method,
+          httpStatus: 402,
+          postOnly: method === 'POST',
+        };
+      }
+
+      const evaluated = evaluateX402Challenge(response.data, paymentHeader, method);
+      if (evaluated.result) return withTransport(evaluated.result, { options: evaluated.options, method, httpStatus: 402 });
+      const options = evaluated.options;
+
+      const incomplete = response.data && typeof response.data === 'object';
+      return {
+        success: false,
+        status: 'invalid',
+        message: 'HTTP 402 returned but no valid x402 v1/v2 payment requirements found',
+        options,
+        methodUsed: method,
+        httpStatus: 402,
+        postOnly: method === 'POST',
+        failureClass: incomplete ? 'incomplete_v1' : 'unparsed_402',
+      };
+    } catch (error) {
+      if (method === 'GET') continue;
+      if (axios.isAxiosError(error)) {
+        if (error.code === 'ECONNABORTED') {
+          return { success: false, status: 'error', message: 'Request timeout (10s)' };
+        }
+        if (error.code === 'ENOTFOUND' || error.code === 'ECONNREFUSED') {
+          return { success: false, status: 'error', message: 'Could not connect to endpoint' };
+        }
+      }
+      return {
+        success: false,
+        status: 'error',
+        message: error instanceof Error ? error.message : 'Unknown error occurred',
+      };
+    }
+  }
+
+  return {
+    success: false,
+    status: 'error',
+    message: 'Failed to probe endpoint',
+  };
+}
+
+/**
+ * Checks if a transaction hash has already been used
+ */
+async function isTransactionUsed(prisma: any, txHash: string): Promise<boolean> {
+  const existing = await prisma.listing.findFirst({
+    where: {
+      featuredPaidTx: txHash.toLowerCase(),
+    },
+  });
+  return !!existing;
+}
+
+/**
+ * Verifies a USDC payment on Base blockchain
+ * Checks the transaction receipt and parses USDC Transfer logs
+ */
+export async function verifyFeaturedPayment(
+  txHash: string,
+  expectedPayTo: string,
+  expectedAmount: string,
+  prisma?: any
+): Promise<{ valid: boolean; message: string }> {
+  if (!txHash || !/^0x[a-fA-F0-9]{64}$/i.test(txHash)) {
+    return {
+      valid: false,
+      message: 'Invalid transaction hash format',
+    };
+  }
+
+  // Check if transaction hash already used (if prisma provided)
+  if (prisma) {
+    const used = await isTransactionUsed(prisma, txHash);
+    if (used) {
+      return {
+        valid: false,
+        message: 'Transaction hash has already been used',
+      };
+    }
+  }
+
+  try {
+    const { createPublicClient, http, parseAbiItem, encodeEventTopics } = await import('viem');
+    const { base } = await import('viem/chains');
+
+    // Use public RPC for Base
+    const client = createPublicClient({
+      chain: base,
+      transport: http('https://mainnet.base.org'),
+    });
+
+    // Get transaction receipt
+    const receipt = await client.getTransactionReceipt({
+      hash: txHash as `0x${string}`,
+    });
+
+    // Check if transaction succeeded
+    if (receipt.status !== 'success') {
+      return {
+        valid: false,
+        message: 'Transaction failed on-chain',
+      };
+    }
+
+    // USDC on Base address
+    const USDC_ADDRESS = '0x833589fcd6edb6e08f4c7c32d4f71b54bda02913';
+
+    // Parse Transfer event: Transfer(address indexed from, address indexed to, uint256 value)
+    const transferEvent = parseAbiItem('event Transfer(address indexed from, address indexed to, uint256 value)');
+    const transferTopic = encodeEventTopics({
+      abi: [transferEvent],
+      eventName: 'Transfer',
+    })[0];
+
+    // Find USDC Transfer log
+    const logs = receipt.logs.filter(
+      (log) =>
+        log.address.toLowerCase() === USDC_ADDRESS.toLowerCase() &&
+        log.topics[0] === transferTopic
+    );
+
+    if (logs.length === 0) {
+      return {
+        valid: false,
+        message: 'No USDC transfer found in transaction',
+      };
+    }
+
+    // Parse the last transfer log (facilitators may create multiple transfers)
+    const lastLog = logs[logs.length - 1];
+    
+    // Decode topics: [event signature, from, to]
+    const to = `0x${lastLog.topics[2]?.slice(-40)}`.toLowerCase();
+    const normalizedExpectedPayTo = expectedPayTo.toLowerCase();
+
+    if (to !== normalizedExpectedPayTo) {
+      return {
+        valid: false,
+        message: `Payment sent to wrong address. Expected ${normalizedExpectedPayTo}, got ${to}`,
+      };
+    }
+
+    // Decode value from data (uint256)
+    const value = BigInt(lastLog.data);
+    
+    // Convert expected amount to atomic units (USDC has 6 decimals)
+    const expectedAtomicAmount = BigInt(Math.floor(parseFloat(expectedAmount) * 1_000_000));
+
+    if (value < expectedAtomicAmount) {
+      const actualAmount = Number(value) / 1_000_000;
+      return {
+        valid: false,
+        message: `Payment amount too small. Expected ${expectedAmount} USDC, got ${actualAmount} USDC`,
+      };
+    }
+
+    return {
+      valid: true,
+      message: 'Payment verified on-chain',
+    };
+  } catch (error) {
+    return {
+      valid: false,
+      message: error instanceof Error ? `Blockchain verification failed: ${error.message}` : 'Blockchain verification failed',
+    };
+  }
+}

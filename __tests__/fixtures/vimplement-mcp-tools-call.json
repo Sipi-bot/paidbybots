@@ -1,0 +1,68 @@
+{
+  "httpStatus": 200,
+  "paymentRequired": {
+    "x402Version": 2,
+    "error": "Payment required",
+    "resource": {
+      "url": "https://vimplement-tools.pages.dev/api/x402/mcp?tool=ats_career_jobs",
+      "description": "Live ATS job openings across Greenhouse, Lever, Ashby, and SmartRecruiters with departments, locations, remote flags, and direct apply URLs.",
+      "mimeType": "application/json"
+    },
+    "accepts": [
+      {
+        "scheme": "exact",
+        "network": "eip155:8453",
+        "amount": "5000",
+        "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+        "payTo": "0xb7101421A2275B6C6c19F4bB4513c348337bBdfa",
+        "maxTimeoutSeconds": 60,
+        "extra": { "name": "USD Coin", "version": "2" }
+      }
+    ]
+  },
+  "toolsList": {
+    "jsonrpc": "2.0",
+    "id": 2,
+    "result": {
+      "tools": [
+        {
+          "name": "ats_career_jobs",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "company": { "type": "string" },
+              "q": { "type": "string" }
+            },
+            "required": ["company"]
+          }
+        }
+      ]
+    }
+  },
+  "toolsCall": {
+    "jsonrpc": "2.0",
+    "id": 4,
+    "result": {
+      "isError": true,
+      "_meta": {
+        "x402/payment-required": {
+          "x402Version": 2,
+          "error": "Payment required",
+          "resource": {
+            "url": "https://vimplement-tools.pages.dev/api/x402/mcp?tool=ats_career_jobs"
+          },
+          "accepts": [
+            {
+              "scheme": "exact",
+              "network": "eip155:8453",
+              "amount": "5000",
+              "asset": "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913",
+              "payTo": "0xb7101421A2275B6C6c19F4bB4513c348337bBdfa",
+              "maxTimeoutSeconds": 60
+            }
+          ]
+        }
+      }
+    }
+  }
+}
