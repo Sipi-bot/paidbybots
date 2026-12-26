@@ -52,20 +52,29 @@ export default function PricingPage() {
             a verified external paid call settled to your payTo address, with the transaction hash,
             amount, route and buyer wallet; and a listing stopped passing its check, with the exact
             failing route and what the probe saw. Weekly summary included, even when the number is
-            zero. Pilot terms: first cohort, manual setup by email, cancel anytime, no revenue
+            zero. Pilot terms: first cohort, manual setup after checkout, cancel anytime, no revenue
             share added. Watch does not guarantee paid calls and does not change ranking or
             verification. Test, probe, canary and relayer wallets are excluded from paid call alerts.
           </p>
-          <p className="mt-4">
+          <p className="mt-4 flex flex-wrap gap-3">
+            <a
+              href={links.watch}
+              className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink"
+              rel="noopener noreferrer"
+            >
+              Start Watch: $29/month with Stripe
+            </a>
             <a
               href="mailto:sales@sipiteno.com?subject=Seller%20Paid%20Call%20Watch%20pilot"
               className="inline-flex rounded-full border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-canvas"
             >
-              Start by email: sales@sipiteno.com
+              Questions: sales@sipiteno.com
             </a>
           </p>
           <p className="mt-2 text-sm text-muted">
-            Send your host and payTo address. We confirm coverage before any payment link is sent.
+            After checkout, email your host and payTo address to sales@sipiteno.com so we can
+            confirm coverage and start alerts. Cancel anytime. Price shown before any tax that
+            may apply.
           </p>
         </article>
 
@@ -108,30 +117,6 @@ export default function PricingPage() {
         </article>
 
 
-        <article className="rounded-card border border-line bg-surface p-6 shadow-card">
-          <p className="text-sm font-medium text-muted">$29 / month, pilot</p>
-          <h2 className="mt-1 text-xl font-semibold text-ink">Seller Paid Call Watch</h2>
-          <p className="mt-2 text-sm text-muted">
-            Stop watching your wallet. We watch your listings and tell you two things, with proof:
-            a verified external paid call settled to your payTo address, with the transaction hash,
-            amount, route and buyer wallet; and a listing stopped passing its check, with the exact
-            failing route and what the probe saw. Weekly summary included, even when the number is
-            zero. Pilot terms: first cohort, manual setup by email, cancel anytime, no revenue
-            share added. Watch does not guarantee paid calls and does not change ranking or
-            verification. Test, probe, canary and relayer wallets are excluded from paid call alerts.
-          </p>
-          <p className="mt-4">
-            <a
-              href="mailto:sales@sipiteno.com?subject=Seller%20Paid%20Call%20Watch%20pilot"
-              className="inline-flex rounded-full border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-canvas"
-            >
-              Start by email: sales@sipiteno.com
-            </a>
-          </p>
-          <p className="mt-2 text-sm text-muted">
-            Send your host and payTo address. We confirm coverage before any payment link is sent.
-          </p>
-        </article>
 
         <article className="rounded-card border border-line bg-surface p-6 shadow-card">
           <p className="text-sm font-medium text-muted">One-time · $49</p>
