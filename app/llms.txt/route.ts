@@ -38,6 +38,7 @@ For programmatic access, use these machine-readable formats:
 - JSON catalog (CC BY 4.0), paged with limit and offset, first-party rows first: ${siteUrl}/api/catalog?limit=1000&offset=0
 - Well-known file: ${siteUrl}/.well-known/x402
 - ARD format: ${siteUrl}/.well-known/ard.json
+- Agent card: ${siteUrl}/.well-known/agent-card.json
 - API catalog: ${siteUrl}/.well-known/api-catalog
 - SKILL.md: ${siteUrl}/SKILL.md
 

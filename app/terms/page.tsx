@@ -79,6 +79,51 @@ export default function TermsPage() {
             {company} also operates endpoints in this directory. Those rows have <code>operator_type: first_party</code>. They are listed first in the default directory order, carry an operator badge, and are excluded from featured slots. Details are on the <Link href="/conflict-of-interest" className="text-blue-600 hover:underline">conflict of interest</Link> page.
           </p>
 
+
+          <h2>Listing fees and revenue share</h2>
+          <p>
+            Listing an endpoint is free. Claiming a listing is free. The default revenue share is
+            0 percent. A revenue share applies only when a seller agrees it with Sipiteno in
+            writing before the calls happen. Where a seller agrees a revenue share, for example 15
+            percent, it applies only to verified external paid calls that PaidByBots originated. A
+            call counts as originated only when the buyer reached the endpoint through a
+            PaidByBots surface and the referral is recorded at call time, the payment settled on
+            chain to the seller payTo address with the transaction hash recorded, and the buyer
+            wallet is not controlled by the seller, by Sipiteno, or by a test, probe, canary or
+            relayer wallet either side uses. Calls from any other channel are the seller revenue in
+            full. Until referral recording is live for a given surface, no revenue share is charged
+            on calls from that surface.
+          </p>
+
+          <h2>Maintenance and corrections</h2>
+          <p>
+            Corrections are free. If a price, description, category, network or payTo address on a
+            listing is wrong, tell us at sales@sipiteno.com or claim the listing and edit it.
+            Re-verification after a seller fixes an endpoint is free. Removal is free and honoured
+            within 72 hours. Paid services are optional. Paying never skips the 402 check, never
+            changes a probe result, and never turns a failing endpoint into a verified listing.
+          </p>
+
+          <h2>Signed receipts, honest status</h2>
+          <p>
+            Today you can verify a listing verdict yourself: probe the endpoint unpaid, read the
+            HTTP 402 challenge, and compare price, network and payTo address with the listing.
+            Cryptographically signed receipts for routed calls are a proposed specification, not a
+            live feature. We will not charge revenue share that depends on signed receipts until
+            the specification is published, a test transaction with a flagged test wallet settles
+            end to end, and both sides can verify the receipt.
+          </p>
+
+          <h2>Statistics, honest status</h2>
+          <p>
+            Public listing pages show verification status, price and last checked time. They do not
+            show call counts or revenue figures, and the claim page does not promise a dashboard or
+            discovery statistics. Seller Paid Call Watch, described on the pricing page, is the
+            paid way to get alerts instead of watching a wallet. It reports only what can be
+            verified: settled transactions with hashes, and probe results with the exact failing
+            route.
+          </p>
+
           <h2>Acceptable use</h2>
           <ul>
             <li>Do not overload the service, bypass rate limits, or attack the probe.</li>
