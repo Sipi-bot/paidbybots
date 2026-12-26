@@ -14,6 +14,7 @@ type ListingRow = {
   id: string;
   endpointUrl: string;
   payTo: string | null;
+  claimed?: boolean;
 };
 
 type TokenRow = {
@@ -64,6 +65,20 @@ async function loadTokenContext(
   }
   const claimToken = await db.claimToken.findUnique({ where: { token } });
   if (!claimToken || claimToken.listingId !== listing.id) {
+    if (listing.claimed) {
+      return {
+        ok: false,
+        result: {
+          status: 200,
+          body: {
+            claimed: true,
+            alreadyClaimed: true,
+            endpointUrl: listing.endpointUrl,
+            message: 'Already claimed. The claim token was consumed on success.',
+          },
+        },
+      };
+    }
     return { ok: false, result: { status: 400, body: { error: 'Token does not match this endpoint' } } };
   }
   if (claimToken.expiresAt.getTime() <= Date.now()) {

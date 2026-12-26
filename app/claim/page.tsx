@@ -56,12 +56,12 @@ export default async function ClaimPage({
           </p>
 
           <h3>Method 1: Well-Known File (Easiest)</h3>
-          <div className="p-6 bg-blue-50 border border-blue-300 rounded-lg mb-6">
+          <div className="p-6 bg-surface border border-line rounded-lg mb-6 text-ink">
             <h4 className="mt-0">How it works:</h4>
             <ol>
               <li>Create a text file at <code>https://yourdomain.com/.well-known/paidbybots-claim.txt</code></li>
               <li>Add this line to the file:
-                <pre className="bg-white p-3 rounded mt-2 overflow-x-auto">
+                <pre className="bg-canvas text-ink p-3 rounded mt-2 overflow-x-auto">
 paidbybots-claim: CLAIM-TOKEN-HERE
                 </pre>
               </li>
@@ -75,7 +75,7 @@ paidbybots-claim: CLAIM-TOKEN-HERE
           </div>
 
           <h3>Method 2: DNS TXT Record</h3>
-          <div className="p-6 bg-green-50 border border-green-300 rounded-lg mb-6">
+          <div className="p-6 bg-surface border border-line rounded-lg mb-6 text-ink">
             <h4 className="mt-0">How it works:</h4>
             <ol>
               <li>Add a TXT record to your domain's DNS</li>
@@ -87,7 +87,7 @@ paidbybots-claim: CLAIM-TOKEN-HERE
             </ol>
 
             <h4>Example:</h4>
-            <pre className="bg-white p-3 rounded overflow-x-auto">
+            <pre className="bg-canvas text-ink p-3 rounded overflow-x-auto">
 Name: _paidbybots.example.com
 Type: TXT
 Value: paidbybots-claim=abc123xyz456
@@ -101,7 +101,7 @@ TTL: 3600
           </div>
 
           <h3>Method 3: Wallet Signature (For Crypto-Native)</h3>
-          <div className="p-6 bg-purple-50 border border-purple-300 rounded-lg mb-6">
+          <div className="p-6 bg-surface border border-line rounded-lg mb-6 text-ink">
             <h4 className="mt-0">How it works:</h4>
             <ol>
               <li>Sign a message with the wallet that receives payments (the <code>payTo</code> address)</li>
@@ -112,7 +112,7 @@ TTL: 3600
             </ol>
 
             <h4>Example (using ethers.js):</h4>
-            <pre className="bg-white p-3 rounded overflow-x-auto text-xs">
+            <pre className="bg-canvas text-ink p-3 rounded overflow-x-auto text-xs">
 {`const message = "I claim ${siteUrl}/listing/abc123 for 0x1234...";
 const signature = await signer.signMessage(message);
 // Submit signature to claim endpoint`}
@@ -131,21 +131,21 @@ const signature = await signer.signMessage(message);
           </p>
 
           <h2>One-Click Removal</h2>
-          <div className="p-6 bg-red-50 border-2 border-red-300 rounded-lg mb-6">
-            <h3 className="mt-0 text-red-900">Remove Your Listing</h3>
-            <p className="text-red-900">
+          <div className="p-6 bg-surface border-2 border-line rounded-lg mb-6 text-ink">
+            <h3 className="mt-0 text-ink">Remove Your Listing</h3>
+            <p className="text-ink">
               Don't want to be listed? We honor all removal requests within 72 hours, no questions asked.
             </p>
 
-            <h4 className="text-red-900">How to Request Removal:</h4>
-            <ol className="text-red-900">
+            <h4 className="text-ink">How to Request Removal:</h4>
+            <ol className="text-ink">
               <li>Email {contactEmail} with subject "Removal Request"</li>
               <li>Include your endpoint URL</li>
               <li>Prove ownership (any method above) OR just ask nicely</li>
               <li>We remove it within 72 hours</li>
             </ol>
 
-            <p className="text-red-900 mb-0">
+            <p className="text-ink mb-0">
               <strong>No appeals:</strong> Removal is immediate and permanent. You can resubmit later if you change your mind.
             </p>
           </div>
@@ -263,10 +263,10 @@ const signature = await signer.signMessage(message);
             <li><Link href="/terms" className="text-blue-600 hover:underline">Terms of Service</Link> - Legal terms for claimed listings</li>
           </ul>
 
-          <div className="p-6 bg-yellow-50 border border-yellow-300 rounded-lg mt-8">
+          <div className="p-6 bg-surface border border-line rounded-lg mt-8 text-ink">
             <h3 className="mt-0">Claim System Status</h3>
             <p className="mb-0">
-              The API verifies all three proofs and deletes a listing on <code>POST /api/removal</code>. The browser form on this page is not connected to that API.
+              The browser form on this page and the API verify well-known file, DNS and signature proofs. Removal is handled on <code>POST /api/removal</code>. Repeat verification after a successful claim returns already claimed, because claim tokens are consumed on success.
             </p>
           </div>
         </div>

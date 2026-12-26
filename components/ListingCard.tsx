@@ -79,6 +79,10 @@ export function ListingCard({ listing }: { listing: Listing }) {
           <span className="rounded-full bg-warm-soft px-2 py-1 text-xs font-medium text-warm-soft-ink">
             Operated by Sipiteno (us)
           </span>
+        ) : listing.claimed ? (
+          <span className="rounded-full bg-accent-soft px-2 py-1 text-xs font-medium text-accent-soft-ink">
+            Claimed by operator
+          </span>
         ) : (
           <Link
             href={claimHref(listing.endpointUrl)}

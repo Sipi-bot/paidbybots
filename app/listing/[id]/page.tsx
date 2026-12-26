@@ -109,9 +109,15 @@ export default async function ListingPage({ params }: PageProps) {
 
             {listing.operatorType !== 'first_party' && (
               <p className="mb-4">
-                <Link href={claimHref(listing.endpointUrl)} className="inline-block rounded-full border border-line px-3 py-2 text-sm text-ink hover:bg-canvas">
-                  Claim this listing (free)
-                </Link>
+                {listing.claimed ? (
+                  <span className="inline-block rounded-full bg-accent-soft px-3 py-2 text-sm font-medium text-accent-soft-ink">
+                    Claimed by operator
+                  </span>
+                ) : (
+                  <Link href={claimHref(listing.endpointUrl)} className="inline-block rounded-full border border-line px-3 py-2 text-sm text-ink hover:bg-canvas">
+                    Claim this listing (free)
+                  </Link>
+                )}
               </p>
             )}
 
