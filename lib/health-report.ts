@@ -553,16 +553,11 @@ export async function runSellerHealthReport(domainInput: string, deps: HealthRep
   const rawManifest = wellKnown.ok ? wellKnown.bodyText : '';
   const wellKnownVersion = wellKnownValidJson ? readVersion(wellKnownDoc) : (wellKnownExists ? versionFromRawManifest(rawManifest) : null);
   const sampled = wellKnownValidJson
-    ? sampleResourceUrls(wellKnownDoc, domain, 20)
-    : (wellKnownExists ? sampleUrlsFromRawManifest(rawManifest, domain, 20) : []);
+    ? sampleResourceUrls(wellKnownDoc, domain, 8)
+    : (wellKnownExists ? sampleUrlsFromRawManifest(rawManifest, domain, 8) : []);
 
-  const probes: ResourceProbe[] = [];
-  for (const url of sampled) {
-    probes.push(await probeResource(url, deps));
-    // Many paid routes need valid input before they quote 402. Keep sampling
-    // until one quotes, then stop to bound latency.
-    if (probes.some((probe) => probe.returned402) && probes.length >= 3) break;
-  }
+  // Probe in parallel: sequential unpaid probes time out on slow catalogs.
+  const probes: ResourceProbe[] = await Promise.all(sampled.map((url) => probeResource(url, deps)));
 
   const missing = await fetchPath(domain, '/.well-known/paidbybots-health-missing', deps);
   const structuredJsonErrors =
