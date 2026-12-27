@@ -2,6 +2,6 @@
   "regions": ["fra1"],
   "crons": [
     { "path": "/api/recheck", "schedule": "*/15 * * * *" },
-    { "path": "/api/cron/ingest", "schedule": "7 */6 * * *" }
+    { "path": "/api/cron/ingest", "schedule": "7 * * * *" }
   ]
 }
