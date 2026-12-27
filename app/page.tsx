@@ -108,8 +108,8 @@ export default async function Home({ searchParams }: PageProps) {
               <dd className="text-3xl font-semibold tracking-tight text-ink">{formatCount(stats.listings.verified402)}</dd>
             </div>
             <div className="rounded-card border border-line bg-canvas px-4 py-3">
-              <dt className="text-sm text-muted">First-party rows operated by Sipiteno</dt>
-              <dd className="text-3xl font-semibold tracking-tight text-ink">{formatCount(stats.listings.firstParty)}</dd>
+              <dt className="text-sm text-muted">Verified Sipiteno tools operated by us</dt>
+              <dd className="text-3xl font-semibold tracking-tight text-ink">{formatCount(stats.listings.sipitenoVerifiedTools)}</dd>
             </div>
           </dl>
           <p className="mt-3 max-w-xl text-sm text-muted">

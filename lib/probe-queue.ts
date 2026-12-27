@@ -13,7 +13,8 @@ export type QueueWait = {
 /** Rows the recheck cron probes as new submissions, oldest observedAt first. */
 export function newProbeQueueWhere(): Record<string, unknown> {
   return {
-    operatorType: 'third_party',
+    // First-party manifest rows use the same unpaid probe gate as everyone else.
+    // Excluding them here left new Sipiteno tools permanently not_probed.
     checkStatus: 'not_probed',
     OR: [
       { listingKind: { in: ['mcp_free', 'api_free'] } },
@@ -27,7 +28,7 @@ export function newProbeQueueWhere(): Record<string, unknown> {
  * submitted or requeued after a fix should not wait behind a bulk import.
  */
 export function sellerSubmissionProbeQueueWhere(): Record<string, unknown> {
-  return { ...newProbeQueueWhere(), source: 'seller_submission' };
+  return { ...newProbeQueueWhere(), operatorType: 'third_party', source: 'seller_submission' };
 }
 
 /**

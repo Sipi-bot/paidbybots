@@ -50,7 +50,7 @@ export const VERIFIED_RECHECK_CATALOG_SIZE = 9_329;
 export const VERIFIED_RECHECK_TARGET_HOURS = 48;
 
 const DEFAULTS: RecheckConfig = {
-  newBatch: 25,
+  newBatch: 100,
   failedBatch: 5,
   // 60 public rows every 15 minutes covers 9,329 rows in 39 hours, inside the 48-hour target.
   verifiedBatch: 60,
@@ -136,10 +136,9 @@ export function includeInRecheck(
 ): boolean {
   if (skipImportedMcp(listing) || listing.checkStatus === 'service_level') return false;
   if (kind === 'new') {
-    return listing.operatorType === 'third_party' && listing.checkStatus === 'not_probed';
+    return listing.checkStatus === 'not_probed';
   }
   if (kind === 'failed') {
-    if (listing.operatorType !== 'third_party') return false;
     if (listing.checkStatus !== 'invalid' && listing.checkStatus !== 'error') return false;
     if (!listing.lastCheckedAt) return true;
     return now.getTime() - listing.lastCheckedAt.getTime() >= failedRetryMs;
@@ -164,7 +163,6 @@ async function mapPool<T>(items: T[], concurrency: number, worker: (item: T) => 
 
 export function failedRecheckWhere(now: Date, failedRetryMs: number): Record<string, unknown> {
   return {
-    operatorType: 'third_party',
     checkStatus: { in: ['invalid', 'error'] },
     lastCheckedAt: { lt: new Date(now.getTime() - failedRetryMs) },
     OR: [

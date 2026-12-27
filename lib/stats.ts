@@ -57,12 +57,24 @@ export async function getKillRuleMetrics(db: StatsDb, now = new Date()) {
 }
 
 export async function getPublicStats(db: StatsDb, now = new Date()) {
-  const [total, firstParty, thirdParty, verified, liveFree, killRules, tally] = await Promise.all([
+  const [total, firstParty, thirdParty, verified, liveFree, sipitenoVerifiedTools, killRules, tally] = await Promise.all([
     db.listing.count(),
     db.listing.count({ where: { operatorType: 'first_party' } }),
     db.listing.count({ where: { operatorType: 'third_party' } }),
     db.listing.count({ where: { verified402: true } }),
     db.listing.count({ where: { listingKind: { in: ['mcp_free', 'api_free'] }, checkStatus: 'live_free' } }),
+    // Exactly the Sipiteno catalog tools: excludes the /api/x402 alias row,
+    // the service root, and first-party rows on other hosts.
+    db.listing.count({
+      where: {
+        operatorType: 'first_party',
+        verified402: true,
+        OR: [
+          { endpointUrl: { startsWith: 'https://sipiteno.com/api/x402/' } },
+          { endpointUrl: 'https://sipiteno.com/api/x402-store-check' },
+        ],
+      },
+    }),
     getKillRuleMetrics(db, now),
     db.fastTrackTally ? db.fastTrackTally.findUnique({ where: { id: 'aggregate' } }) : Promise.resolve(null),
   ]);
@@ -76,6 +88,7 @@ export async function getPublicStats(db: StatsDb, now = new Date()) {
       // Strictly verified only: live free rows are tracked, never public.
       publicListings: verified,
       firstParty,
+      sipitenoVerifiedTools,
       thirdParty,
       firstPartyShare: total === 0 ? 0 : Number(((firstParty / total) * 100).toFixed(1)),
     },
