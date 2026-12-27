@@ -379,7 +379,9 @@ export function evaluateX402Challenge(
     if (parsed) return { result: parsed, options };
   }
   if (body && typeof body === 'object') {
-    const parsed = resultFromSelection(parseX402Body(body), method, 'v1');
+    const declared = (body as { x402Version?: unknown }).x402Version;
+    const version = declared === 2 || declared === '2' || declared === '2.0' || declared === 'v2' ? 'v2' : 'v1';
+    const parsed = resultFromSelection(parseX402Body(body), method, version);
     if (parsed) return { result: parsed, options };
   }
   return { result: null, options };
