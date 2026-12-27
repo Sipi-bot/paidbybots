@@ -24,11 +24,29 @@ export function newProbeQueueWhere(): Record<string, unknown> {
 }
 
 /**
- * Seller submissions jump ahead of imported unprobed rows. A seller who just
- * submitted or requeued after a fix should not wait behind a bulk import.
+ * Seller submissions and first-party manifest rows jump ahead of imported
+ * unprobed rows. A seller who just submitted or requeued after a fix, and a
+ * newly synced Sipiteno tool, should not wait behind a bulk import. Both use
+ * the same unpaid probe gate; priority only changes order, never the verdict.
  */
 export function sellerSubmissionProbeQueueWhere(): Record<string, unknown> {
-  return { ...newProbeQueueWhere(), operatorType: 'third_party', source: 'seller_submission' };
+  return {
+    checkStatus: 'not_probed',
+    AND: [
+      {
+        OR: [
+          { listingKind: { in: ['mcp_free', 'api_free'] } },
+          { listingKind: 'x402' },
+        ],
+      },
+      {
+        OR: [
+          { operatorType: 'third_party', source: 'seller_submission' },
+          { operatorType: 'first_party' },
+        ],
+      },
+    ],
+  };
 }
 
 /**
