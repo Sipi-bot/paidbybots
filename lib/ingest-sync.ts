@@ -13,6 +13,11 @@ export const SELLER_ORIGINS = [
   'https://invoice-proration-check.pages.dev',
   'https://manteclaw-x402.fly.dev',
   'https://true402.dev',
+  'https://spec72.dev',
+  'https://api.speechischeap.com',
+  'https://arcanumfleet.com',
+  'https://www.gero.uz',
+  'https://api.clobradar.com',
 ];
 
 export function rotationOffset(now = new Date(), pageSize = 200, total = 75010): number {
@@ -27,7 +32,8 @@ export async function runIngestSync(options: {
   save: SaveRow;
   now?: Date;
 }): Promise<{ sipiteno: ImportReport; sellers: ImportReport; index402: ImportReport; offset: number }> {
-  const budget = new RequestBudget(40, 250);
+  // 1 first-party + 3 files per seller origin + 1 index page, with headroom.
+  const budget = new RequestBudget(56, 150);
   const sipiteno = await importOriginFiles({
     origins: FIRST_PARTY_ORIGINS,
     firstPartyOrigins: FIRST_PARTY_ORIGINS,

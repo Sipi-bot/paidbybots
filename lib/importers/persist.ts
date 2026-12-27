@@ -17,6 +17,14 @@ export type StoredAttribution = {
   category?: string | null;
   hasOpenapi?: boolean;
   hasWellKnownX402?: boolean;
+  method?: string | null;
+  priceUsd?: string | null;
+  priceAtomic?: string | null;
+  asset?: string | null;
+  network?: string | null;
+  payTo?: string | null;
+  scheme?: string | null;
+  x402Version?: string | null;
 };
 
 type ListingDelegate = {
@@ -115,6 +123,13 @@ export async function upsertListing(
   // Never let a sparse manifest erase richer stored metadata.
   for (const key of ['name', 'description', 'category'] as const) {
     if (!data[key] && existing[key]) data[key] = existing[key];
+  }
+  // A bare URL-string resource carries no method or price. Keep the stored
+  // terms instead of overwriting POST and price with GET and null.
+  if (!row.priceUsd && !row.priceAtomic) {
+    for (const key of ['method', 'priceUsd', 'priceAtomic', 'asset', 'network', 'payTo', 'scheme', 'x402Version'] as const) {
+      if (existing[key]) data[key] = existing[key];
+    }
   }
   data.hasOpenapi = Boolean(data.hasOpenapi || existing.hasOpenapi);
   data.hasWellKnownX402 = Boolean(data.hasWellKnownX402 || existing.hasWellKnownX402);
