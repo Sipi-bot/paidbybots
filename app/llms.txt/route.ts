@@ -95,6 +95,7 @@ ${categories.map((row) => `- ${row.category}: ${row._count._all} verified endpoi
 Submit your endpoint at ${siteUrl}/submit
 - Free submission with automated verification
 - Claim a listing for free at ${siteUrl}/claim
+- Seller dashboard for claimed hosts, discovery counts, probe history, price drift: ${siteUrl}/dashboard
 - Pricing for optional paid services: ${siteUrl}/pricing
 - Verified x402 Market Dataset: ${siteUrl}/dataset
 - One-click removal honored within 72 hours

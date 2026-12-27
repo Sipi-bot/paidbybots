@@ -4,6 +4,7 @@ const links = [
   { href: '/#directory', label: 'Find an API' },
   { href: '/submit', label: 'List an endpoint' },
   { href: '/claim', label: 'Claim' },
+  { href: '/dashboard', label: 'Dashboard' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/dataset', label: 'Dataset' },
   { href: '/check', label: 'Check' },
