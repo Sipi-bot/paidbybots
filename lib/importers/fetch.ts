@@ -257,6 +257,7 @@ export async function importOriginFiles(options: {
       : [
           { path: '/openapi.json', kind: 'openapi' as const },
           { path: '/.well-known/x402', kind: 'well-known' as const },
+          { path: '/.well-known/x402.json', kind: 'well-known' as const },
         ];
     for (const target of targets) {
       if (!(await options.budget.take())) {

@@ -1,6 +1,6 @@
 import { map402IndexService, mapWellKnownX402 } from '@/lib/importers/map';
 import { sampleUrlsFromRawManifest, versionFromRawManifest } from '@/lib/health-report';
-import { rotationOffset } from '@/lib/ingest-sync';
+import { rotationOffset, SELLER_ORIGINS } from '@/lib/ingest-sync';
 
 describe('well-known manifest mapping', () => {
   it('keeps category, priceUsdc, POST method and USDC asset symbol', () => {
@@ -11,6 +11,19 @@ describe('well-known manifest mapping', () => {
     }] }, 'https://sipiteno.com/.well-known/x402');
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ category: 'payee', method: 'POST', priceUsd: '0.02', priceAtomic: '20000', asset: 'USDC', name: 'agent-payee-checks', x402Version: '2' });
+  });
+  it('maps bare URL-string resources on the same origin', () => {
+    const rows = mapWellKnownX402({ version: 1, resources: [
+      'https://www.gero.uz/api/x402/verify_invoice',
+      'https://evil.example/api/x402/a',
+    ] }, 'https://www.gero.uz/.well-known/x402');
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({ endpointUrl: 'https://www.gero.uz/api/x402/verify_invoice', name: 'verify_invoice', hasWellKnownX402: true });
+  });
+  it('seller origins cover the warm verified sellers', () => {
+    for (const origin of ['https://spec72.dev', 'https://api.speechischeap.com', 'https://arcanumfleet.com', 'https://www.gero.uz', 'https://api.clobradar.com']) {
+      expect(SELLER_ORIGINS).toContain(origin);
+    }
   });
   it('rejects cross-host manifest entries', () => {
     const rows = mapWellKnownX402({ resources: [{ url: 'https://evil.example/api/x402/a', priceUsdc: 0.01 }] }, 'https://sipiteno.com/.well-known/x402');

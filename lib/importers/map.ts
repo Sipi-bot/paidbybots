@@ -347,8 +347,11 @@ export function mapWellKnownX402(body: unknown, pageUrl: string): ImportRow[] {
   if (!Array.isArray(resources)) return [];
   const rows: ImportRow[] = [];
   for (const resource of resources) {
-    if (!resource || typeof resource !== 'object') continue;
-    const record = resource as Record<string, unknown>;
+    // Common discovery shape: resources is a plain list of endpoint URLs.
+    const record = (typeof resource === 'string'
+      ? { url: resource }
+      : resource) as Record<string, unknown> | null;
+    if (!record || typeof record !== 'object') continue;
     const endpointUrl = endpointUrlFrom(record, pageUrl);
     if (!endpointUrl || urlIsForbiddenSource(endpointUrl)) continue;
     try { if (new URL(endpointUrl).origin !== new URL(pageUrl).origin) continue; } catch { continue; }
