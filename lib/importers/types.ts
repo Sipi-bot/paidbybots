@@ -34,6 +34,7 @@ export interface ImportRow {
   verified402: boolean;
   hasOpenapi: boolean;
   hasWellKnownX402: boolean;
+  hasLlmsTxt: boolean;
 }
 
 export interface ImportReport {
