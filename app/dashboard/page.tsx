@@ -14,10 +14,12 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const pageSize = 500;
   let rows: ReturnType<typeof buildDashboardRows> = [];
   let claimedCount = 0;
+  let verifiedCount = 0;
   if (host) {
     const all = await prisma.listing.findMany({ where: { claimed: true, endpointUrl: { contains: host } }, take: 5000, orderBy: { endpointUrl: 'asc' } });
     const ownAll = all.filter(l => hostOf(l.endpointUrl) === host);
     claimedCount = ownAll.length;
+    verifiedCount = ownAll.filter(l => l.verified402).length;
     const own = ownAll.slice((page - 1) * pageSize, page * pageSize);
     if (own.length) {
       const since = new Date(Date.now() - 30*24*60*60*1000);
@@ -46,7 +48,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {host && claimedCount === 0 && <article className="rounded-card border border-line bg-surface p-6 shadow-card"><h2 className="text-xl font-semibold text-ink">No claimed listings for {host}</h2><p className="mt-2 text-sm text-muted">Claiming is free and unlocks this dashboard for that host. Unclaimed listings do not get per-listing stats here.</p><p className="mt-4"><Link href="/claim" className="rounded-full bg-warm px-4 py-2 font-medium text-warm-ink">Claim this host</Link></p></article>}
       {rows.length > 0 && <>
         <section className="grid gap-4 sm:grid-cols-4">
-          {[['Claimed listings', claimedCount],['Verified 402', totals.verified],['Discovery impressions 30d', totals.discovery],['Price drift flags', totals.drift]].map(([label,value])=><article key={label} className="rounded-card border border-line bg-surface p-5 shadow-card"><p className="text-sm text-muted">{label}</p><p className="mt-1 text-3xl font-semibold text-ink">{value}</p></article>)}
+          {[['Claimed listings', claimedCount],['Verified 402', verifiedCount],['Discovery impressions 30d (this page)', totals.discovery],['Price drift flags', totals.drift]].map(([label,value])=><article key={label} className="rounded-card border border-line bg-surface p-5 shadow-card"><p className="text-sm text-muted">{label}</p><p className="mt-1 text-3xl font-semibold text-ink">{value}</p></article>)}
         </section>
         <article className="rounded-card border border-line bg-surface p-6 shadow-card">
           <h2 className="text-xl font-semibold text-ink">Watch upsell: verified paid calls, not guesses</h2>
