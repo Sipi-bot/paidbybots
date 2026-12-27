@@ -551,8 +551,8 @@ export async function runSellerHealthReport(domainInput: string, deps: HealthRep
   const wellKnownDoc = wellKnown.ok ? parseJson(wellKnown.bodyText) : null;
   const wellKnownValidJson = wellKnownExists && (wellKnownDoc !== null || /"resources"\s*:/.test(wellKnown.ok ? wellKnown.bodyText : ''));
   const rawManifest = wellKnown.ok ? wellKnown.bodyText : '';
-  const wellKnownVersion = wellKnownValidJson ? readVersion(wellKnownDoc) : (wellKnownExists ? versionFromRawManifest(rawManifest) : null);
-  const sampled = wellKnownValidJson
+  const wellKnownVersion = readVersion(wellKnownDoc) ?? (wellKnownExists ? versionFromRawManifest(rawManifest) : null);
+  const sampled = wellKnownDoc !== null
     ? sampleResourceUrls(wellKnownDoc, domain, 8)
     : (wellKnownExists ? sampleUrlsFromRawManifest(rawManifest, domain, 8) : []);
 
