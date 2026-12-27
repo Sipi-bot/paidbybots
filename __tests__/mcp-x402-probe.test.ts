@@ -199,6 +199,36 @@ describe('MCP JSON-RPC x402 probe', () => {
     expect(result.paymentRequirements?.price).toBe('0.005');
   });
 
+  it('tries a paid tool after a free tool and reads content text challenges', async () => {
+    const url = 'https://speech.example/x402';
+    mock.onGet(url).reply(406, 'MCP only');
+    mock.onPost(url).reply((config) => {
+      assertNoPayment(config);
+      const method = rpcMethod(config);
+      if (!method) return [406, 'MCP only'];
+      if (method === 'tools/list') {
+        return [200, { jsonrpc: '2.0', id: 2, result: { tools: [
+          { name: 'pricing_info', description: 'Free pricing', inputSchema: { type: 'object' } },
+          { name: 'transcribe', description: 'Pay per recording with x402 USDC', inputSchema: { type: 'object', required: ['url', 'duration_seconds'], properties: { url: { type: 'string', format: 'uri' }, duration_seconds: { type: 'number', minimum: 6, maximum: 86400 } } } },
+        ] } }];
+      }
+      if (method === 'tools/call') {
+        const body = typeof config.data === 'string' ? JSON.parse(config.data) : config.data;
+        if (body.params.name === 'pricing_info') {
+          return [200, { jsonrpc: '2.0', id: body.id, result: { content: [{ type: 'text', text: 'free' }] } }];
+        }
+        expect(body.params.arguments).toEqual({ url: 'https://example.com/audio.mp3', duration_seconds: 60 });
+        return [200, { jsonrpc: '2.0', id: body.id, result: { content: [{ type: 'text', text: JSON.stringify(vimplement.paymentRequired) }], structuredContent: vimplement.paymentRequired } }];
+      }
+      return [400, { error: method }];
+    });
+
+    const result = await probeX402Endpoint(url, { listingKind: 'mcp' });
+    expect(result.success).toBe(true);
+    expect(result.methodUsed).toBe('mcp-jsonrpc');
+    expect(result.paymentRequirements?.price).toBe('0.005');
+  });
+
   it('fails closed when tools/call returns HTTP 200 without a challenge', async () => {
     const url = 'https://free-tools.example/mcp';
     stubPlainMiss(url);

@@ -87,16 +87,34 @@ export function looksLikeMcpEndpoint(url: string, snapshots: Snapshot[] = [], op
   return snapshots.some((snapshot) => snapshotLooksLikeMcp(snapshot));
 }
 
-function placeholderFromSchema(schema: unknown): unknown {
+function placeholderFromSchema(schema: unknown, key = ''): unknown {
   const record = asRecord(schema);
   if (!record) return 'probe';
   if (record.default !== undefined) return record.default;
+  if (record.example !== undefined) return record.example;
+  if (Array.isArray(record.examples) && record.examples.length > 0) return record.examples[0];
   if (Array.isArray(record.enum) && record.enum.length > 0) return record.enum[0];
   const type = record.type;
-  if (type === 'integer' || type === 'number') return 1;
+  if (type === 'integer' || type === 'number') {
+    const minimum = typeof record.minimum === 'number' ? record.minimum : undefined;
+    const exclusiveMinimum = typeof record.exclusiveMinimum === 'number' ? record.exclusiveMinimum : undefined;
+    const maximum = typeof record.maximum === 'number' ? record.maximum : undefined;
+    let value = /duration/.test(key.toLowerCase()) ? 60 : 1;
+    if (minimum !== undefined) value = Math.max(value, minimum);
+    if (exclusiveMinimum !== undefined) value = Math.max(value, exclusiveMinimum + 1);
+    if (maximum !== undefined) value = Math.min(value, maximum);
+    return type === 'integer' ? Math.ceil(value) : value;
+  }
   if (type === 'boolean') return false;
   if (type === 'array') return [];
   if (type === 'object') return minimalArguments(record);
+  const format = typeof record.format === 'string' ? record.format.toLowerCase() : '';
+  if (format === 'uri' || format === 'url' || /(^|_)(url|uri)$/.test(key.toLowerCase())) {
+    return 'https://example.com/audio.mp3';
+  }
+  if (format === 'email') return 'probe@example.com';
+  if (format === 'date-time') return '2026-01-01T00:00:00Z';
+  if (format === 'date') return '2026-01-01';
   return 'probe';
 }
 
@@ -107,7 +125,7 @@ export function minimalArguments(schema: unknown): Record<string, unknown> {
   const required = Array.isArray(record.required) ? record.required.filter((key): key is string => typeof key === 'string') : [];
   const args: Record<string, unknown> = {};
   for (const key of required) {
-    args[key] = placeholderFromSchema(properties[key]);
+    args[key] = placeholderFromSchema(properties[key], key);
   }
   return args;
 }
@@ -122,14 +140,14 @@ function jsonRpcError(data: unknown): Record<string, unknown> | null {
   return record ? asRecord(record.error) : null;
 }
 
-function toolsFromList(data: unknown): Array<{ name: string; inputSchema?: unknown }> {
+function toolsFromList(data: unknown): Array<{ name: string; description?: string; inputSchema?: unknown }> {
   const result = jsonRpcResult(data);
   const tools = result && Array.isArray(result.tools) ? result.tools : [];
-  const parsed: Array<{ name: string; inputSchema?: unknown }> = [];
+  const parsed: Array<{ name: string; description?: string; inputSchema?: unknown }> = [];
   for (const tool of tools) {
     const record = asRecord(tool);
     if (record && typeof record.name === 'string' && record.name.trim()) {
-      parsed.push({ name: record.name, inputSchema: record.inputSchema });
+      parsed.push({ name: record.name, description: typeof record.description === 'string' ? record.description : undefined, inputSchema: record.inputSchema });
     }
   }
   return parsed;
@@ -154,6 +172,13 @@ function challengeBodies(data: unknown): unknown[] {
   const result = jsonRpcResult(parsed);
   const meta = result ? asRecord(result._meta) : null;
   if (meta && meta['x402/payment-required'] !== undefined) bodies.push(coerceChallenge(meta['x402/payment-required']));
+  if (result?.structuredContent !== undefined) bodies.push(coerceChallenge(result.structuredContent));
+  if (Array.isArray(result?.content)) {
+    for (const item of result.content) {
+      const record = asRecord(item);
+      if (typeof record?.text === 'string') bodies.push(coerceChallenge(record.text));
+    }
+  }
   const error = jsonRpcError(parsed);
   if (error?.data !== undefined) bodies.push(coerceChallenge(error.data));
   if (parsed && typeof parsed === 'object') bodies.push(parsed);
@@ -257,22 +282,33 @@ export async function probeMcpX402Endpoint(url: string): Promise<ProbeResult | n
     } else {
       sessionId = sessionFrom(list) ?? sessionId;
     }
-    const tool = tools[0];
-    if (!tool) return null;
-
-    const call = await mcpPost(
-      url,
-      {
-        jsonrpc: '2.0',
-        id: 4,
-        method: 'tools/call',
-        params: { name: tool.name, arguments: minimalArguments(tool.inputSchema) },
-      },
-      deadline,
-      sessionId
-    );
-    if (!call) return null;
-    return challengeFromCall(call);
+    if (tools.length === 0) return null;
+    const paidHint = /x402|pay|paid|price|usdc|transcribe|generate|search|lookup|check|run|execute/i;
+    const freeHint = /^(pricing_info|get_|list_|status|health|ping)/i;
+    const ordered = [...tools].sort((a, b) => {
+      const score = (tool: { name: string; description?: string }) =>
+        (paidHint.test(`${tool.name} ${tool.description ?? ''}`) ? 2 : 0) - (freeHint.test(tool.name) ? 2 : 0);
+      return score(b) - score(a);
+    });
+    let fallback: ProbeResult | null = null;
+    for (const [index, tool] of ordered.slice(0, 8).entries()) {
+      const call = await mcpPost(
+        url,
+        {
+          jsonrpc: '2.0',
+          id: 4 + index,
+          method: 'tools/call',
+          params: { name: tool.name, arguments: minimalArguments(tool.inputSchema) },
+        },
+        deadline,
+        sessionId
+      );
+      if (!call) break;
+      const result = challengeFromCall(call);
+      if (result?.success) return result;
+      if (result && !fallback) fallback = result;
+    }
+    return fallback;
   } catch {
     return null;
   }
