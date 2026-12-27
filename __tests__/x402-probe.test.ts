@@ -1,6 +1,6 @@
 import MockAdapter from 'axios-mock-adapter';
 import axios from 'axios';
-import { probeX402Endpoint, verifyFeaturedPayment } from '../lib/x402-probe';
+import { findPublishedUnpaidProbe, probeX402Endpoint, verifyFeaturedPayment } from '../lib/x402-probe';
 
 describe('x402 Probe', () => {
   let mock: MockAdapter;
@@ -138,6 +138,116 @@ describe('x402 Probe', () => {
 
       expect(result.success).toBe(true);
       expect(result.message).toContain('POST');
+    });
+  });
+
+  describe('Published unpaid probe examples', () => {
+    it('uses the exact seller-published body when an empty POST returns 400', async () => {
+      const endpoint = 'https://agents.example.com/_api/x402/evidence-single';
+      const body = {
+        input: { claims: [{ claim: 'Synthetic claim' }] },
+        buyer: { company: 'Example GmbH', country: 'DE' },
+      };
+      const paymentData = {
+        x402Version: 2,
+        accepts: [
+          {
+            network: 'eip155:8453',
+            asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+            amount: '300000',
+            payTo: '0x742d35Cc6634C0532925a3b844Bc9e7595f0bEb0',
+          },
+        ],
+      };
+      mock.onGet('https://agents.example.com/.well-known/x402.json').reply(200, {
+        instructions:
+          'For an unpaid synthetic availability check use https://agents.example.com/_api/v1/x402-input-contracts',
+      });
+      mock.onGet('https://agents.example.com/_api/v1/x402-input-contracts').reply(200, {
+        services: [
+          {
+            path: '/_api/x402/evidence-single',
+            unpaid_probe: {
+              method: 'POST',
+              url: endpoint,
+              headers: {
+                'Content-Type': 'application/json',
+                'X-AUN-Test': '1',
+                Authorization: 'Bearer must-not-send',
+                'PAYMENT-SIGNATURE': 'must-not-send',
+              },
+              body,
+              expected_status: 402,
+              authorizes_payment: false,
+              automatic_purchase: false,
+            },
+          },
+        ],
+      });
+      mock.onGet(endpoint).reply(405, { error: 'POST only' });
+      let postCount = 0;
+      mock.onPost(endpoint).reply((config) => {
+        postCount += 1;
+        if (postCount === 1) return [400, { error: 'input and buyer required' }];
+        expect(JSON.parse(config.data)).toEqual(body);
+        expect(config.headers?.['x-aun-test']).toBe('1');
+        expect(config.headers?.Authorization).toBeUndefined();
+        expect(config.headers?.['PAYMENT-SIGNATURE']).toBeUndefined();
+        return [
+          402,
+          paymentData,
+          { 'payment-required': Buffer.from(JSON.stringify(paymentData)).toString('base64') },
+        ];
+      });
+
+      const result = await probeX402Endpoint(endpoint);
+
+      expect(result.success).toBe(true);
+      expect(result.status).toBe('valid');
+      expect(result.x402Version).toBe('v2');
+      expect(result.paymentRequirements?.price).toBe('0.3');
+      expect(postCount).toBe(2);
+    });
+
+    it('rejects cross-origin and payment-authorizing published probes', () => {
+      const endpoint = 'https://agents.example.com/_api/x402/evidence-single';
+      expect(
+        findPublishedUnpaidProbe(
+          {
+            services: [
+              {
+                path: '/_api/x402/evidence-single',
+                unpaid_probe: {
+                  method: 'POST',
+                  url: 'https://other.example.com/_api/x402/evidence-single',
+                  body: { input: {} },
+                  expected_status: 402,
+                },
+              },
+            ],
+          },
+          endpoint
+        )
+      ).toBeNull();
+      expect(
+        findPublishedUnpaidProbe(
+          {
+            services: [
+              {
+                path: '/_api/x402/evidence-single',
+                unpaid_probe: {
+                  method: 'POST',
+                  url: endpoint,
+                  body: { input: {} },
+                  expected_status: 402,
+                  authorizes_payment: true,
+                },
+              },
+            ],
+          },
+          endpoint
+        )
+      ).toBeNull();
     });
   });
 

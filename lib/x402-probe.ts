@@ -385,6 +385,256 @@ export function evaluateX402Challenge(
   return { result: null, options };
 }
 
+
+export interface PublishedUnpaidProbe {
+  body: unknown;
+  headers: Record<string, string>;
+}
+
+const PUBLISHED_PROBE_HEADER_ALLOWLIST = new Set([
+  'accept',
+  'content-type',
+  'x-aun-test',
+  'x-probe',
+  'x-test',
+]);
+
+function normalizedUrl(value: string): string | null {
+  try {
+    const url = new URL(value);
+    url.hash = '';
+    if (url.pathname.length > 1) url.pathname = url.pathname.replace(/\/+$/, '');
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
+function sanitizePublishedProbeHeaders(value: unknown): Record<string, string> {
+  const headers: Record<string, string> = {};
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return headers;
+  for (const [name, raw] of Object.entries(value as Record<string, unknown>)) {
+    const key = name.trim().toLowerCase();
+    if (!PUBLISHED_PROBE_HEADER_ALLOWLIST.has(key)) continue;
+    if (typeof raw !== 'string' || raw.length > 200 || /[\r\n]/.test(raw)) continue;
+    headers[key] = raw;
+  }
+  return headers;
+}
+
+function readPublishedUnpaidProbe(
+  value: unknown,
+  endpointUrl: string,
+  parentPath: string | null
+): PublishedUnpaidProbe | null {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  const probe = value as Record<string, unknown>;
+  const method = typeof probe.method === 'string' ? probe.method.trim().toUpperCase() : 'POST';
+  if (method !== 'POST') return null;
+  if (probe.authorizes_payment === true || probe.automatic_purchase === true) return null;
+  if (probe.expected_status !== undefined && probe.expected_status !== 402) return null;
+  if (!('body' in probe) || probe.body === undefined) return null;
+  let bodySize = 0;
+  try {
+    bodySize = JSON.stringify(probe.body).length;
+  } catch {
+    return null;
+  }
+  if (bodySize === 0 || bodySize > 65_536) return null;
+
+  const endpoint = normalizedUrl(endpointUrl);
+  const probeUrl = typeof probe.url === 'string' ? normalizedUrl(probe.url) : null;
+  let parentUrl: string | null = null;
+  if (parentPath) {
+    try {
+      parentUrl = normalizedUrl(new URL(parentPath, endpointUrl).toString());
+    } catch {
+      parentUrl = null;
+    }
+  }
+  if (!endpoint || (probeUrl !== endpoint && parentUrl !== endpoint)) return null;
+  if (probeUrl && new URL(probeUrl).origin !== new URL(endpoint).origin) return null;
+
+  return {
+    body: probe.body,
+    headers: sanitizePublishedProbeHeaders(probe.headers),
+  };
+}
+
+/**
+ * Finds a seller-published synthetic unpaid probe for this exact endpoint.
+ * The probe body is used only to elicit an unpaid HTTP 402 quote. Payment,
+ * authorization and cookie headers from a discovery document are never sent.
+ */
+export function findPublishedUnpaidProbe(document: unknown, endpointUrl: string): PublishedUnpaidProbe | null {
+  let visited = 0;
+  const visit = (value: unknown, parentPath: string | null, depth: number): PublishedUnpaidProbe | null => {
+    if (depth > 8 || visited > 5_000 || !value || typeof value !== 'object') return null;
+    visited += 1;
+    if (Array.isArray(value)) {
+      for (const entry of value) {
+        const found = visit(entry, parentPath, depth + 1);
+        if (found) return found;
+      }
+      return null;
+    }
+    const record = value as Record<string, unknown>;
+    const ownPath =
+      typeof record.url === 'string' ? record.url : typeof record.path === 'string' ? record.path : parentPath;
+    if ('unpaid_probe' in record) {
+      const found = readPublishedUnpaidProbe(record.unpaid_probe, endpointUrl, ownPath);
+      if (found) return found;
+    }
+    for (const entry of Object.values(record)) {
+      const found = visit(entry, ownPath, depth + 1);
+      if (found) return found;
+    }
+    return null;
+  };
+  return visit(document, null, 0);
+}
+
+export function publishedProbeDocumentUrls(document: unknown, endpointUrl: string): string[] {
+  const origin = new URL(endpointUrl).origin;
+  const urls = new Set<string>();
+  let visited = 0;
+  const visit = (value: unknown, depth: number) => {
+    if (depth > 8 || visited > 5_000) return;
+    visited += 1;
+    if (typeof value === 'string') {
+      for (const match of value.matchAll(/https?:\/\/[^\s"'<>]+/g)) {
+        try {
+          const candidate = new URL(match[0].replace(/[),.;]+$/, ''));
+          if (candidate.origin !== origin) continue;
+          if (!/(?:x402-)?input-contracts/i.test(candidate.pathname)) continue;
+          candidate.hash = '';
+          urls.add(candidate.toString());
+        } catch {
+          // Ignore malformed URLs in seller instructions.
+        }
+      }
+      return;
+    }
+    if (!value || typeof value !== 'object') return;
+    if (Array.isArray(value)) {
+      for (const entry of value) visit(entry, depth + 1);
+      return;
+    }
+    for (const entry of Object.values(value as Record<string, unknown>)) visit(entry, depth + 1);
+  };
+  visit(document, 0);
+  return [...urls].slice(0, 2);
+}
+
+async function fetchPublishedProbeDocument(url: string): Promise<unknown | null> {
+  try {
+    const response = await axios({
+      method: 'GET',
+      url,
+      validateStatus: (status) => status === 200,
+      timeout: 5_000,
+      maxContentLength: 1024 * 1024,
+      maxBodyLength: 1024 * 1024,
+      maxRedirects: 0,
+      headers: {
+        'User-Agent': 'PaidByBotsProbe/1.0 (+https://paidbybots.com/contact)',
+        Accept: 'application/json',
+      },
+    });
+    return response.data && typeof response.data === 'object' ? response.data : null;
+  } catch {
+    return null;
+  }
+}
+
+async function probePublishedUnpaidExample(
+  url: string
+): Promise<{ result: ProbeResult | null; note: string | null }> {
+  const origin = new URL(url).origin;
+  const queue = [`${origin}/.well-known/x402.json`];
+  const seen = new Set<string>();
+  while (queue.length > 0 && seen.size < 3) {
+    const documentUrl = queue.shift() as string;
+    if (seen.has(documentUrl)) continue;
+    seen.add(documentUrl);
+    const document = await fetchPublishedProbeDocument(documentUrl);
+    if (!document) continue;
+    const published = findPublishedUnpaidProbe(document, url);
+    if (published) {
+      try {
+        const response = await axios({
+          method: 'POST',
+          url,
+          data: published.body,
+          validateStatus: () => true,
+          timeout: PROBE_TIMEOUT_MS,
+          maxContentLength: 1024 * 1024,
+          maxBodyLength: 1024 * 1024,
+          maxRedirects: 5,
+          headers: {
+            'User-Agent': 'PaidByBotsProbe/1.0 (+https://paidbybots.com/contact)',
+            Accept: 'application/json, */*',
+            'Content-Type': 'application/json',
+            ...published.headers,
+          },
+        });
+        if (response.status !== 402) {
+          return {
+            result: null,
+            note: `published unpaid_probe returned HTTP ${response.status}`,
+          };
+        }
+        const paymentHeader = paymentRequiredHeader(response.headers);
+        if (isDeploymentDisabled(response.data, response.headers as Record<string, unknown>)) {
+          return {
+            result: {
+              success: false,
+              status: 'invalid',
+              message: 'HTTP 402 is a disabled deployment, not an x402 payment requirement',
+              failureClass: 'deployment_disabled',
+              methodUsed: 'POST',
+              httpStatus: 402,
+              postOnly: true,
+            },
+            note: null,
+          };
+        }
+        const evaluated = evaluateX402Challenge(response.data, paymentHeader, 'POST');
+        if (evaluated.result) {
+          return {
+            result: withTransport(evaluated.result, {
+              options: evaluated.options,
+              method: 'POST',
+              httpStatus: 402,
+            }),
+            note: null,
+          };
+        }
+        return {
+          result: {
+            success: false,
+            status: 'invalid',
+            message: 'HTTP 402 returned but no valid x402 v1/v2 payment requirements found',
+            options: evaluated.options,
+            methodUsed: 'POST',
+            httpStatus: 402,
+            postOnly: true,
+            failureClass:
+              response.data && typeof response.data === 'object' ? 'incomplete_v1' : 'unparsed_402',
+          },
+          note: null,
+        };
+      } catch {
+        return { result: null, note: 'published unpaid_probe request failed' };
+      }
+    }
+    for (const candidate of publishedProbeDocumentUrls(document, url)) {
+      if (!seen.has(candidate)) queue.push(candidate);
+    }
+  }
+  return { result: null, note: null };
+}
+
 export async function probeX402Endpoint(url: string, probeOptions?: ProbeOptions): Promise<ProbeResult> {
   if (isPrivateOrLocalUrl(url)) {
     return {
@@ -430,6 +680,11 @@ export async function probeX402Endpoint(url: string, probeOptions?: ProbeOptions
           httpStatus: response.status,
           postOnly: true,
         };
+        if ([400, 405, 422].includes(response.status)) {
+          const published = await probePublishedUnpaidExample(url);
+          if (published.result) return published.result;
+          if (published.note) no402.message = `${no402.message}; ${published.note}`;
+        }
         // Dynamic import breaks the cycle: the MCP probe reuses challenge parsing from this module.
         const { looksLikeMcpEndpoint, probeMcpX402Endpoint } = await import('@/lib/mcp-x402-probe');
         if (looksLikeMcpEndpoint(url, [getSnapshot, postSnapshot], probeOptions)) {
