@@ -72,6 +72,8 @@ model Listing {
   featuredPaidTx  String?  // transaction hash if paid for featured
   
   // Timestamps
+  probeHistory    ListingProbeHistory[]
+  discoveryDaily  ListingDiscoveryDaily[]
   observedAt      DateTime @default(now())
   submittedAt     DateTime @default(now())
   updatedAt       DateTime @updatedAt
@@ -249,4 +251,32 @@ model RevshareStatement {
 
   @@unique([partnerId, periodStart, periodEnd])
   @@index([partnerId, periodEnd])
+}
+
+/// One unpaid probe result. History starts when this table ships; never backfilled.
+model ListingProbeHistory {
+  id          String   @id @default(cuid())
+  listingId   String
+  checkedAt   DateTime @default(now())
+  status      String
+  verified402 Boolean  @default(false)
+  priceUsd    String?
+  priceAtomic String?
+  network     String?
+  message     String?
+  listing     Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  @@index([listingId, checkedAt(sort: Desc)])
+  @@index([checkedAt])
+}
+
+/// Aggregate discovery impressions per listing per UTC day. No IP or user data.
+model ListingDiscoveryDaily {
+  id        String   @id @default(cuid())
+  listingId String
+  day       DateTime @db.Date
+  channel   String
+  count     Int      @default(0)
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  @@unique([listingId, day, channel])
+  @@index([listingId, day])
 }

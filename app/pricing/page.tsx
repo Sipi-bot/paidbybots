@@ -31,7 +31,7 @@ export default function PricingPage() {
           <h2 className="mt-1 text-xl font-semibold text-ink">Free listing</h2>
           <p className="mt-2 text-sm text-muted">
             Submit an x402 endpoint at no charge. Free submissions join the regular probe queue.
-            Claiming an imported listing is also free.
+            Claiming an imported listing is also free and unlocks the seller dashboard: per-listing discovery counts, probe history and price drift, with paid calls zero until a settled hash is recorded.
           </p>
           <p className="mt-4 flex flex-wrap gap-3 text-sm">
             <Link href="/submit" className="rounded-full bg-warm px-4 py-2 font-medium text-warm-ink">

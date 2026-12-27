@@ -41,6 +41,7 @@ type RecheckDb = {
     }) => Promise<RecheckRow[]>;
     update: (args: { where: { id: string }; data: Record<string, unknown> }) => Promise<unknown>;
   };
+  listingProbeHistory?: { create: (args: { data: Record<string, unknown> }) => Promise<unknown> };
 };
 
 /** Public catalog size the verified recheck cadence is sized for. */
@@ -237,6 +238,7 @@ export async function runRecheck(options: {
           verified402: false,
         },
       });
+      await options.db.listingProbeHistory?.create({ data: { listingId: row.id, checkedAt, status: probeResult.success ? LIVE_FREE_STATUS : probeResult.status, verified402: false, message: probeResult.message } }).catch(() => undefined);
       results.push({
         id: row.id,
         endpointUrl: row.endpointUrl,
@@ -267,6 +269,7 @@ export async function runRecheck(options: {
           : {}),
       },
     });
+    await options.db.listingProbeHistory?.create({ data: { listingId: row.id, checkedAt, status: probeResult.status, verified402: probeResult.success && mainnet, priceUsd: terms?.price ?? null, priceAtomic: terms?.priceAtomic ?? null, network: terms?.network ?? null, message: probeResult.message } }).catch(() => undefined);
     results.push({
       id: row.id,
       endpointUrl: row.endpointUrl,

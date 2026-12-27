@@ -7,6 +7,7 @@ import { fastTrackDiscoveryItem, fastTrackMatchesQuery } from '@/lib/fast-track'
 import { bazaarListingFields } from '@/lib/bazaar-listing';
 import { publicListingAnd } from '@/lib/listing-kind';
 import { BAZAAR_DOCUMENT_VERSION } from '@/lib/x402-version';
+import { recordDiscoveryImpressions } from '@/lib/dashboard-stats';
 
 // Implements Bazaar-compatible /discovery/search endpoint
 // Spec: https://github.com/x402-foundation/x402/blob/main/specs/extensions/bazaar.md
@@ -48,6 +49,7 @@ export async function GET(request: NextRequest) {
     });
     
     const hasMore = listings.length > limit;
+    await recordDiscoveryImpressions(prisma as any, listings.slice(0, limit).map(l => l.id), 'discovery_search');
     const results = listings.slice(0, limit);
     
     // Transform to Bazaar search format
