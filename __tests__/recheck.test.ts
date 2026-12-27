@@ -29,15 +29,15 @@ describe('recheck selection', () => {
   const now = new Date('2026-12-10T12:00:00.000Z');
   const day = 24 * 60 * 60 * 1000;
 
-  it('probes unprobed third-party rows including paid MCP x402 urls and skips service roots', () => {
+  it('probes unprobed rows including first-party manifest rows including paid MCP x402 urls and skips service roots', () => {
     expect(includeInRecheck(row({ id: '1', endpointUrl: 'https://a.example' }), 'new', now, day)).toBe(true);
     expect(includeInRecheck(row({ id: '2', endpointUrl: 'https://mcp.example', category: 'mcp' }), 'new', now, day)).toBe(true);
     expect(includeInRecheck(row({ id: '2b', endpointUrl: 'https://free-mcp.example', category: 'mcp', listingKind: 'mcp_free' }), 'new', now, day)).toBe(true);
     expect(includeInRecheck(row({ id: '3', endpointUrl: 'https://root.example', checkStatus: 'service_level' }), 'new', now, day)).toBe(false);
-    expect(includeInRecheck(row({ id: '4', endpointUrl: 'https://ours.example', operatorType: 'first_party' }), 'new', now, day)).toBe(false);
+    expect(includeInRecheck(row({ id: '4', endpointUrl: 'https://ours.example', operatorType: 'first_party' }), 'new', now, day)).toBe(true);
   });
 
-  it('retries failed third-party rows only after the retry window', () => {
+  it('retries failed rows only after the retry window', () => {
     const oldFailure = row({
       id: '1',
       endpointUrl: 'https://old.example',

@@ -32,9 +32,9 @@ describe('probe queue estimate', () => {
 describe('new probe queue', () => {
   it('includes free MCP, free API, and x402 rows including MCP catalog urls', () => {
     expect(newProbeQueueWhere()).toMatchObject({
-      operatorType: 'third_party',
       checkStatus: 'not_probed',
     });
+    expect(newProbeQueueWhere()).not.toHaveProperty('operatorType');
     expect(sellerSubmissionProbeQueueWhere()).toMatchObject({
       operatorType: 'third_party',
       checkStatus: 'not_probed',
