@@ -1,5 +1,5 @@
 import { isFreeListingKind, LIVE_FREE_STATUS, publicListingWhere } from '@/lib/listing-kind';
-import { newProbeQueueWhere, PROBE_CRON_INTERVAL_MINUTES } from '@/lib/probe-queue';
+import { newProbeQueueWhere, PROBE_CRON_INTERVAL_MINUTES, sellerSubmissionProbeQueueWhere } from '@/lib/probe-queue';
 import { isTestnetNetwork, type ProbeResult } from '@/lib/x402-probe';
 
 export type RecheckRow = {
@@ -186,9 +186,9 @@ export async function runRecheck(options: {
   const clock = options.clock ?? Date.now;
   const deadline = clock() + config.timeBudgetMs;
 
-  const [freshRows, failedRows, verifiedRows] = await Promise.all([
+  const [sellerFreshRows, failedRows, verifiedRows] = await Promise.all([
     options.db.listing.findMany({
-      where: newProbeQueueWhere(),
+      where: sellerSubmissionProbeQueueWhere(),
       orderBy: { observedAt: 'asc' },
       take: config.newBatch,
     }),
@@ -203,7 +203,21 @@ export async function runRecheck(options: {
       take: config.verifiedBatch,
     }),
   ]);
-  const fresh = freshRows.filter((row) => includeInRecheck(row, 'new', now, config.failedRetryMs)).slice(0, config.newBatch);
+  const sellerFresh = sellerFreshRows
+    .filter((row) => includeInRecheck(row, 'new', now, config.failedRetryMs))
+    .slice(0, config.newBatch);
+  const importedFreshRows =
+    sellerFresh.length < config.newBatch
+      ? await options.db.listing.findMany({
+          where: { ...newProbeQueueWhere(), NOT: { source: 'seller_submission' } },
+          orderBy: { observedAt: 'asc' },
+          take: config.newBatch - sellerFresh.length,
+        })
+      : [];
+  const fresh = [
+    ...sellerFresh,
+    ...importedFreshRows.filter((row) => includeInRecheck(row, 'new', now, config.failedRetryMs)),
+  ].slice(0, config.newBatch);
   const failed = failedRows.filter((row) => includeInRecheck(row, 'failed', now, config.failedRetryMs)).slice(0, config.failedBatch);
   const verified = verifiedRows.filter((row) => includeInRecheck(row, 'verified', now, config.failedRetryMs)).slice(0, config.verifiedBatch);
 
