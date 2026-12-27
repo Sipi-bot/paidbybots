@@ -2,6 +2,7 @@ import { isPrivateOrLocalUrl } from '@/lib/ssrf';
 import { captureReferral, type ReferralContext } from '@/lib/revshare/attribution';
 import type { PartnerRecord } from '@/lib/revshare/partners';
 import { payerFromPaymentHeader, paymentHeaderFrom } from '@/lib/revshare/wallets';
+import { ATTRIBUTION_HEADER, resolveAttributionMarker } from '@/lib/attribution-spec';
 
 const PROXY_TIMEOUT_MS = 15_000;
 const FORWARD_REQUEST_HEADERS = [
@@ -24,6 +25,7 @@ export type ProxyResult = {
   headers: Headers;
   body: ArrayBuffer;
   payer: string | null;
+  attributionRef: string;
 };
 
 function sellerUrl(endpointUrl: string, search: URLSearchParams): string {
@@ -35,18 +37,19 @@ function sellerUrl(endpointUrl: string, search: URLSearchParams): string {
   return target.toString();
 }
 
-function requestHeaders(source: Headers): Headers {
+function requestHeaders(source: Headers, attributionRef: string): Headers {
   const headers = new Headers();
   for (const name of FORWARD_REQUEST_HEADERS) {
     const value = source.get(name);
     if (value) headers.set(name, value);
   }
   if (!headers.has('accept')) headers.set('accept', 'application/json');
-  headers.set('user-agent', 'PaidByBotsReferral/1.0 (+https://paidbybots.com/docs/partners)');
+  headers.set(ATTRIBUTION_HEADER, attributionRef);
+  headers.set('user-agent', 'PaidByBotsReferral/1.0 (+https://paidbybots.com/attribution-spec)');
   return headers;
 }
 
-function responseHeaders(source: Headers): Headers {
+function responseHeaders(source: Headers, attributionRef: string): Headers {
   const headers = new Headers();
   for (const name of FORWARD_RESPONSE_HEADERS) {
     const value = source.get(name);
@@ -56,9 +59,10 @@ function responseHeaders(source: Headers): Headers {
   headers.set('access-control-allow-origin', '*');
   headers.set(
     'access-control-expose-headers',
-    'PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PAYMENT-RESPONSE'
+    `PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PAYMENT-RESPONSE, ${ATTRIBUTION_HEADER}`
   );
   headers.set('x-paidbybots-referral', '1');
+  headers.set(ATTRIBUTION_HEADER, attributionRef);
   return headers;
 }
 
@@ -77,6 +81,11 @@ export async function proxyPartnerRequest(input: {
     throw new Error('Partner endpoint is not a public URL');
   }
 
+  const attributionRef = resolveAttributionMarker({
+    supplied: input.headers.get(ATTRIBUTION_HEADER),
+    seller: input.partner.slug,
+    campaign: input.context.channel === 'mcp' ? 'mcp' : 'referral',
+  });
   const paymentHeader = paymentHeaderFrom(input.headers);
   const payer = payerFromPaymentHeader(paymentHeader);
   await captureReferral(input.partner, input.context, payer, input.listingId || input.partner.listingId);
@@ -84,7 +93,7 @@ export async function proxyPartnerRequest(input: {
   const method = input.method.toUpperCase();
   const init: RequestInit = {
     method,
-    headers: requestHeaders(input.headers),
+    headers: requestHeaders(input.headers, attributionRef),
     redirect: 'manual',
     signal: AbortSignal.timeout(PROXY_TIMEOUT_MS),
   };
@@ -96,9 +105,10 @@ export async function proxyPartnerRequest(input: {
   const body = await upstream.arrayBuffer();
   return {
     status: upstream.status,
-    headers: responseHeaders(upstream.headers),
+    headers: responseHeaders(upstream.headers, attributionRef),
     body,
     payer,
+    attributionRef,
   };
 }
 

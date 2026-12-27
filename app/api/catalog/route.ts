@@ -3,6 +3,8 @@ import { logRequest } from '@/lib/access-log';
 import { catalogNextOffset, catalogOrderBy, catalogWindow } from '@/lib/catalog';
 import { prisma } from '@/lib/db';
 import { listingKindOf, publicListingWhere } from '@/lib/listing-kind';
+import { attributionSpecUrl, discoveryAttribution } from '@/lib/attribution-spec';
+import { siteOrigin } from '@/lib/discovery-docs';
 
 export async function GET(request: NextRequest) {
   await logRequest(request, { path: '/api/catalog', channel: 'rest' });
@@ -49,6 +51,7 @@ export async function GET(request: NextRequest) {
       version: '1.0',
       license: 'CC BY 4.0',
       attribution: 'PaidByBots (https://paidbybots.com)',
+      attribution_spec_url: attributionSpecUrl(siteOrigin()),
       generated: new Date().toISOString(),
       count: total,
       returned: listings.length,
@@ -81,6 +84,7 @@ export async function GET(request: NextRequest) {
           label: listing.verified402 && listing.method === 'mcp-jsonrpc' ? 'paid x402 (MCP)' : listing.verified402 ? 'Verified 402' : null,
         },
         sponsored: listing.operatorType === 'first_party' ? false : listing.sponsored,
+        attribution: discoveryAttribution(siteOrigin()),
         operator_type: listing.operatorType,
         source: listing.source,
         source_license: listing.sourceLicense,

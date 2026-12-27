@@ -19,7 +19,7 @@ export const MCP_TOOLS = [
   {
     name: 'get_service',
     description:
-      'Get one verified or imported endpoint by its URL. Revshare partner listings include a referral_url. Pay through that URL or call_service so the paying wallet can be attributed. This server never signs a payment.',
+      'Get one verified or imported endpoint by its URL. Revshare partner listings include a referral_url and an attribution flag. Pay through that URL or call_service so PaidByBots issues the X-PaidByBots-Ref marker. Spec: https://paidbybots.com/attribution-spec. This server never signs a payment.',
     inputSchema: {
       type: 'object',
       properties: { url: { type: 'string', description: 'The endpoint URL' } },
@@ -29,7 +29,7 @@ export const MCP_TOOLS = [
   {
     name: 'call_service',
     description:
-      'Forward an unpaid or buyer-paid request to a revshare partner listing. Records the agent identifier and, when a payment header is present, the payer wallet. Never signs, never custodies funds, and never adds a payment of its own.',
+      'Forward an unpaid or buyer-paid request to a revshare partner listing. Issues or forwards the X-PaidByBots-Ref attribution marker and returns it as attribution_ref. Records the agent identifier and, when a payment header is present, the payer wallet. Never signs, never custodies funds, and never adds a payment of its own.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -43,6 +43,11 @@ export const MCP_TOOLS = [
           description: 'Buyer-supplied PAYMENT-SIGNATURE or X-PAYMENT value. Forwarded unchanged.',
         },
         agent_id: { type: 'string', description: 'Stable identifier for the calling agent' },
+        attribution_ref: {
+          type: 'string',
+          description:
+            'Optional marker from an earlier unpaid call_service response, format pbb_<seller>_<campaign>_<nonce>. Reuse it on the paid retry. A marker naming another seller is replaced.',
+        },
       },
     },
   },
@@ -134,7 +139,7 @@ export async function dispatchMcp(
         protocolVersion: MCP_PROTOCOL_VERSION,
         capabilities: { tools: { listChanged: false } },
         serverInfo: { name: 'paidbybots', version: '1.0.0' },
-        instructions: 'Search the PaidByBots directory of verified x402 APIs. check_before_pay probes without paying. seller_health_report scores a seller domain without paying. call_service can forward a buyer-supplied payment header to a revshare partner. This server never signs or originates a payment.',
+        instructions: 'Search the PaidByBots directory of verified x402 APIs. check_before_pay probes without paying. seller_health_report scores a seller domain without paying. call_service can forward a buyer-supplied payment header to a revshare partner and issues the X-PaidByBots-Ref attribution marker. Spec: https://paidbybots.com/attribution-spec. This server never signs or originates a payment.',
       },
     };
   }
@@ -173,6 +178,7 @@ export function mcpInfoPayload(origin: string) {
     endpoint: `${origin}/mcp`,
     method: 'POST',
     docs: `${origin}/docs/mcp`,
+    attribution_spec: `${origin}/attribution-spec`,
     tools: MCP_TOOLS.map((tool) => tool.name),
   };
 }

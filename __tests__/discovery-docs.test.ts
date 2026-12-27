@@ -11,6 +11,8 @@ describe('discovery documents', () => {
     const resources = doc.paths['/discovery/resources'].get['x-payment-info'];
     expect(resources.required).toBe(false);
     expect(resources.price).toBe('0');
+    expect(doc.info['x-guidance']).toContain('X-PaidByBots-Ref');
+    expect(doc.paths['/attribution-spec'].get.operationId).toBe('attributionSpec');
   });
 
   it('publishes an RFC 9727 linkset catalog', () => {
@@ -26,6 +28,7 @@ describe('discovery documents', () => {
     expect(uris).toContain('https://paidbybots.com/discovery/resources');
     expect(uris).toContain('https://paidbybots.com/mcp');
     expect(uris).toContain('https://paidbybots.com/.well-known/x402');
+    expect(uris).toContain('https://paidbybots.com/attribution-spec');
   });
 
   it('allows named AI crawlers and points the sitemap at public pages', () => {
@@ -42,5 +45,6 @@ describe('discovery documents', () => {
     expect(urls).toContain('https://paidbybots.com/docs/partners');
     expect(urls).toContain('https://paidbybots.com/llms-full.txt');
     expect(urls).toContain('https://paidbybots.com/contact');
+    expect(urls).toContain('https://paidbybots.com/attribution-spec');
   });
 });

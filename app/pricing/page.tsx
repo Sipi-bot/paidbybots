@@ -201,6 +201,26 @@ export default function PricingPage() {
           </article>
         )}
 
+        <article className="rounded-card border border-line bg-surface p-6 shadow-card">
+          <p className="text-sm font-medium text-muted">Optional, written agreement only</p>
+          <h2 className="mt-1 text-xl font-semibold text-ink">15 percent originated revshare</h2>
+          <p className="mt-2 text-sm text-muted">
+            Listing and claiming are free at 0 percent by default. A seller may agree in writing
+            to 15 percent on calls PaidByBots originated. Under the header terms a call counts
+            only with both proofs: a valid <code>X-PaidByBots-Ref</code> marker in the seller log
+            and a settled transaction hash paying the seller. No marker, no commission. No settled
+            hash, no commission. The flagged test starts with an unpaid 402 request, so header
+            capture is proved with no paid spend, and commission is zero until a settled flagged
+            test passes. Monthly report by the 5th, payment within 14 days, balances under $10
+            roll forward, either side may terminate on 14 days written notice. Full rules are in
+            the{' '}
+            <Link href="/attribution-spec" className="text-warm hover:underline">
+              attribution spec
+            </Link>
+            .
+          </p>
+        </article>
+
         <p className="text-sm text-muted">
           Start with the free{' '}
           <Link href="/health" className="text-warm hover:underline">

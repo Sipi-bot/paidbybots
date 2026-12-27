@@ -10,6 +10,7 @@ import { listingKindOf, publicListingAnd, publicListingWhere } from '@/lib/listi
 import { findPartnerForListing, publicPartnerOffer } from '@/lib/revshare/partners';
 import { proxyPartnerRequest } from '@/lib/revshare/proxy';
 import type { Prisma } from '@prisma/client';
+import { ATTRIBUTION_HEADER, discoveryAttribution } from '@/lib/attribution-spec';
 
 function textResult(payload: unknown, isError = false) {
   return {
@@ -65,6 +66,7 @@ async function callTool(
         method: listing.method,
         paid_mcp: listing.verified402 && listing.method === 'mcp-jsonrpc',
         last_checked: listing.lastCheckedAt,
+        attribution: discoveryAttribution(siteOrigin()),
       })),
     });
   }
@@ -99,7 +101,9 @@ async function callTool(
         privacy_url: listing.privacyUrl,
         contact: listing.sellerContact,
       },
-      ...(partner ? publicPartnerOffer(partner, siteOrigin(), listing.id) : {}),
+      ...(partner
+        ? publicPartnerOffer(partner, siteOrigin(), listing.id)
+        : { attribution: discoveryAttribution(siteOrigin()) }),
     });
   }
 
@@ -133,6 +137,9 @@ async function callTool(
     }
     const headers = new Headers();
     headers.set('accept', 'application/json');
+    if (typeof args.attribution_ref === 'string' && args.attribution_ref.trim()) {
+      headers.set(ATTRIBUTION_HEADER, args.attribution_ref.trim());
+    }
     if (typeof args.payment_header === 'string' && args.payment_header.trim()) {
       headers.set('payment-signature', args.payment_header.trim());
       headers.set('x-payment', args.payment_header.trim());
@@ -171,6 +178,8 @@ async function callTool(
           payment_required: result.headers.get('payment-required'),
           payment_response: result.headers.get('payment-response'),
           referral_url: publicPartnerOffer(partner, siteOrigin(), listing.id).referral_url,
+          attribution_ref: result.attributionRef,
+          attribution: publicPartnerOffer(partner, siteOrigin(), listing.id).attribution,
           body: parsed,
         },
         result.status >= 500

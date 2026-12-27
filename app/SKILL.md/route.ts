@@ -132,7 +132,7 @@ Use an x402 SDK client (e.g., Coinbase x402 SDK) to:
 2. Get the transaction hash
 3. Call the endpoint with payment proof
 
-**This directory does not sign or custody payments.** For revshare partner listings, pay through the referral URL or MCP \`call_service\` so the paying wallet can be attributed. Direct seller calls are not attributable. See ${siteUrl}/docs/partners.
+**This directory does not sign or custody payments.** For revshare partner listings, pay through the referral URL or MCP \`call_service\` so PaidByBots issues the \`X-PaidByBots-Ref\` marker, format \`pbb_<seller>_<campaign>_<nonce>\`. Reuse the marker from the unpaid response on the paid retry. Do not invent a marker. Direct seller calls are not attributable. Discovery listings carry \`attribution: { header, spec_url, revshare_ready }\`, and revshare_ready is false until the seller passes the flagged test. Spec: ${siteUrl}/attribution-spec. Partner terms: ${siteUrl}/docs/partners.
 
 ## Operator Transparency
 
@@ -167,6 +167,8 @@ Full attribution: ${siteUrl}/attribution
 - API Resource Discovery: ${siteUrl}/.well-known/ard.json
 - API Catalog: ${siteUrl}/.well-known/api-catalog
 - MCP server card: ${siteUrl}/.well-known/mcp/server-card.json
+- Agent card: ${siteUrl}/.well-known/agent-card.json
+- Attribution spec: ${siteUrl}/attribution-spec
 
 ## What We Verify
 

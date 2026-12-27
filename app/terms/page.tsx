@@ -19,7 +19,7 @@ export default function TermsPage() {
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="bg-white rounded-lg shadow p-8 prose max-w-none">
           <p>
-            <strong>Last updated:</strong> December 10, 2026
+            <strong>Last updated:</strong> December 27, 2026
           </p>
           <p>
             These terms govern {siteName} at {siteUrl}, operated by {company}, Larnaca, Cyprus.
@@ -84,15 +84,45 @@ export default function TermsPage() {
           <p>
             Listing an endpoint is free. Claiming a listing is free. The default revenue share is
             0 percent. A revenue share applies only when a seller agrees it with Sipiteno in
-            writing before the calls happen. Where a seller agrees a revenue share, for example 15
-            percent, it applies only to verified external paid calls that PaidByBots originated. A
-            call counts as originated only when the buyer reached the endpoint through a
-            PaidByBots surface and the referral is recorded at call time, the payment settled on
-            chain to the seller payTo address with the transaction hash recorded, and the buyer
-            wallet is not controlled by the seller, by Sipiteno, or by a test, probe, canary or
-            relayer wallet either side uses. Calls from any other channel are the seller revenue in
-            full. Until referral recording is live for a given surface, no revenue share is charged
-            on calls from that surface.
+            writing before the calls happen. Nothing in these terms or in the attribution spec
+            creates a revenue share agreement by itself.
+          </p>
+          <p>
+            Under a header attribution agreement the rate is 15 percent, and it applies only to a
+            call that carries both proofs in the{' '}
+            <Link href="/attribution-spec" className="text-blue-600 hover:underline">attribution spec</Link>:
+            a valid <code>X-PaidByBots-Ref</code> marker, format{' '}
+            <code>pbb_&lt;seller&gt;_&lt;campaign&gt;_&lt;nonce&gt;</code>, issued by PaidByBots
+            and logged by the seller on the paid request, and a settled on-chain transaction hash
+            that pays the agreed asset and amount to the seller payTo address from an external
+            buyer wallet. No marker, no commission. No settled hash, no commission. Excluded:
+            seller, Sipiteno and PaidByBots wallets, and test, probe, canary, relayer and flagged
+            test wallets. Calls from any other channel are the seller revenue in full.
+          </p>
+          <p>
+            Commission is zero until the flagged test in the attribution spec passes: the seller
+            logs the header on an unpaid 402 request at no spend, both sides flag the test wallet
+            in writing, and one settled flagged test transaction matches marker to hash. The test
+            call itself earns no commission. Discovery shows <code>revshare_ready: false</code>{' '}
+            for a seller until that test passes.
+          </p>
+          <p>
+            PaidByBots sends a monthly report by the 5th day of the following month listing each
+            counted call with marker, payer, amount, network and transaction hash, including a
+            zero report for a month with no counted calls. The seller pays the reported 15
+            percent share within 14 days of the report. Balances under $10 roll forward to the
+            next report, are paid once the total reaches $10, and are settled in the final report
+            on termination regardless of size. The seller may dispute a line within 14 days by
+            naming the marker and hash and showing its log. A line with no valid marker or no
+            settled hash that pays the seller is removed.
+          </p>
+          <p>
+            Either side may terminate a header attribution agreement on 14 days written notice,
+            email is enough. Commission applies only to counted calls that settled before
+            termination takes effect. Accrued shares, the final report and dispute rights survive
+            termination. Termination does not remove the free listing. Existing written partner
+            agreements keep their own terms until both sides amend them in writing, and the same
+            transaction is never charged twice.
           </p>
 
           <h2>Maintenance and corrections</h2>
@@ -108,10 +138,13 @@ export default function TermsPage() {
           <p>
             Today you can verify a listing verdict yourself: probe the endpoint unpaid, read the
             HTTP 402 challenge, and compare price, network and payTo address with the listing.
-            Cryptographically signed receipts for routed calls are a proposed specification, not a
-            live feature. We will not charge revenue share that depends on signed receipts until
-            the specification is published, a test transaction with a flagged test wallet settles
-            end to end, and both sides can verify the receipt.
+            The signed receipt JSON schema and signature verification rules are published in the{' '}
+            <Link href="/attribution-spec" className="text-blue-600 hover:underline">attribution spec</Link>,
+            but signed receipts are a specification, not a live feature. No signing key is
+            published yet, so no PaidByBots receipt signature can be verified today. We will not
+            charge revenue share that depends on signed receipts until the key set is published,
+            a flagged test transaction settles end to end, and both sides can verify the receipt.
+            Until then the proof standard is the seller log marker plus the public settled hash.
           </p>
 
           <h2>Statistics, honest status</h2>

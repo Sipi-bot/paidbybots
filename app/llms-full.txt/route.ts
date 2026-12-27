@@ -41,6 +41,7 @@ Short version: ${siteUrl}/llms.txt
 MCP: ${siteUrl}/mcp
 Check without paying: ${siteUrl}/check
 Seller health report: ${siteUrl}/health
+Attribution spec: ${siteUrl}/attribution-spec (X-PaidByBots-Ref, revshare_ready false until flagged test passes)
 
 ## Public listings
 

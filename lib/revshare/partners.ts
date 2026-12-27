@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db';
 import { siteOrigin } from '@/lib/discovery-docs';
 import { KRISTO_PARTNER, NEXUS_PARTNER, REVSHARE_PARTNERS, SOORA_PARTNER } from '@/lib/revshare/constants';
 import { normalizeWallet } from '@/lib/revshare/wallets';
+import { discoveryAttribution } from '@/lib/attribution-spec';
 
 export type PartnerRecord = {
   id: string;
@@ -103,6 +104,11 @@ export function publicPartnerOffer(
     start_date: partner.startDate.toISOString(),
     attribution_window_days: partner.attributionWindowDays,
     pay_to: normalizeWallet(partner.payTo),
+    attribution: {
+      ...discoveryAttribution(origin),
+      status: 'pending_flagged_test',
+      marker_issued_by: 'paidbybots_referral_or_mcp',
+    },
     note:
       'Pay through referral_url or MCP call_service so PaidByBots can record the paying wallet. Direct seller calls are not attributable. PaidByBots never signs or custodies payment.',
   };

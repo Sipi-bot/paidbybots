@@ -54,6 +54,7 @@ export default function McpDocsPage() {
           <p className="mt-3 text-muted">Then send <code>notifications/initialized</code> with no id. Tools: search_services, get_service, call_service, check_before_pay, list_changes, seller_health_report.</p>
           <p className="mt-3 text-muted">Paid MCP servers that return HTTP 200 with an x402 challenge on <code>tools/call</code> can still verify. <code>check_before_pay</code> uses that JSON-RPC probe and never pays.</p>
           <p className="mt-3 text-muted">For revshare partner listings, <code>get_service</code> returns a <code>referral_url</code>. Pay through that URL or <code>call_service</code> so the paying wallet can be attributed. This server never signs a payment. Partner terms: <a href="/docs/partners" className="text-warm hover:underline">/docs/partners</a>.</p>
+          <p className="mt-3 text-muted">Attribution: <code>call_service</code> issues the <code>X-PaidByBots-Ref</code> header to the seller and returns it as <code>attribution_ref</code>. Pass that value back as <code>attribution_ref</code> on the paid retry so the unpaid and paid steps share one marker. Marker format and proof rules: <a href="/attribution-spec" className="text-warm hover:underline">/attribution-spec</a>. Discovery results carry <code>attribution.revshare_ready</code>, which is false until a seller passes the flagged test.</p>
         </section>
       </main>
     </div>
