@@ -9,6 +9,8 @@ import { getPublicStats, type StatsDb } from '@/lib/stats';
 import { publicListingAnd, publicListingWhere } from '@/lib/listing-kind';
 import { SearchBar } from '@/components/SearchBar';
 import { ListingCard } from '@/components/ListingCard';
+import { SponsoredShelf } from '@/components/SponsoredShelf';
+import { activeSponsoredShelf } from '@/lib/sponsored-shelf';
 import { JsonLd } from '@/components/JsonLd';
 
 export const instant = false;
@@ -70,6 +72,9 @@ export default async function Home({ searchParams }: PageProps) {
     getPublicStats(prisma as unknown as StatsDb),
   ]);
 
+  const shelf = activeSponsoredShelf();
+  const shelfListings = shelf && shelf.listingIds.length ? await prisma.listing.findMany({ where: publicListingAnd({ id: { in: shelf.listingIds }, operatorType: { not: 'first_party' } }) }) : [];
+  const orderedShelfListings = shelf ? shelf.listingIds.map((id) => shelfListings.find((l) => l.id === id)).filter((l): l is NonNullable<typeof l> => Boolean(l)).slice(0, 6) : [];
   const categories = categoryCounts
     .filter((row) => row.category)
     .sort((left, right) => right._count._all - left._count._all)
@@ -119,6 +124,7 @@ export default async function Home({ searchParams }: PageProps) {
           </div>
         </div>
       </section>
+      <SponsoredShelf shelf={shelf} listings={orderedShelfListings} />
       <main id="directory" className="mx-auto max-w-7xl px-4 py-8">
         <h2 className="sr-only">Directory</h2>
         <SearchBar initialSearch={search} />

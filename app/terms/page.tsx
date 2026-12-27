@@ -69,9 +69,16 @@ export default function TermsPage() {
             A claim requires a token from <code>POST /api/claim/generate-token</code> and one of: a file at <code>/.well-known/paidbybots-claim.txt</code>, a DNS TXT record, or an EIP-191 signature from the listing&apos;s payTo address. The same proofs authorize <code>POST /api/removal</code>, which deletes the listing when the proof checks out. See <Link href="/claim" className="text-blue-600 hover:underline">/claim</Link>.
           </p>
 
-          <h2>Featured placement</h2>
+          <h2>Sponsored shelf and featured placement</h2>
           <p>
-            Paid placement stays off unless <code>ENABLE_FEATURED</code> is turned on, and it is not offered to first-party listings. If it is on, a featured row is labeled <code>sponsored: true</code>. Payment, when enabled, is USDC on Base to the address we publish. Featured status does not change probe results. There is no refund for a featured fee once the placement has been shown.
+            A sponsored shelf is a labelled block of at most 6 third-party listings, sold as Category
+            Sponsor at $199 per month or exchanged as a 7-day partner barter. Every shelf card is
+            labelled Sponsored and machine-readable exports carry <code>sponsored: true</code> with a
+            shelf identifier where available. Sponsorship never changes directory ranking, verification
+            status, probe results, or any score, and first-party listings are excluded. Each shelf runs
+            only between agreed start and end dates and switches off automatically at the end date.
+            Performance is reported only as verified external paid calls with transaction hashes.
+            There is no refund for a placement period already shown.
           </p>
 
           <h2>First-party listings</h2>
