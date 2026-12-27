@@ -12,9 +12,9 @@ export async function GET(request: NextRequest) {
   }
   const listing = await prisma.listing.findUnique({
     where: { id: listingId },
-    select: { endpointUrl: true, sourceUrl: true, sellerWebsite: true },
+    select: { endpointUrl: true, sourceUrl: true, sellerWebsite: true, verified402: true },
   });
-  if (!listing) return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
+  if (!listing || !listing.verified402) return NextResponse.json({ error: 'Listing not found' }, { status: 404 });
   const target = outboundTarget(listing, field);
   if (!target || isPrivateOrLocalUrl(target)) {
     return NextResponse.json({ error: 'No public URL for that field' }, { status: 404 });

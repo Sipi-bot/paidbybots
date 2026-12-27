@@ -42,6 +42,8 @@ interface PageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
+const formatCount = (value: number) => value.toLocaleString('en-US');
+
 export default async function Home({ searchParams }: PageProps) {
   const params = await searchParams;
   const search = directorySearchQuery(params);
@@ -102,15 +104,19 @@ export default async function Home({ searchParams }: PageProps) {
           </p>
           <dl className="mt-8 grid max-w-xl grid-cols-2 gap-3">
             <div className="rounded-card border border-line bg-canvas px-4 py-3">
-              <dt className="text-sm text-muted">Verified endpoints</dt>
-              <dd className="text-3xl font-semibold tracking-tight text-ink">{stats.listings.verified402}</dd>
+              <dt className="text-sm text-muted">Verified 402 endpoints</dt>
+              <dd className="text-3xl font-semibold tracking-tight text-ink">{formatCount(stats.listings.verified402)}</dd>
             </div>
             <div className="rounded-card border border-line bg-canvas px-4 py-3">
-              <dt className="text-sm text-muted">Operated by Sipiteno</dt>
-              <dd className="text-3xl font-semibold tracking-tight text-ink">{stats.listings.firstParty}</dd>
+              <dt className="text-sm text-muted">First-party rows operated by Sipiteno</dt>
+              <dd className="text-3xl font-semibold tracking-tight text-ink">{formatCount(stats.listings.firstParty)}</dd>
             </div>
           </dl>
-          <p className="mt-3 text-sm text-muted">Listing and claiming are free.</p>
+          <p className="mt-3 max-w-xl text-sm text-muted">
+            {formatCount(stats.listings.publicListings)} public listings, all Verified 402. {formatCount(stats.listings.total)} tracked
+            in total; the rest are awaiting verification or are not payable as listed and are not shown in the directory. Listing and
+            claiming are free.
+          </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#directory" className="rounded-full bg-warm px-5 py-2.5 text-sm font-medium text-warm-ink">
               Find an API
@@ -146,7 +152,8 @@ export default async function Home({ searchParams }: PageProps) {
         ) : (
           <>
             <p className="my-4 text-sm text-muted">
-              Showing {(page - 1) * DIRECTORY_PAGE_SIZE + 1}–{(page - 1) * DIRECTORY_PAGE_SIZE + listings.length} of {total}
+              Showing {formatCount((page - 1) * DIRECTORY_PAGE_SIZE + 1)}-{formatCount((page - 1) * DIRECTORY_PAGE_SIZE + listings.length)} of{' '}
+              {formatCount(total)}
             </p>
             <div className="grid min-w-0 gap-4 md:grid-cols-2 lg:grid-cols-3">
               {listings.map((listing) => (
@@ -155,7 +162,9 @@ export default async function Home({ searchParams }: PageProps) {
             </div>
             <div className="mt-6 flex flex-wrap gap-4 text-sm">
               {page > 1 && <Link href={queryFor(page - 1)} className="text-warm hover:underline">Previous</Link>}
-              <span className="text-muted">Page {page} of {pageCount}</span>
+              <span className="text-muted">
+                Page {formatCount(page)} of {formatCount(pageCount)}
+              </span>
               {page < pageCount && <Link href={queryFor(page + 1)} className="text-warm hover:underline">Next</Link>}
               {page < pageCount && <Link href={queryFor(pageCount)} className="text-warm hover:underline">Last</Link>}
             </div>

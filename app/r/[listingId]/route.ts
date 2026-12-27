@@ -8,9 +8,9 @@ export const maxDuration = 30;
 async function handle(request: NextRequest, listingId: string) {
   const listing = await prisma.listing.findUnique({
     where: { id: listingId },
-    select: { id: true, endpointUrl: true },
+    select: { id: true, endpointUrl: true, verified402: true },
   });
-  const partner = listing ? await findPartnerForListing(listing) : null;
+  const partner = listing?.verified402 ? await findPartnerForListing(listing) : null;
   if (!partner || !listing) {
     return Response.json({ error: 'No revshare referral route for that listing' }, { status: 404 });
   }

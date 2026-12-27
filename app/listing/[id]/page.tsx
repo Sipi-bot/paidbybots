@@ -14,7 +14,7 @@ import { readSavedCheckReport } from '@/lib/check-report';
 import { listingOriginLine, sourceAttribution, visiblePayment } from '@/lib/source-attribution';
 import { displayNetwork, explorerAddressUrl, isBazaarPayableNetwork } from '@/lib/payment-display';
 import { domainFromEndpoint, listingBadgeSnippet } from '@/lib/domain-badge';
-import { freeListingLabel, isLiveFreeListing, paidListingLabel } from '@/lib/listing-kind';
+import { paidListingLabel } from '@/lib/listing-kind';
 import { findPartnerForListing, referralUrl } from '@/lib/revshare/partners';
 
 export const instant = false;
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id } = await params;
   const listing = await prisma.listing.findUnique({
     where: { id },
-    select: { name: true, description: true, endpointUrl: true },
+    select: { name: true, description: true, endpointUrl: true, verified402: true },
   });
   if (!listing) return { title: 'Listing' };
   const title = listing.name || 'x402 endpoint';
@@ -35,6 +35,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
+    // Strictly verified only in public: unverified rows are a seller status page, never indexed.
+    ...(listing.verified402 ? {} : { robots: { index: false, follow: false } }),
     alternates: { canonical: `/listing/${id}` },
     openGraph: { title, description, url: `${siteOrigin()}/listing/${id}` },
   };
@@ -54,17 +56,16 @@ export default async function ListingPage({ params }: PageProps) {
   const payment = visiblePayment(listing);
   const payToExplorer = explorerAddressUrl(payment.network, payment.payTo);
   const originLine = listingOriginLine(listing);
-  const freeLabel = isLiveFreeListing(listing) ? freeListingLabel(listing.listingKind) : null;
 
   const attribution = sourceAttribution(listing);
   const savedReport = readSavedCheckReport(listing.checkReport);
   const listingDomain = domainFromEndpoint(listing.endpointUrl);
-  const badgeSnippet = listingDomain ? listingBadgeSnippet({ listingId: listing.id, domain: listingDomain }) : null;
+  const badgeSnippet = listing.verified402 && listingDomain ? listingBadgeSnippet({ listingId: listing.id, domain: listingDomain }) : null;
   const partner = await findPartnerForListing(listing);
   const partnerReferral = partner ? referralUrl(listing.id) : null;
   return (
     <div>
-      <JsonLd data={webApiJsonLd(listing)} />
+      {listing.verified402 ? <JsonLd data={webApiJsonLd(listing)} /> : null}
       <header className="border-b border-line bg-surface">
         <div className="mx-auto max-w-3xl px-4 py-8">
           <Link href="/" className="text-sm text-warm hover:underline">
@@ -81,11 +82,7 @@ export default async function ListingPage({ params }: PageProps) {
                 {listing.name || 'Unnamed Endpoint'}
               </h1>
               <div className="flex max-w-full shrink-0 flex-wrap gap-2">
-                {freeLabel ? (
-                  <span className={`${verifiedBadgeClass} px-3 py-1 text-sm`}>
-                    {freeLabel}
-                  </span>
-                ) : listing.verified402 ? (
+                {listing.verified402 ? (
                   <span className={`${verifiedBadgeClass} px-3 py-1 text-sm`}>
                     {paidListingLabel(listing) === 'paid x402 (MCP)' ? 'paid x402 (MCP)' : 'Verified 402'}
                     {listing.lastCheckedAt ? ` · ${listing.lastCheckedAt.toISOString().slice(0, 10)}` : ''}
@@ -103,6 +100,15 @@ export default async function ListingPage({ params }: PageProps) {
               <div className="mb-4 rounded-xl border border-line bg-warm-soft p-4">
                 <p className="text-sm text-warm-soft-ink">
                   <strong>Operated by Sipiteno (us).</strong> This endpoint follows the same listing rules as every other row. It is listed first in the default directory order, and that is the only difference.
+                </p>
+              </div>
+            )}
+
+            {!listing.verified402 && (
+              <div className="mb-4 rounded-xl border border-line bg-canvas p-4">
+                <p className="text-sm text-muted">
+                  <strong className="text-ink">Not verified yet.</strong> This page is a status page for the seller. It is not in the
+                  public directory, discovery, catalog or sitemap until the probe sees a valid Verified 402 response.
                 </p>
               </div>
             )}
@@ -267,7 +273,7 @@ export default async function ListingPage({ params }: PageProps) {
                   <dd>
                     <span
                       className={`rounded-full px-2 py-1 text-xs ${
-                        listing.checkStatus === 'valid' || listing.checkStatus === 'live_free'
+                        listing.checkStatus === 'valid' && listing.verified402
                           ? 'bg-accent-soft text-accent-soft-ink'
                           : listing.checkStatus === 'not_probed'
                             ? 'border border-line bg-canvas text-muted'
@@ -291,6 +297,11 @@ export default async function ListingPage({ params }: PageProps) {
                 {listing.checkStatus === 'not_probed' && (
                   <p className="text-sm text-muted">
                     This submission is in the probe queue. It is not in the directory until the cron probe passes.
+                  </p>
+                )}
+                {!listing.verified402 && listing.checkStatus !== 'not_probed' && (
+                  <p className="text-sm text-muted">
+                    Not public: only Verified 402 listings appear in the directory and discovery.
                   </p>
                 )}
                 {listing.checkMessage && listing.checkMessage !== savedReport?.diagnosis && (
