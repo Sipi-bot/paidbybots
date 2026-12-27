@@ -218,7 +218,7 @@ describe('MCP JSON-RPC x402 probe', () => {
           return [200, { jsonrpc: '2.0', id: body.id, result: { content: [{ type: 'text', text: 'free' }] } }];
         }
         expect(body.params.arguments).toEqual({ url: 'https://example.com/audio.mp3', duration_seconds: 60 });
-        return [200, { jsonrpc: '2.0', id: body.id, result: { content: [{ type: 'text', text: JSON.stringify(vimplement.paymentRequired) }], structuredContent: vimplement.paymentRequired } }];
+        return [200, { jsonrpc: '2.0', id: body.id, result: { content: [{ type: 'text', text: JSON.stringify(vimplement.paymentRequired) }], structuredContent: { accepts: vimplement.paymentRequired.accepts } } }];
       }
       return [400, { error: method }];
     });
@@ -227,6 +227,7 @@ describe('MCP JSON-RPC x402 probe', () => {
     expect(result.success).toBe(true);
     expect(result.methodUsed).toBe('mcp-jsonrpc');
     expect(result.paymentRequirements?.price).toBe('0.005');
+    expect(result.x402Version).toBe('v2');
   });
 
   it('fails closed when tools/call returns HTTP 200 without a challenge', async () => {
