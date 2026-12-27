@@ -1,6 +1,8 @@
 import { isLiveFreeListing, listingKindOf } from '@/lib/listing-kind';
 import { isBazaarPayableNetwork } from '@/lib/payment-display';
 import { bazaarX402Version } from '@/lib/x402-version';
+import { discoveryAttribution } from '@/lib/attribution-spec';
+import { siteOrigin } from '@/lib/discovery-docs';
 
 type BazaarListing = {
   endpointUrl: string;
@@ -43,5 +45,6 @@ export function bazaarListingFields(listing: BazaarListing) {
     listing_kind: listingKindOf(listing.listingKind),
     payable: !free && listing.verified402 && isBazaarPayableNetwork(listing.network),
     paid_mcp: listing.verified402 && listing.method === 'mcp-jsonrpc',
+    attribution: discoveryAttribution(siteOrigin()),
   };
 }

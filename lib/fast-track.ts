@@ -1,6 +1,7 @@
 import { checkReportFromProbe, explainCheck, type CheckDiscovery, type SavedCheckReport } from '@/lib/check-report';
 import { decimalToAtomic } from '@/lib/payment-display';
 import type { ProbeResult } from '@/lib/x402-probe';
+import { discoveryAttribution } from '@/lib/attribution-spec';
 
 export const FAST_TRACK_PRICE_USD = '0.25';
 export const FAST_TRACK_AMOUNT = '250000';
@@ -199,6 +200,7 @@ export function fastTrackDiscoveryItem(origin: string) {
     payable: true,
     paid_mcp: false,
     sponsored: undefined,
+    attribution: discoveryAttribution(origin),
     extensions: {
       bazaar: {
         source: 'paidbybots',

@@ -152,10 +152,10 @@ const signature = await signer.signMessage(message);
 
           <h2>What Happens After Claiming</h2>
           <ul>
-            <li><strong>Listing control:</strong> Your verified claim is recorded and your edits take priority over imported data. There is no seller dashboard today, and claiming does not unlock one.</li>
+            <li><strong>Listing control:</strong> Your verified claim is recorded and your edits take priority over imported data. Claiming unlocks the free seller dashboard at /dashboard for that host.</li>
             <li><strong>Verification badge:</strong> Shows "Claimed by owner"</li>
             <li><strong>Price updates:</strong> Change pricing when your endpoint changes</li>
-            <li><strong>Statistics, honestly:</strong> Public listing pages show verification status, price and last checked time. They do not show call counts, discovery counts or revenue, and claiming does not promise them.</li>
+            <li><strong>Statistics, honestly:</strong> The free dashboard shows per-listing discovery impressions recorded from ship date, probe history from ship date, and price drift flags. Verified paid calls stay zero until a settled transaction hash is recorded. No revenue is inferred.</li>
             <li><strong>Optional paid services:</strong> Fast-Track and Launch Boost are listed on <Link href="/pricing">/pricing</Link>. Claiming stays free.</li>
           </ul>
 

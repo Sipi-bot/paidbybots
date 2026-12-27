@@ -1,3 +1,5 @@
+import { ATTRIBUTION_HEADER, attributionSpecUrl, discoveryAttribution } from '@/lib/attribution-spec';
+
 export function siteOrigin(): string {
   const configured = process.env.NEXT_PUBLIC_SITE_URL || 'https://paidbybots.com';
   return configured.replace(/\/$/, '');
@@ -24,10 +26,18 @@ export function openApiDocument(origin = siteOrigin(), email = contactEmail()) {
       description: 'Search verified x402 endpoints. First-party listings (ours) are marked and are listed first in the default order.',
       contact: { email, url: `${origin}/contact` },
       license: { name: 'CC BY 4.0', url: `${origin}/attribution` },
-      'x-guidance': 'Use /discovery/resources or the MCP server at /mcp. Treat operator_type=first_party as a disclosure, not a quality score. Probe with check_before_pay before paying a seller.',
+      'x-guidance': `Use /discovery/resources or the MCP server at /mcp. Treat operator_type=first_party as a disclosure, not a quality score. Probe with check_before_pay before paying a seller. Attribution header ${ATTRIBUTION_HEADER} is issued by the referral proxy and MCP call_service. Spec: ${attributionSpecUrl(origin)}. revshare_ready is false until a seller passes the flagged test.`,
     },
     servers: [{ url: origin }],
     paths: {
+      '/attribution-spec': {
+        get: {
+          operationId: 'attributionSpec',
+          summary: `Attribution spec for the ${ATTRIBUTION_HEADER} header, settled hash proof, signed receipt schema, and flagged test`,
+          'x-payment-info': freePayment,
+          responses: { '200': { description: 'Attribution spec page' } },
+        },
+      },
       '/discovery/resources': {
         get: {
           operationId: 'listResources',
@@ -103,6 +113,7 @@ export function apiCatalog(origin = siteOrigin()) {
         'service-doc': [
           { href: `${origin}/SKILL.md`, type: 'text/markdown', title: 'Agent skill' },
           { href: `${origin}/llms.txt`, type: 'text/plain', title: 'llms.txt' },
+          { href: attributionSpecUrl(origin), type: 'text/html', title: 'Attribution spec' },
         ],
         status: [{ href: `${origin}/stats`, type: 'application/json', title: 'Aggregate stats' }],
       },
@@ -121,6 +132,7 @@ export function ardDocument(origin = siteOrigin()) {
       { uri: `${origin}/openapi.json`, methods: ['GET'], description: 'OpenAPI 3.1 description', paymentRequired: false },
       { uri: `${origin}/.well-known/x402`, methods: ['GET'], description: 'First-party x402 discovery file', paymentRequired: false },
       { uri: `${origin}/api/catalog`, methods: ['GET'], description: 'CC BY 4.0 catalog', paymentRequired: false },
+      { uri: attributionSpecUrl(origin), methods: ['GET'], description: `Attribution spec for ${ATTRIBUTION_HEADER}`, paymentRequired: false, attribution: discoveryAttribution(origin) },
     ],
   };
 }
@@ -165,6 +177,7 @@ export function sitemapEntries(origin = siteOrigin()) {
     '/health',
     '/docs/mcp',
     '/docs/partners',
+    '/attribution-spec',
     '/SKILL.md',
     '/openapi.json',
   ];

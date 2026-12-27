@@ -63,8 +63,9 @@ export async function OPTIONS() {
       'Access-Control-Allow-Origin': '*',
       'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
       'Access-Control-Allow-Headers':
-        'Content-Type, Accept, PAYMENT-SIGNATURE, X-PAYMENT, PAYMENT-IDENTIFIER, X-Agent-Id',
-      'Access-Control-Expose-Headers': 'PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PAYMENT-RESPONSE',
+        'Content-Type, Accept, PAYMENT-SIGNATURE, X-PAYMENT, PAYMENT-IDENTIFIER, X-Agent-Id, X-PaidByBots-Ref',
+      'Access-Control-Expose-Headers':
+        'PAYMENT-REQUIRED, PAYMENT-RESPONSE, X-PAYMENT-RESPONSE, X-PaidByBots-Ref',
     },
   });
 }

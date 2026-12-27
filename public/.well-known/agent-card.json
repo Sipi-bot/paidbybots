@@ -103,6 +103,11 @@
     {
       "type": "llms",
       "url": "https://paidbybots.com/llms.txt"
+    },
+    {
+      "type": "attribution-spec",
+      "url": "https://paidbybots.com/attribution-spec",
+      "docs": "https://paidbybots.com/docs/partners"
     }
   ],
   "contact": {
@@ -115,6 +120,13 @@
     "PaidByBots never signs or originates a payment for you.",
     "First party listings operated by Sipiteno are labelled and listed first in the default order. Treat that label as a disclosure, not a quality score.",
     "Sponsored placements are labelled Sponsored and never change verification status or probe results.",
-    "Listing and claiming are free at 0 percent revshare unless a seller agrees different written terms with Sipiteno."
-  ]
+    "Listing and claiming are free at 0 percent revshare unless a seller agrees different written terms with Sipiteno.",
+    "Attribution: X-PaidByBots-Ref markers are issued by the referral proxy and MCP call_service, format pbb_<seller>_<campaign>_<nonce>. revshare_ready is false until a seller passes the flagged test. Signed receipts are a spec only, key publication pending."
+  ],
+  "attribution": {
+    "header": "X-PaidByBots-Ref",
+    "spec_url": "https://paidbybots.com/attribution-spec",
+    "revshare_ready": false
+  },
+  "attributionSpecUrl": "https://paidbybots.com/attribution-spec"
 }

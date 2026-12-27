@@ -4,6 +4,7 @@ const links = [
   { href: '/#directory', label: 'Find an API' },
   { href: '/submit', label: 'List an endpoint' },
   { href: '/claim', label: 'Claim' },
+  { href: '/dashboard', label: 'Dashboard' },
   { href: '/pricing', label: 'Pricing' },
   { href: '/dataset', label: 'Dataset' },
   { href: '/check', label: 'Check' },
@@ -14,6 +15,7 @@ const links = [
   { href: '/terms', label: 'Terms' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/attribution', label: 'Attribution' },
+  { href: '/attribution-spec', label: 'Attribution spec' },
   { href: '/conflict-of-interest', label: 'Conflict of interest' },
 ];
 

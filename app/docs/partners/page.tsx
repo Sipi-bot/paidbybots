@@ -46,6 +46,25 @@ export default function PartnerDocsPage() {
         </section>
 
         <section className="rounded-card border border-line bg-surface p-6 shadow-card space-y-3">
+          <h2 className="text-lg font-semibold">Header attribution spec</h2>
+          <p>
+            The <Link className="text-warm hover:underline" href="/attribution-spec">attribution spec</Link>{' '}
+            defines the <code>X-PaidByBots-Ref</code> header, marker format{' '}
+            <code>pbb_&lt;seller&gt;_&lt;campaign&gt;_&lt;nonce&gt;</code>, capture and forwarding
+            rules, settled transaction hash proof, the signed receipt schema, and the flagged
+            test. The referral proxy and MCP <code>call_service</code> now issue and forward that
+            header and echo it on the response.
+          </p>
+          <ul className="list-disc space-y-2 pl-5">
+            <li>Under a header agreement the rate is 15 percent only when the seller log shows a valid issued marker on the paid request and a settled hash pays the seller. Either proof missing means zero for that call.</li>
+            <li>The flagged test starts with an unpaid 402 request carrying a test campaign marker. The seller confirms the header from its log, both sides flag the test wallet, and only then does one settled flagged test call prove the path. Commission is zero until that settled test passes, and zero for the test call itself.</li>
+            <li>Discovery shows <code>revshare_ready: false</code> for every listing until its seller passes that test and agrees the header terms in writing.</li>
+            <li>Signed receipts are a specification only. Key publication is pending, so no receipt signature can be verified today.</li>
+            <li>The written agreements below keep their wallet window terms until both sides amend them in writing. The same transaction is never charged twice.</li>
+          </ul>
+        </section>
+
+        <section className="rounded-card border border-line bg-surface p-6 shadow-card space-y-3">
           <h2 className="text-lg font-semibold">How a wallet becomes attributed</h2>
           <p>
             x402 payments move USDC from the buyer wallet to the seller <code>payTo</code> on Base. PaidByBots never holds those funds and never signs a payment. Attribution is therefore based on a referred call that we can observe, plus the public chain.

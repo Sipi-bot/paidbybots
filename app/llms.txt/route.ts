@@ -41,6 +41,7 @@ For programmatic access, use these machine-readable formats:
 - Agent card: ${siteUrl}/.well-known/agent-card.json
 - API catalog: ${siteUrl}/.well-known/api-catalog
 - SKILL.md: ${siteUrl}/SKILL.md
+- Attribution spec: ${siteUrl}/attribution-spec
 
 ## About
 
@@ -94,6 +95,7 @@ ${categories.map((row) => `- ${row.category}: ${row._count._all} verified endpoi
 Submit your endpoint at ${siteUrl}/submit
 - Free submission with automated verification
 - Claim a listing for free at ${siteUrl}/claim
+- Seller dashboard for claimed hosts, discovery counts, probe history, price drift: ${siteUrl}/dashboard
 - Pricing for optional paid services: ${siteUrl}/pricing
 - Verified x402 Market Dataset: ${siteUrl}/dataset
 - One-click removal honored within 72 hours
@@ -102,6 +104,7 @@ Submit your endpoint at ${siteUrl}/submit
 - Free x402 seller health report: ${siteUrl}/health
 - MCP client setup: ${siteUrl}/docs/mcp
 - Partner revshare attribution: ${siteUrl}/docs/partners
+- Attribution spec (X-PaidByBots-Ref): ${siteUrl}/attribution-spec
 
 ## For AI Agents
 
@@ -114,6 +117,12 @@ Key fields:
 - operator_type: "first_party" or "third_party"
 - sponsored: Present and true for paid placements
 - source: Where the listing came from, with license
+- attribution: { header: "X-PaidByBots-Ref", spec_url, revshare_ready }
+  revshare_ready is false until a seller passes the flagged test in the spec.
+  Do not invent a marker. The referral URL and MCP call_service issue one:
+  pbb_<seller>_<campaign>_<nonce>. Commission needs that marker in the seller
+  log plus a settled transaction hash. Signed receipts are a spec only, key
+  publication pending.
 
 Machine-readable formats are designed for SDK clients and agent frameworks.
 See ${siteUrl}/SKILL.md for integration guide.

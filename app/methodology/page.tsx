@@ -17,7 +17,7 @@ export default function MethodologyPage() {
       <main className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="bg-white rounded-lg shadow p-8 prose max-w-none">
           <p className="text-sm text-gray-600">
-            Last updated: December 10, 2026
+            Last updated: December 27, 2026
           </p>
 
           <div className="p-6 bg-yellow-50 border-2 border-yellow-300 rounded-lg mb-8">
@@ -363,12 +363,35 @@ export default function MethodologyPage() {
             by Sipiteno and are not sold as sponsored slots.
           </p>
 
+          <h2>Attribution proof</h2>
+          <p>
+            Verification and payment attribution are different checks. A probe proves an endpoint
+            asked for payment correctly at probe time. It does not prove a buyer paid, and it
+            never creates commission.
+          </p>
+          <p>
+            Under a header attribution agreement, a call counts only with both proofs from the{' '}
+            <Link href="/attribution-spec" className="text-blue-600 hover:underline">attribution spec</Link>:
+            a valid <code>X-PaidByBots-Ref</code> marker in the seller log for the paid request,
+            and a settled transaction hash that pays the seller payTo address from an external
+            buyer. The flagged test starts with an unpaid 402 request carrying the header, so
+            header capture is proved with no paid spend. Commission is zero until a settled
+            flagged test matches marker to hash. Discovery carries{' '}
+            <code>revshare_ready: false</code> until then.
+          </p>
+          <p>
+            Signed receipts are a published schema and verification specification only. Key
+            publication is pending, so no receipt signature can be verified today and no
+            commission depends on one.
+          </p>
+
           <h2>Related Pages</h2>
           <ul>
             <li><Link href="/terms" className="text-blue-600 hover:underline">Terms of Service</Link> - Legal disclaimers and warranties</li>
             <li><Link href="/acceptable-use" className="text-blue-600 hover:underline">Acceptable Use</Link> - What content is prohibited</li>
             <li><Link href="/claim" className="text-blue-600 hover:underline">Claim Your Listing</Link> - Edit and control your endpoint</li>
             <li><Link href="/stats" className="text-blue-600 hover:underline">Statistics</Link> - Verification success rates</li>
+            <li><Link href="/attribution-spec" className="text-blue-600 hover:underline">Attribution spec</Link> - Header marker, settled hash proof, flagged test</li>
           </ul>
         </div>
       </main>

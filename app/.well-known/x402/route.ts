@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { siteOrigin } from '@/lib/discovery-docs';
 import { fastTrackWellKnownResource } from '@/lib/fast-track';
+import { discoveryAttribution } from '@/lib/attribution-spec';
 
 export async function GET() {
   try {
@@ -28,6 +29,7 @@ export async function GET() {
 
     return NextResponse.json({
       version: 1,
+      attribution: discoveryAttribution(siteOrigin()),
       resources,
     });
   } catch (error) {
