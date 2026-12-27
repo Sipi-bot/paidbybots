@@ -4,7 +4,7 @@ import { PageHeader } from '@/components/PageHeader';
 import { prisma } from '@/lib/db';
 import { buildDashboardRows, hostOf, normalizeHost } from '@/lib/dashboard-stats';
 
-export const dynamic = 'force-dynamic';
+export const instant = false;
 export const metadata: Metadata = { title: 'Seller dashboard', description: 'Claimed seller per-listing discovery counts, probe history and price drift. No invented call or revenue stats.', alternates: { canonical: '/dashboard' } };
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ host?: string }> }) {
