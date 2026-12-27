@@ -31,13 +31,16 @@ export async function GET(request: NextRequest) {
     // Parse cursor (offset)
     const offset = cursor ? parseInt(cursor) : 0;
     
+    const terms = query.split(/\s+/).map((s) => s.trim()).filter(Boolean).slice(0, 6);
     const where = publicListingAnd({
-      OR: [
-        { name: { contains: query } },
-        { description: { contains: query } },
-        { endpointUrl: { contains: query } },
-        { category: { contains: query } },
-      ],
+      AND: terms.map((term) => ({
+        OR: [
+          { name: { contains: term, mode: 'insensitive' as const } },
+          { description: { contains: term, mode: 'insensitive' as const } },
+          { endpointUrl: { contains: term, mode: 'insensitive' as const } },
+          { category: { contains: term, mode: 'insensitive' as const } },
+        ],
+      })),
     });
     
     // Get results

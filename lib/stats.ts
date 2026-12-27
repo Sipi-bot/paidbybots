@@ -57,11 +57,12 @@ export async function getKillRuleMetrics(db: StatsDb, now = new Date()) {
 }
 
 export async function getPublicStats(db: StatsDb, now = new Date()) {
-  const [total, firstParty, thirdParty, verified, killRules, tally] = await Promise.all([
+  const [total, firstParty, thirdParty, verified, liveFree, killRules, tally] = await Promise.all([
     db.listing.count(),
     db.listing.count({ where: { operatorType: 'first_party' } }),
     db.listing.count({ where: { operatorType: 'third_party' } }),
     db.listing.count({ where: { verified402: true } }),
+    db.listing.count({ where: { listingKind: { in: ['mcp_free', 'api_free'] }, checkStatus: 'live_free' } }),
     getKillRuleMetrics(db, now),
     db.fastTrackTally ? db.fastTrackTally.findUnique({ where: { id: 'aggregate' } }) : Promise.resolve(null),
   ]);
@@ -71,6 +72,8 @@ export async function getPublicStats(db: StatsDb, now = new Date()) {
     listings: {
       total,
       verified402: verified,
+      liveFree,
+      publicListings: verified + liveFree,
       firstParty,
       thirdParty,
       firstPartyShare: total === 0 ? 0 : Number(((firstParty / total) * 100).toFixed(1)),

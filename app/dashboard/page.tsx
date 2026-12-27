@@ -7,14 +7,18 @@ import { buildDashboardRows, hostOf, normalizeHost } from '@/lib/dashboard-stats
 export const instant = false;
 export const metadata: Metadata = { title: 'Seller dashboard', description: 'Claimed seller per-listing discovery counts, probe history and price drift. No invented call or revenue stats.', alternates: { canonical: '/dashboard' } };
 
-export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ host?: string }> }) {
-  const host = normalizeHost((await searchParams).host ?? '');
+export default async function DashboardPage({ searchParams }: { searchParams: Promise<{ host?: string; page?: string }> }) {
+  const params = await searchParams;
+  const host = normalizeHost(params.host ?? '');
+  const page = Math.max(1, parseInt(params.page ?? '1') || 1);
+  const pageSize = 500;
   let rows: ReturnType<typeof buildDashboardRows> = [];
   let claimedCount = 0;
   if (host) {
-    const listings = await prisma.listing.findMany({ where: { claimed: true, endpointUrl: { contains: host } }, take: 500, orderBy: { endpointUrl: 'asc' } });
-    const own = listings.filter(l => hostOf(l.endpointUrl) === host);
-    claimedCount = own.length;
+    const all = await prisma.listing.findMany({ where: { claimed: true, endpointUrl: { contains: host } }, take: 5000, orderBy: { endpointUrl: 'asc' } });
+    const ownAll = all.filter(l => hostOf(l.endpointUrl) === host);
+    claimedCount = ownAll.length;
+    const own = ownAll.slice((page - 1) * pageSize, page * pageSize);
     if (own.length) {
       const since = new Date(Date.now() - 30*24*60*60*1000);
       const ids = own.map(l=>l.id);
@@ -42,13 +46,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       {host && claimedCount === 0 && <article className="rounded-card border border-line bg-surface p-6 shadow-card"><h2 className="text-xl font-semibold text-ink">No claimed listings for {host}</h2><p className="mt-2 text-sm text-muted">Claiming is free and unlocks this dashboard for that host. Unclaimed listings do not get per-listing stats here.</p><p className="mt-4"><Link href="/claim" className="rounded-full bg-warm px-4 py-2 font-medium text-warm-ink">Claim this host</Link></p></article>}
       {rows.length > 0 && <>
         <section className="grid gap-4 sm:grid-cols-4">
-          {[['Claimed listings', rows.length],['Verified 402', totals.verified],['Discovery impressions 30d', totals.discovery],['Price drift flags', totals.drift]].map(([label,value])=><article key={label} className="rounded-card border border-line bg-surface p-5 shadow-card"><p className="text-sm text-muted">{label}</p><p className="mt-1 text-3xl font-semibold text-ink">{value}</p></article>)}
+          {[['Claimed listings', claimedCount],['Verified 402', totals.verified],['Discovery impressions 30d', totals.discovery],['Price drift flags', totals.drift]].map(([label,value])=><article key={label} className="rounded-card border border-line bg-surface p-5 shadow-card"><p className="text-sm text-muted">{label}</p><p className="mt-1 text-3xl font-semibold text-ink">{value}</p></article>)}
         </section>
         <article className="rounded-card border border-line bg-surface p-6 shadow-card">
           <h2 className="text-xl font-semibold text-ink">Watch upsell: verified paid calls, not guesses</h2>
           <p className="mt-2 text-sm text-muted">Free dashboard shows discovery, probes and drift. Seller Paid Call Watch at $29/month adds verified external paid call alerts with transaction hash, failing probe alerts and a weekly summary even at zero.</p>
           <p className="mt-4"><Link href="/pricing" className="rounded-full bg-warm px-4 py-2 font-medium text-warm-ink">Start Watch $29/month</Link></p>
         </article>
+        <p className="text-sm text-muted">Showing {rows.length} of {claimedCount} claimed listings, page {page} of {Math.max(1, Math.ceil(claimedCount / pageSize))}. {page > 1 && <Link className="underline" href={`/dashboard?host=${host}&page=${page - 1}`}>Previous</Link>} {claimedCount > page * pageSize && <Link className="underline" href={`/dashboard?host=${host}&page=${page + 1}`}>Next</Link>}</p>
         <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-card">
           <table className="min-w-full text-left text-sm">
             <thead><tr className="border-b border-line text-muted"><th className="p-3">Listing</th><th className="p-3">Discovery 30d</th><th className="p-3">Referral hits</th><th className="p-3">Probe history</th><th className="p-3">Price</th><th className="p-3">Verified paid calls</th></tr></thead>

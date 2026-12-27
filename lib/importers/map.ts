@@ -71,11 +71,14 @@ function baseRow(partial: Omit<ImportRow, 'claimed' | 'sponsored' | 'operatorTyp
     network: partial.network,
     payTo: partial.payTo,
     scheme: partial.scheme,
+    x402Version: partial.x402Version ?? null,
     source: partial.source,
     sourceLicense: partial.sourceLicense,
     sourceUrl: partial.sourceUrl,
   };
 }
+
+const KNOWN_USDC_EARLY = new Set(['0x833589fcd6edb6e08f4c7c32d4f71b54bda02913','0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d','0xaf88d065e77c8cc2239327c5edb3a432268e5831']);
 
 function paymentFrom(record: Record<string, unknown>, fallback: Record<string, unknown>): {
   priceUsd: string | null;
@@ -87,10 +90,13 @@ function paymentFrom(record: Record<string, unknown>, fallback: Record<string, u
 } {
   const accepts = Array.isArray(record.accepts) ? (record.accepts[0] as Record<string, unknown> | undefined) : undefined;
   const nested = accepts && typeof accepts === 'object' ? accepts : {};
-  const priceUsd = stringField(record, ['price_usd', 'priceUsd', 'price', 'min_price_usd', 'amount_usd'])
+  const priceUsd = stringField(record, ['price_usd', 'priceUsd', 'priceUsdc', 'price', 'min_price_usd', 'amount_usd'])
     ?? stringField(fallback, ['min_price_usd', 'price_usd'])
     ?? stringField(nested, ['price', 'maxAmountRequired']);
-  const asset = (stringField(record, ['asset', 'price_currency', 'currency']) ?? stringField(nested, ['asset']) ?? 'USDC')?.toUpperCase() ?? null;
+  const rawAsset = stringField(record, ['asset_symbol', 'price_currency', 'currency']) ?? stringField(nested, ['asset']) ?? stringField(record, ['asset']);
+  const asset = rawAsset && /^0x[a-fA-F0-9]{40}$/.test(rawAsset)
+    ? (KNOWN_USDC_EARLY.has(rawAsset.toLowerCase()) ? 'USDC' : rawAsset.toLowerCase())
+    : (rawAsset ?? 'USDC').toUpperCase();
   const network = normalizeNetwork(
     stringField(record, ['network'])
       ?? (Array.isArray(fallback.networks_caip2) ? String(fallback.networks_caip2[0] ?? '') : null)
@@ -324,9 +330,20 @@ export function mapMcpServer(entry: Record<string, unknown>): ImportRow[] {
   return rows;
 }
 
+
+function slugName(url: string): string | null {
+  try { const parts = new URL(url).pathname.split('/').filter(Boolean); return parts.length ? parts[parts.length-1] : null; } catch { return null; }
+}
+function tagCategory(record: Record<string, unknown>): string | null {
+  const tags = record.tags;
+  if (Array.isArray(tags) && typeof tags[0] === 'string' && tags[0].trim()) return tags[0].trim();
+  return null;
+}
+
 export function mapWellKnownX402(body: unknown, pageUrl: string): ImportRow[] {
   if (!body || typeof body !== 'object') return [];
-  const resources = (body as { resources?: unknown }).resources;
+  const doc = body as Record<string, unknown>;
+  const resources = doc.resources ?? doc.tools ?? doc.endpoints ?? doc.items ?? doc.services;
   if (!Array.isArray(resources)) return [];
   const rows: ImportRow[] = [];
   for (const resource of resources) {
@@ -334,14 +351,16 @@ export function mapWellKnownX402(body: unknown, pageUrl: string): ImportRow[] {
     const record = resource as Record<string, unknown>;
     const endpointUrl = endpointUrlFrom(record, pageUrl);
     if (!endpointUrl || urlIsForbiddenSource(endpointUrl)) continue;
+    try { if (new URL(endpointUrl).origin !== new URL(pageUrl).origin) continue; } catch { continue; }
     const payment = paymentFrom(record, record);
     rows.push(baseRow({
       endpointUrl,
-      method: (stringField(record, ['method']) ?? 'GET').toUpperCase(),
-      name: stringField(record, ['name', 'description']),
+      method: (stringField(record, ['method']) ?? (Array.isArray(record.methods) ? String(record.methods[0] ?? 'GET') : 'GET')).toUpperCase(),
+      name: stringField(record, ['name', 'title']) ?? slugName(endpointUrl),
       description: stringField(record, ['description']),
-      category: null,
+      category: stringField(record, ['category']) ?? tagCategory(record),
       ...payment,
+      x402Version: stringField(record, ['x402Version', 'version']) ?? stringField(doc, ['x402Version', 'version']),
       source: 'origin_file',
       sourceLicense: 'Public',
       sourceUrl: pageUrl,
@@ -381,7 +400,7 @@ export function mapOpenApiDocument(body: unknown, pageUrl: string): ImportRow[] 
         method: method.toUpperCase(),
         name: stringField(operation, ['summary', 'operationId']) ?? doc.info?.title ?? null,
         description: stringField(operation, ['description']) ?? doc.info?.description ?? null,
-        category: null,
+        category: Array.isArray(operation.tags) && typeof operation.tags[0] === 'string' ? operation.tags[0] : null,
         ...payment,
         source: 'origin_file',
         sourceLicense: 'Public',
@@ -443,4 +462,41 @@ export function toFirstPartyRow(input: FirstPartyInput): ImportRow {
     hasOpenapi: false,
     hasWellKnownX402: false,
   };
+}
+
+export function map402IndexService(record: Record<string, unknown>): ImportRow | null {
+  if (provenanceIsForbidden(record.source)) return null;
+  const endpointUrl = endpointUrlFrom(record, null);
+  if (!endpointUrl || urlIsForbiddenSource(endpointUrl)) return null;
+  const payment = paymentFrom(record, record);
+  return baseRow({
+    endpointUrl,
+    method: (stringField(record, ['http_method', 'method']) ?? 'GET').toUpperCase(),
+    name: stringField(record, ['name', 'title']) ?? slugName(endpointUrl),
+    description: stringField(record, ['description']),
+    category: stringField(record, ['category']),
+    ...payment,
+    x402Version: stringField(record, ['x402_version', 'x402Version', 'version']),
+    source: '402_index',
+    sourceLicense: 'Public',
+    sourceUrl: 'https://402index.io/api-docs',
+  });
+}
+
+export function mapTrustIndexRow(record: Record<string, unknown>): ImportRow | null {
+  if (stringField(record, ['verdict']) === 'no_go') return null;
+  const endpointUrl = endpointUrlFrom(record, null);
+  if (!endpointUrl || urlIsForbiddenSource(endpointUrl)) return null;
+  const payment = paymentFrom(record, record);
+  return baseRow({
+    endpointUrl,
+    method: (stringField(record, ['method', 'http_method']) ?? 'GET').toUpperCase(),
+    name: stringField(record, ['name', 'title']) ?? slugName(endpointUrl),
+    description: stringField(record, ['description']),
+    category: stringField(record, ['category']),
+    ...payment,
+    source: 'trust_index',
+    sourceLicense: 'CC BY 4.0',
+    sourceUrl: 'https://huggingface.co/datasets/x402Fizzl/x402-trust-index',
+  });
 }

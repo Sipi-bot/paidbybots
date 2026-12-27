@@ -143,6 +143,26 @@ function resourceUrl(entry: unknown, domain: string): string | null {
   return null;
 }
 
+
+/** Large manifests are truncated by the fetch body cap, so JSON.parse fails.
+ * Fall back to extracting resource URLs and version from the raw text. */
+export function sampleUrlsFromRawManifest(text: string, domain: string, limit = 5): string[] {
+  const found: string[] = [];
+  const re = /"(?:url|resource|endpoint|href)"\s*:\s*"(https:\/\/[^"]+)"/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(text)) && found.length < limit) {
+    try {
+      const url = new URL(m[1]);
+      if (url.protocol === 'https:' && hostMatchesDomain(url.hostname, domain) && !found.includes(url.toString())) found.push(url.toString());
+    } catch { /* skip */ }
+  }
+  return found;
+}
+export function versionFromRawManifest(text: string): string | null {
+  const m = text.match(/"(?:x402Version|version)"\s*:\s*"?([0-9]+)"?/);
+  return m ? m[1] : null;
+}
+
 export function sampleResourceUrls(doc: unknown, domain: string, limit = 5): string[] {
   const found: string[] = [];
   const push = (value: string | null) => {
@@ -515,9 +535,12 @@ export async function runSellerHealthReport(domainInput: string, deps: HealthRep
 
   const wellKnownExists = wellKnown.ok && wellKnown.status >= 200 && wellKnown.status < 300;
   const wellKnownDoc = wellKnown.ok ? parseJson(wellKnown.bodyText) : null;
-  const wellKnownValidJson = wellKnownExists && wellKnownDoc !== null;
-  const wellKnownVersion = wellKnownValidJson ? readVersion(wellKnownDoc) : null;
-  const sampled = wellKnownValidJson ? sampleResourceUrls(wellKnownDoc, domain, 5) : [];
+  const wellKnownValidJson = wellKnownExists && (wellKnownDoc !== null || /"resources"\s*:/.test(wellKnown.ok ? wellKnown.bodyText : ''));
+  const rawManifest = wellKnown.ok ? wellKnown.bodyText : '';
+  const wellKnownVersion = wellKnownValidJson ? readVersion(wellKnownDoc) : (wellKnownExists ? versionFromRawManifest(rawManifest) : null);
+  const sampled = wellKnownValidJson
+    ? sampleResourceUrls(wellKnownDoc, domain, 5)
+    : (wellKnownExists ? sampleUrlsFromRawManifest(rawManifest, domain, 5) : []);
 
   const probes: ResourceProbe[] = [];
   for (const url of sampled) {

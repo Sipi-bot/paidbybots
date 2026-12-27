@@ -54,6 +54,7 @@ export async function GET(request: NextRequest) {
       attribution_spec_url: attributionSpecUrl(siteOrigin()),
       generated: new Date().toISOString(),
       count: total,
+      count_definition: 'public listings: verified402 plus live free listings',
       returned: listings.length,
       limit,
       offset,
