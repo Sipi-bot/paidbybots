@@ -36,9 +36,21 @@ describe('new probe queue', () => {
     });
     expect(newProbeQueueWhere()).not.toHaveProperty('operatorType');
     expect(sellerSubmissionProbeQueueWhere()).toMatchObject({
-      operatorType: 'third_party',
       checkStatus: 'not_probed',
-      source: 'seller_submission',
+      AND: [
+        {
+          OR: [
+            { listingKind: { in: ['mcp_free', 'api_free'] } },
+            { listingKind: 'x402' },
+          ],
+        },
+        {
+          OR: [
+            { operatorType: 'third_party', source: 'seller_submission' },
+            { operatorType: 'first_party' },
+          ],
+        },
+      ],
     });
     const where = newProbeQueueWhere() as { OR: Array<Record<string, unknown>> };
     expect(where.OR).toEqual(

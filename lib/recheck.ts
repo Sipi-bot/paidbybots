@@ -207,7 +207,7 @@ export async function runRecheck(options: {
   const importedFreshRows =
     sellerFresh.length < config.newBatch
       ? await options.db.listing.findMany({
-          where: { ...newProbeQueueWhere(), NOT: { source: 'seller_submission' } },
+          where: { ...newProbeQueueWhere(), operatorType: 'third_party', NOT: { source: 'seller_submission' } },
           orderBy: { observedAt: 'asc' },
           take: config.newBatch - sellerFresh.length,
         })
