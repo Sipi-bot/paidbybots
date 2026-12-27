@@ -10,6 +10,13 @@ export type StoredAttribution = {
   sourceLicense?: string | null;
   sourceUrl?: string | null;
   additionalSources?: string | null;
+  checkStatus?: string | null;
+  checkMessage?: string | null;
+  name?: string | null;
+  description?: string | null;
+  category?: string | null;
+  hasOpenapi?: boolean;
+  hasWellKnownX402?: boolean;
 };
 
 type ListingDelegate = {
@@ -99,12 +106,32 @@ export async function upsertListing(
   if (row.operatorType !== 'first_party' && (existing.operatorType === 'first_party' || existing.claimed)) {
     return 'skipped';
   }
-  const data = dataFor(row, existing.verified402 && !row.verified402);
-  const attribution = mergeAttribution(existing, row);
-  data.source = attribution.source;
-  data.sourceLicense = attribution.sourceLicense;
-  data.sourceUrl = attribution.sourceUrl;
-  data.additionalSources = attribution.additionalSources;
+  const keepVerified = existing.verified402 && !row.verified402;
+  const data = dataFor(row, keepVerified);
+  if (keepVerified && existing.checkStatus) {
+    data.checkStatus = existing.checkStatus;
+    data.checkMessage = existing.checkMessage ?? data.checkMessage;
+  }
+  // Never let a sparse manifest erase richer stored metadata.
+  for (const key of ['name', 'description', 'category'] as const) {
+    if (!data[key] && existing[key]) data[key] = existing[key];
+  }
+  data.hasOpenapi = Boolean(data.hasOpenapi || existing.hasOpenapi);
+  data.hasWellKnownX402 = Boolean(data.hasWellKnownX402 || existing.hasWellKnownX402);
+  if (row.operatorType === 'first_party') {
+    // Operator manifest is source of record for first-party rows.
+    data.source = row.source;
+    data.sourceLicense = row.sourceLicense;
+    data.sourceUrl = row.sourceUrl;
+    data.additionalSources = existing.additionalSources ?? null;
+    data.claimed = true;
+  } else {
+    const attribution = mergeAttribution(existing, row);
+    data.source = attribution.source;
+    data.sourceLicense = attribution.sourceLicense;
+    data.sourceUrl = attribution.sourceUrl;
+    data.additionalSources = attribution.additionalSources;
+  }
   if (row.operatorType !== 'first_party') {
     data.claimed = existing.claimed;
   }

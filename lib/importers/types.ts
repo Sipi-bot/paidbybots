@@ -6,7 +6,9 @@ export type ImportSource =
   | 'first_party'
   | 'open402'
   | 'allagents'
-  | 'pay_skills';
+  | 'pay_skills'
+  | '402_index'
+  | 'trust_index';
 
 export interface ImportRow {
   endpointUrl: string;

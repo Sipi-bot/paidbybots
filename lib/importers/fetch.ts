@@ -1,5 +1,6 @@
 import { IMPORT_USER_AGENT, provenanceIsForbidden, urlIsForbiddenSource } from '@/lib/importers/policy';
 import {
+  map402IndexService,
   mapMcpServer,
   mapNohumansListing,
   mapOpenApiDocument,
@@ -235,6 +236,7 @@ export async function importOriginFiles(options: {
   fetchImpl: FetchLike;
   budget: RequestBudget;
   save: SaveRow;
+  firstPartyOrigins?: string[];
 }): Promise<ImportReport> {
   const report = emptyReport();
   for (const originInput of options.origins) {
@@ -249,10 +251,13 @@ export async function importOriginFiles(options: {
       report.skippedForbidden += 1;
       continue;
     }
-    const targets = [
-      { path: '/openapi.json', kind: 'openapi' as const },
-      { path: '/.well-known/x402', kind: 'well-known' as const },
-    ];
+    const firstParty = (options.firstPartyOrigins ?? []).some((o) => { try { return new URL(o).origin === origin; } catch { return false; } });
+    const targets = firstParty
+      ? [{ path: '/.well-known/x402', kind: 'well-known' as const }]
+      : [
+          { path: '/openapi.json', kind: 'openapi' as const },
+          { path: '/.well-known/x402', kind: 'well-known' as const },
+        ];
     for (const target of targets) {
       if (!(await options.budget.take())) {
         report.stoppedReason = 'request budget exhausted';
@@ -275,10 +280,42 @@ export async function importOriginFiles(options: {
         continue;
       }
       const rows = target.kind === 'openapi' ? mapOpenApiDocument(body, pageUrl) : mapWellKnownX402(body, pageUrl);
+      const isFirstParty = (options.firstPartyOrigins ?? []).some((o) => { try { return new URL(o).origin === origin; } catch { return false; } });
       for (const row of rows) {
-        tally(report, await options.save(row));
+        tally(report, await options.save(isFirstParty
+          ? { ...row, operatorType: 'first_party', claimed: true, sponsored: false, source: 'first_party', sourceUrl: pageUrl }
+          : row));
       }
     }
+  }
+  return report;
+}
+
+/** One page of the free 402 Index API. Bazaar-provenance rows are skipped by policy. */
+export async function import402IndexPage(options: {
+  fetchImpl: FetchLike;
+  budget: RequestBudget;
+  save: SaveRow;
+  offset: number;
+  limit?: number;
+}): Promise<ImportReport> {
+  const report = emptyReport();
+  if (!(await options.budget.take())) { report.stoppedReason = 'request budget exhausted'; return report; }
+  report.requests += 1;
+  const limit = Math.min(options.limit ?? 200, 200);
+  const url = `https://402index.io/api/v1/services?protocol=x402&verified=true&limit=${limit}&offset=${Math.max(0, options.offset)}`;
+  const response = await fetchText(url, options.fetchImpl);
+  if (!response.ok) { report.stoppedReason = response.message; return report; }
+  let parsed: { services?: unknown[]; data?: unknown[]; results?: unknown[] };
+  try { parsed = JSON.parse(response.text); } catch { report.stoppedReason = 'invalid JSON'; return report; }
+  const services = parsed.services ?? parsed.data ?? parsed.results ?? [];
+  for (const service of services) {
+    if (!service || typeof service !== 'object') continue;
+    const record = service as Record<string, unknown>;
+    if (provenanceIsForbidden(record.source)) { report.skippedForbidden += 1; continue; }
+    const row = map402IndexService(record);
+    if (!row) { report.skipped += 1; continue; }
+    tally(report, await options.save(row));
   }
   return report;
 }
