@@ -1,8 +1,12 @@
 import type { PrismaClient } from '@prisma/client';
 import type { ImportRow } from '@/lib/importers/types';
+import { endpointHost, isHostClaimMethod, sameEndpointHost, type HostClaimMethod } from '@/lib/host-claim';
 
 export type StoredAttribution = {
   id: string;
+  endpointUrl?: string;
+  claimMethod?: string | null;
+  claimedAt?: Date | null;
   operatorType: string;
   claimed: boolean;
   verified402: boolean;
@@ -30,6 +34,7 @@ export type StoredAttribution = {
 
 type ListingDelegate = {
   findUnique: (args: { where: { endpointUrl: string } }) => Promise<StoredAttribution | null>;
+  findMany?: (args: { where: Record<string, unknown>; take?: number }) => Promise<StoredAttribution[]>;
   create: (args: { data: Record<string, unknown> }) => Promise<unknown>;
   update: (args: { where: { id: string }; data: Record<string, unknown> }) => Promise<unknown>;
 };
@@ -104,13 +109,62 @@ function dataFor(row: ImportRow, keepVerified: boolean): Record<string, unknown>
   };
 }
 
+
+type HostClaim = { method: HostClaimMethod; claimedAt: Date | null };
+
+/**
+ * A verified host claim (well-known file or DNS TXT) already on file for
+ * this exact hostname. Future ingest rows on that host inherit the claim.
+ * Signature claims and first-party rows never propagate this way.
+ */
+async function hostClaimFor(
+  db: { listing: ListingDelegate },
+  row: ImportRow,
+  excludeId: string | null
+): Promise<HostClaim | null> {
+  if (row.operatorType === 'first_party' || !db.listing.findMany) return null;
+  const host = endpointHost(row.endpointUrl);
+  if (!host) return null;
+  const candidates = await db.listing.findMany({
+    where: {
+      claimed: true,
+      claimMethod: { in: ['well_known_file', 'dns_txt'] },
+      endpointUrl: { contains: host, mode: 'insensitive' },
+    },
+    take: 5000,
+  });
+  const match = candidates
+    .filter(
+      (candidate) =>
+        candidate.id !== excludeId &&
+        candidate.claimed &&
+        isHostClaimMethod(candidate.claimMethod) &&
+        typeof candidate.endpointUrl === 'string' &&
+        sameEndpointHost(candidate.endpointUrl, row.endpointUrl)
+    )
+    .sort((a, b) => (a.claimedAt?.getTime() ?? 0) - (b.claimedAt?.getTime() ?? 0))[0];
+  if (!match || !isHostClaimMethod(match.claimMethod)) return null;
+  return { method: match.claimMethod, claimedAt: match.claimedAt ?? null };
+}
+
+function applyHostClaim(data: Record<string, unknown>, hostClaim: HostClaim): void {
+  // Claim fields only. Price, payTo and verification stay as ingested.
+  data.claimed = true;
+  data.claimedAt = hostClaim.claimedAt ?? new Date();
+  data.claimMethod = hostClaim.method;
+  data.claimProof = null;
+}
+
 export async function upsertListing(
   db: { listing: ListingDelegate },
   row: ImportRow
 ): Promise<'created' | 'updated' | 'skipped'> {
   const existing = await db.listing.findUnique({ where: { endpointUrl: row.endpointUrl } });
   if (!existing) {
-    await db.listing.create({ data: dataFor(row, false) });
+    const data = dataFor(row, false);
+    const hostClaim = await hostClaimFor(db, row, null);
+    if (hostClaim) applyHostClaim(data, hostClaim);
+    await db.listing.create({ data });
     return 'created';
   }
   if (row.operatorType !== 'first_party' && existing.operatorType === 'first_party') {
@@ -165,6 +219,10 @@ export async function upsertListing(
   }
   if (row.operatorType !== 'first_party') {
     data.claimed = existing.claimed;
+    if (!existing.claimed) {
+      const hostClaim = await hostClaimFor(db, row, existing.id);
+      if (hostClaim) applyHostClaim(data, hostClaim);
+    }
   }
   await db.listing.update({ where: { id: existing.id }, data });
   return 'updated';
