@@ -44,6 +44,7 @@ export type RequeuedListing = {
   verified402: false;
   lastCheckedAt: null;
   checkMessage: null;
+  source: 'seller_submission';
   name?: string | null;
   description?: string | null;
   category?: string | null;
@@ -180,6 +181,7 @@ export function createFreeSubmitHandler(deps: FreeSubmitDeps) {
           verified402: false,
           lastCheckedAt: null,
           checkMessage: null,
+          source: 'seller_submission',
           ...(data.name ? { name: data.name } : {}),
           ...(data.description ? { description: data.description } : {}),
           ...(data.category ? { category: data.category } : {}),
