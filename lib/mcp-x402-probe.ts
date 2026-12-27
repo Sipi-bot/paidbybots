@@ -229,6 +229,7 @@ function challengeFromCall(response: AxiosResponse): ProbeResult | null {
   }
 
   let fallback: ProbeResult | null = null;
+  let bestSuccess: ProbeResult | null = null;
   for (const candidate of candidates) {
     if (!candidate.header && candidate.body === undefined) continue;
     const evaluated = evaluateX402Challenge(candidate.body, candidate.header, MCP_JSONRPC_TRANSPORT);
@@ -238,10 +239,13 @@ function challengeFromCall(response: AxiosResponse): ProbeResult | null {
       method: MCP_JSONRPC_TRANSPORT,
       httpStatus: response.status,
     });
-    if (transported.success) return transported;
+    if (transported.success) {
+      if (transported.x402Version === 'v2') return transported;
+      if (!bestSuccess) bestSuccess = transported;
+    }
     if (!fallback) fallback = transported;
   }
-  return fallback;
+  return bestSuccess ?? fallback;
 }
 
 async function initializeSession(url: string, deadline: number): Promise<string | undefined> {
