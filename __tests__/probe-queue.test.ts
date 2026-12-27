@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { createFreeSubmitHandler, queuedListingData } from '@/lib/free-submit';
-import { newProbeQueueWhere, PROBE_CRON_INTERVAL_MINUTES, queueEstimateSentence, queueWait } from '@/lib/probe-queue';
+import { newProbeQueueWhere, PROBE_CRON_INTERVAL_MINUTES, queueEstimateSentence, queueWait, sellerSubmissionProbeQueueWhere } from '@/lib/probe-queue';
 
 describe('probe queue estimate', () => {
   it('uses the same 15 minute interval as the recheck cron', () => {
@@ -34,6 +34,11 @@ describe('new probe queue', () => {
     expect(newProbeQueueWhere()).toMatchObject({
       operatorType: 'third_party',
       checkStatus: 'not_probed',
+    });
+    expect(sellerSubmissionProbeQueueWhere()).toMatchObject({
+      operatorType: 'third_party',
+      checkStatus: 'not_probed',
+      source: 'seller_submission',
     });
     const where = newProbeQueueWhere() as { OR: Array<Record<string, unknown>> };
     expect(where.OR).toEqual(
@@ -183,6 +188,7 @@ describe('free submission', () => {
           verified402: false,
           lastCheckedAt: null,
           checkMessage: null,
+          source: 'seller_submission',
           name: 'defcron — hidden-check',
         },
       },

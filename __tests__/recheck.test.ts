@@ -187,6 +187,44 @@ describe('recheck runner', () => {
     expect(updates[0]?.lastCheckedAt).toBeInstanceOf(Date);
   });
 
+  it('probes seller submissions before imported unprobed rows', async () => {
+    const seller = row({ id: 'seller', endpointUrl: 'https://seller.example' });
+    const imported = row({ id: 'imported', endpointUrl: 'https://imported.example' });
+    const probed: string[] = [];
+    const report = await runRecheck({
+      now: new Date('2026-12-27T12:00:00.000Z'),
+      config: { newBatch: 1, failedBatch: 0, verifiedBatch: 0, timeBudgetMs: 5000, failedRetryMs: 24 * 60 * 60 * 1000, concurrency: 1 },
+      probe: async (listing) => {
+        probed.push(listing.id);
+        return {
+          success: true,
+          status: 'valid',
+          message: 'Valid x402 v2 endpoint (POST)',
+          x402Version: 'v2',
+          paymentRequirements: {
+            price: '0.002',
+            priceAtomic: '2000',
+            asset: 'USDC',
+            network: 'eip155:8453',
+            payTo: '0x742d35cc6634c0532925a3b844bc9e7595f0beb0',
+          },
+        };
+      },
+      db: {
+        listing: {
+          findMany: async ({ where, take }) => {
+            if (where.source === 'seller_submission') return [seller].slice(0, take);
+            if (where.checkStatus === 'not_probed') return [imported].slice(0, take);
+            return [];
+          },
+          update: async ({ data }) => data,
+        },
+      },
+    });
+    expect(probed).toEqual(['seller']);
+    expect(report.checked).toBe(1);
+  });
+
   it('marks a free listing live_free and never sets verified402', async () => {
     const listings = [
       row({

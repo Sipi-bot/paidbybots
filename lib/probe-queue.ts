@@ -23,6 +23,14 @@ export function newProbeQueueWhere(): Record<string, unknown> {
 }
 
 /**
+ * Seller submissions jump ahead of imported unprobed rows. A seller who just
+ * submitted or requeued after a fix should not wait behind a bulk import.
+ */
+export function sellerSubmissionProbeQueueWhere(): Record<string, unknown> {
+  return { ...newProbeQueueWhere(), source: 'seller_submission' };
+}
+
+/**
  * Wait for a submission that joins the end of the current queue.
  * `ahead` is the number of queue rows already waiting. The cron is not delayed.
  */

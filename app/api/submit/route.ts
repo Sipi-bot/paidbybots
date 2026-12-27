@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/db';
 import { createFreeSubmitHandler } from '@/lib/free-submit';
-import { newProbeQueueWhere } from '@/lib/probe-queue';
+import { sellerSubmissionProbeQueueWhere } from '@/lib/probe-queue';
 import { recheckConfig } from '@/lib/recheck';
 import { verifyFeaturedPayment } from '@/lib/x402-probe';
 
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
   }
 
   const handle = createFreeSubmitHandler({
-    countAhead: () => prisma.listing.count({ where: newProbeQueueWhere() }),
+    countAhead: () => prisma.listing.count({ where: sellerSubmissionProbeQueueWhere() }),
     findListing: (endpointUrl) =>
       prisma.listing.findUnique({
         where: { endpointUrl },
