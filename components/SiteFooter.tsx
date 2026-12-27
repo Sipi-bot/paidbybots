@@ -14,6 +14,7 @@ const links = [
   { href: '/terms', label: 'Terms' },
   { href: '/privacy', label: 'Privacy' },
   { href: '/attribution', label: 'Attribution' },
+  { href: '/attribution-spec', label: 'Attribution spec' },
   { href: '/conflict-of-interest', label: 'Conflict of interest' },
 ];
 

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { discoveryAttribution } from '@/lib/attribution-spec';
 
 export async function GET() {
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://paidbybots.com';
@@ -24,6 +25,7 @@ export async function GET() {
         url: `${siteUrl}/mcp`,
       },
     ],
+    attribution: discoveryAttribution(siteUrl),
     contact: {
       email: process.env.NEXT_PUBLIC_CONTACT_EMAIL || '',
       url: `${siteUrl}/about`,
