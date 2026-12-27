@@ -47,11 +47,12 @@ export function priceToAtomic(priceUsd: string | null, asset: string | null): st
   return decimalToAtomic(priceUsd, asset || '');
 }
 
-function baseRow(partial: Omit<ImportRow, 'claimed' | 'sponsored' | 'operatorType' | 'verified402' | 'hasOpenapi' | 'hasWellKnownX402' | 'method'> & {
+function baseRow(partial: Omit<ImportRow, 'claimed' | 'sponsored' | 'operatorType' | 'verified402' | 'hasOpenapi' | 'hasWellKnownX402' | 'hasLlmsTxt' | 'method'> & {
   method?: string;
   verified402?: boolean;
   hasOpenapi?: boolean;
   hasWellKnownX402?: boolean;
+  hasLlmsTxt?: boolean;
 }): ImportRow {
   return {
     method: partial.method || 'GET',
@@ -61,6 +62,7 @@ function baseRow(partial: Omit<ImportRow, 'claimed' | 'sponsored' | 'operatorTyp
     verified402: partial.verified402 === true,
     hasOpenapi: partial.hasOpenapi === true,
     hasWellKnownX402: partial.hasWellKnownX402 === true,
+    hasLlmsTxt: partial.hasLlmsTxt === true,
     endpointUrl: partial.endpointUrl,
     name: partial.name,
     description: partial.description,
@@ -343,36 +345,45 @@ function tagCategory(record: Record<string, unknown>): string | null {
 export function mapWellKnownX402(body: unknown, pageUrl: string): ImportRow[] {
   if (!body || typeof body !== 'object') return [];
   const doc = body as Record<string, unknown>;
-  const resources = doc.resources ?? doc.tools ?? doc.endpoints ?? doc.items ?? doc.services;
-  if (!Array.isArray(resources)) return [];
-  const rows: ImportRow[] = [];
-  for (const resource of resources) {
-    // Common discovery shape: resources is a plain list of endpoint URLs.
-    const record = (typeof resource === 'string'
-      ? { url: resource }
-      : resource) as Record<string, unknown> | null;
-    if (!record || typeof record !== 'object') continue;
-    const endpointUrl = endpointUrlFrom(record, pageUrl);
-    if (!endpointUrl || urlIsForbiddenSource(endpointUrl)) continue;
-    try { if (new URL(endpointUrl).origin !== new URL(pageUrl).origin) continue; } catch { continue; }
-    const payment = paymentFrom(record, record);
-    rows.push(baseRow({
-      endpointUrl,
-      method: (stringField(record, ['method']) ?? (Array.isArray(record.methods) ? String(record.methods[0] ?? 'GET') : 'GET')).toUpperCase(),
-      name: stringField(record, ['name', 'title']) ?? slugName(endpointUrl),
-      description: stringField(record, ['description']),
-      category: stringField(record, ['category']) ?? tagCategory(record),
-      ...payment,
-      x402Version: stringField(record, ['x402Version', 'version']) ?? stringField(doc, ['x402Version', 'version']),
-      source: 'origin_file',
-      sourceLicense: 'Public',
-      sourceUrl: pageUrl,
-      hasWellKnownX402: true,
-    }));
+  // Some sellers publish resources as plain URL strings and put the rich
+  // records in an additive resourceCatalog array. Read both, dedupe by URL,
+  // and prefer the object record when both describe the same endpoint.
+  const lists = [doc.resources, doc.tools, doc.endpoints, doc.items, doc.services, doc.resourceCatalog]
+    .filter((list): list is unknown[] => Array.isArray(list));
+  if (lists.length === 0) return [];
+  const byUrl = new Map<string, ImportRow>();
+  for (const resources of lists) {
+    for (const resource of resources) {
+      const record: Record<string, unknown> | null =
+        typeof resource === 'string' && resource.trim()
+          ? { url: resource.trim() }
+          : resource && typeof resource === 'object'
+            ? (resource as Record<string, unknown>)
+            : null;
+      if (!record) continue;
+      const endpointUrl = endpointUrlFrom(record, pageUrl);
+      if (!endpointUrl || urlIsForbiddenSource(endpointUrl)) continue;
+      try { if (new URL(endpointUrl).origin !== new URL(pageUrl).origin) continue; } catch { continue; }
+      const existing = byUrl.get(endpointUrl);
+      if (existing && existing.name && existing.name !== slugName(endpointUrl)) continue;
+      const payment = paymentFrom(record, record);
+      byUrl.set(endpointUrl, baseRow({
+        endpointUrl,
+        method: (stringField(record, ['method']) ?? (Array.isArray(record.methods) ? String(record.methods[0] ?? 'GET') : 'GET')).toUpperCase(),
+        name: stringField(record, ['name', 'title']) ?? slugName(endpointUrl),
+        description: stringField(record, ['description']),
+        category: stringField(record, ['category']) ?? tagCategory(record),
+        ...payment,
+        x402Version: stringField(record, ['x402Version', 'version']) ?? stringField(doc, ['x402Version', 'version']),
+        source: 'origin_file',
+        sourceLicense: 'Public',
+        sourceUrl: pageUrl,
+        hasWellKnownX402: true,
+      }));
+    }
   }
-  return rows;
+  return [...byUrl.values()];
 }
-
 export function mapOpenApiDocument(body: unknown, pageUrl: string): ImportRow[] {
   if (!body || typeof body !== 'object') return [];
   const doc = body as {
@@ -397,6 +408,7 @@ export function mapOpenApiDocument(body: unknown, pageUrl: string): ImportRow[] 
         continue;
       }
       if (urlIsForbiddenSource(endpointUrl)) continue;
+      try { if (new URL(endpointUrl).origin !== new URL(pageUrl).origin) continue; } catch { continue; }
       const payment = paymentFrom(paymentInfo as Record<string, unknown>, paymentInfo as Record<string, unknown>);
       rows.push(baseRow({
         endpointUrl,
@@ -464,6 +476,7 @@ export function toFirstPartyRow(input: FirstPartyInput): ImportRow {
     verified402: input.verified402 === true,
     hasOpenapi: false,
     hasWellKnownX402: false,
+    hasLlmsTxt: false,
   };
 }
 

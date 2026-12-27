@@ -17,6 +17,7 @@ export type StoredAttribution = {
   category?: string | null;
   hasOpenapi?: boolean;
   hasWellKnownX402?: boolean;
+  hasLlmsTxt?: boolean;
   method?: string | null;
   priceUsd?: string | null;
   priceAtomic?: string | null;
@@ -94,6 +95,7 @@ function dataFor(row: ImportRow, keepVerified: boolean): Record<string, unknown>
     verified402: row.checkStatus === 'service_level' ? false : keepVerified || row.verified402,
     hasOpenapi: row.hasOpenapi,
     hasWellKnownX402: row.hasWellKnownX402,
+    hasLlmsTxt: row.hasLlmsTxt,
     checkStatus: row.checkStatus ?? (row.verified402 ? 'valid' : 'not_probed'),
     checkMessage: row.checkMessage ?? (row.verified402
       ? 'Marked verified by the caller'
@@ -111,8 +113,21 @@ export async function upsertListing(
     await db.listing.create({ data: dataFor(row, false) });
     return 'created';
   }
-  if (row.operatorType !== 'first_party' && (existing.operatorType === 'first_party' || existing.claimed)) {
+  if (row.operatorType !== 'first_party' && existing.operatorType === 'first_party') {
     return 'skipped';
+  }
+  if (row.operatorType !== 'first_party' && existing.claimed) {
+    // Claimed rows keep seller-set fields, price, payTo, verification and
+    // attribution. Origin ingest may only OR in discovery flags that a
+    // successfully fetched seller document proved true. A sparse source
+    // (flag false) never clears a stored true.
+    const data: Record<string, unknown> = {};
+    if (row.hasOpenapi && !existing.hasOpenapi) data.hasOpenapi = true;
+    if (row.hasWellKnownX402 && !existing.hasWellKnownX402) data.hasWellKnownX402 = true;
+    if (row.hasLlmsTxt && !existing.hasLlmsTxt) data.hasLlmsTxt = true;
+    if (Object.keys(data).length === 0) return 'skipped';
+    await db.listing.update({ where: { id: existing.id }, data });
+    return 'updated';
   }
   const keepVerified = existing.verified402 && !row.verified402;
   const data = dataFor(row, keepVerified);
@@ -133,6 +148,7 @@ export async function upsertListing(
   }
   data.hasOpenapi = Boolean(data.hasOpenapi || existing.hasOpenapi);
   data.hasWellKnownX402 = Boolean(data.hasWellKnownX402 || existing.hasWellKnownX402);
+  data.hasLlmsTxt = Boolean(data.hasLlmsTxt || existing.hasLlmsTxt);
   if (row.operatorType === 'first_party') {
     // Operator manifest is source of record for first-party rows.
     data.source = row.source;

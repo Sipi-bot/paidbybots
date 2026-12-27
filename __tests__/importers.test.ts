@@ -1,5 +1,5 @@
 import { importMcpRegistry, importNohumans, importOriginFiles, importX402List } from '@/lib/importers/fetch';
-import { mapNohumansListing, mapOpenApiDocument, toFirstPartyRow } from '@/lib/importers/map';
+import { mapNohumansListing, mapOpenApiDocument, mapWellKnownX402, toFirstPartyRow } from '@/lib/importers/map';
 import { provenanceIsForbidden, urlIsForbiddenSource } from '@/lib/importers/policy';
 import { upsertListing } from '@/lib/importers/persist';
 import { RequestBudget } from '@/lib/importers/types';
@@ -450,5 +450,133 @@ describe('ranking', () => {
     expect(directoryOrderBy(true)[0]).toEqual({ operatorType: 'asc' });
     expect(plain).not.toContain('sponsored');
     expect(featured).toContain('sponsored');
+  });
+});
+
+describe('claimed listing discovery refresh', () => {
+  it('ORs discovery flags onto a claimed row without touching seller fields', async () => {
+    const updates: Array<Record<string, unknown>> = [];
+    const incoming = {
+      ...toFirstPartyRow({ endpointUrl: 'https://seller.example/paid', priceUsd: '9.99' }),
+      operatorType: 'third_party' as const,
+      source: 'origin_file' as const,
+      claimed: false,
+      hasOpenapi: true,
+      hasWellKnownX402: true,
+      hasLlmsTxt: true,
+    };
+    const outcome = await upsertListing(
+      {
+        listing: {
+          findUnique: async () => ({
+            id: 'claimed-1',
+            operatorType: 'third_party',
+            claimed: true,
+            verified402: true,
+            checkStatus: 'valid',
+            name: 'Seller name',
+            hasOpenapi: false,
+            hasWellKnownX402: false,
+            hasLlmsTxt: false,
+          }),
+          create: async () => ({}),
+          update: async ({ data }) => {
+            updates.push(data);
+            return {};
+          },
+        },
+      },
+      incoming
+    );
+    expect(outcome).toBe('updated');
+    expect(updates).toEqual([{ hasOpenapi: true, hasWellKnownX402: true, hasLlmsTxt: true }]);
+  });
+
+  it('never clears a stored discovery flag from a sparse source', async () => {
+    let updates = 0;
+    const outcome = await upsertListing(
+      {
+        listing: {
+          findUnique: async () => ({
+            id: 'claimed-2',
+            operatorType: 'third_party',
+            claimed: true,
+            verified402: true,
+            hasOpenapi: true,
+            hasWellKnownX402: true,
+            hasLlmsTxt: true,
+          }),
+          create: async () => ({}),
+          update: async () => {
+            updates += 1;
+            return {};
+          },
+        },
+      },
+      {
+        ...toFirstPartyRow({ endpointUrl: 'https://seller.example/paid' }),
+        operatorType: 'third_party',
+        source: '402_index',
+        claimed: false,
+      }
+    );
+    expect(outcome).toBe('skipped');
+    expect(updates).toBe(0);
+  });
+
+  it('maps plain string well-known resources and dedupes resourceCatalog', () => {
+    const rows = mapWellKnownX402(
+      {
+        version: 1,
+        resources: [
+          'https://seller.example/_api/x402/a',
+          'https://seller.example/_api/x402/b',
+          'https://evil.example/_api/x402/c',
+        ],
+        resourceCatalog: [
+          { url: 'https://seller.example/_api/x402/a', method: 'POST', name: 'Route A', accepts: [] },
+        ],
+      },
+      'https://seller.example/.well-known/x402'
+    );
+    expect(rows.map((row) => row.endpointUrl)).toEqual([
+      'https://seller.example/_api/x402/a',
+      'https://seller.example/_api/x402/b',
+    ]);
+    expect(rows[0]).toMatchObject({ name: 'Route A', method: 'POST', hasWellKnownX402: true });
+    expect(rows[1]).toMatchObject({ hasWellKnownX402: true });
+  });
+
+  it('sets hasLlmsTxt on origin rows when llms.txt is served', async () => {
+    const saved: Array<{ endpointUrl: string; hasLlmsTxt: boolean; hasOpenapi: boolean }> = [];
+    await importOriginFiles({
+      origins: ['https://seller.example'],
+      budget: new RequestBudget(10, 0, async () => undefined),
+      fetchImpl: async (url) => {
+        if (url.endsWith('/llms.txt')) {
+          return new Response('# Seller\nPaid routes.', { status: 200 });
+        }
+        if (url.endsWith('/openapi.json')) {
+          return jsonResponse({
+            openapi: '3.1.0',
+            info: { title: 'Seller' },
+            servers: [{ url: 'https://seller.example' }],
+            paths: {
+              '/paid': {
+                post: { summary: 'Paid', 'x-payment-info': { price: '0.01', asset: 'USDC', network: 'base', payTo: PAY_TO } },
+              },
+            },
+          });
+        }
+        return jsonResponse({}, 404);
+      },
+      save: async (row) => {
+        saved.push({ endpointUrl: row.endpointUrl, hasLlmsTxt: row.hasLlmsTxt, hasOpenapi: row.hasOpenapi });
+        return 'updated';
+      },
+    });
+    expect(saved).toEqual([
+      { endpointUrl: 'https://seller.example/paid', hasLlmsTxt: true, hasOpenapi: true },
+    ]);
   });
 });

@@ -252,6 +252,21 @@ export async function importOriginFiles(options: {
       continue;
     }
     const firstParty = (options.firstPartyOrigins ?? []).some((o) => { try { return new URL(o).origin === origin; } catch { return false; } });
+    // llms.txt is an origin-level discovery document. One budgeted fetch per
+    // origin; the flag is applied to rows mapped from that origin below.
+    // fetchText already refuses forbidden URLs, does not follow redirects,
+    // and caps response size.
+    if (!(await options.budget.take())) {
+      report.stoppedReason = 'request budget exhausted';
+      return report;
+    }
+    report.requests += 1;
+    const llms = await fetchText(`${origin}/llms.txt`, options.fetchImpl);
+    if (!llms.ok && llms.status === 429) {
+      report.stoppedReason = llms.message;
+      return report;
+    }
+    const hasLlmsTxt = llms.ok && llms.text.trim().length > 0;
     const targets = firstParty
       ? [{ path: '/.well-known/x402', kind: 'well-known' as const }]
       : [
@@ -283,9 +298,10 @@ export async function importOriginFiles(options: {
       const rows = target.kind === 'openapi' ? mapOpenApiDocument(body, pageUrl) : mapWellKnownX402(body, pageUrl);
       const isFirstParty = (options.firstPartyOrigins ?? []).some((o) => { try { return new URL(o).origin === origin; } catch { return false; } });
       for (const row of rows) {
+        const withLlms = hasLlmsTxt ? { ...row, hasLlmsTxt: true } : row;
         tally(report, await options.save(isFirstParty
-          ? { ...row, operatorType: 'first_party', claimed: true, sponsored: false, source: 'first_party', sourceUrl: pageUrl }
-          : row));
+          ? { ...withLlms, operatorType: 'first_party', claimed: true, sponsored: false, source: 'first_party', sourceUrl: pageUrl }
+          : withLlms));
       }
     }
   }

@@ -12,6 +12,7 @@ export type RecheckRow = {
   lastCheckedAt: Date | null;
   listingKind?: string | null;
   method?: string | null;
+  claimed?: boolean;
 };
 
 export type RecheckProbeResult = {
@@ -184,7 +185,11 @@ export async function runRecheck(options: {
   const clock = options.clock ?? Date.now;
   const deadline = clock() + config.timeBudgetMs;
 
-  const [sellerFreshRows, failedRows, verifiedRows] = await Promise.all([
+  // Claimed verified rows get a bounded priority slice of the verified
+  // batch, oldest first, so a seller dashboard date refreshes promptly
+  // without starving new submissions or the general verified cycle.
+  const claimedVerifiedBatch = Math.min(20, config.verifiedBatch);
+  const [sellerFreshRows, failedRows, verifiedRows, claimedVerifiedRows] = await Promise.all([
     options.db.listing.findMany({
       where: sellerSubmissionProbeQueueWhere(),
       orderBy: { observedAt: 'asc' },
@@ -200,6 +205,13 @@ export async function runRecheck(options: {
       orderBy: { lastCheckedAt: 'asc' },
       take: config.verifiedBatch,
     }),
+    claimedVerifiedBatch > 0
+      ? options.db.listing.findMany({
+          where: { ...(publicListingWhere() as Record<string, unknown>), claimed: true, operatorType: 'third_party' },
+          orderBy: { lastCheckedAt: 'asc' },
+          take: claimedVerifiedBatch,
+        })
+      : Promise.resolve([] as RecheckRow[]),
   ]);
   const sellerFresh = sellerFreshRows
     .filter((row) => includeInRecheck(row, 'new', now, config.failedRetryMs))
@@ -217,7 +229,14 @@ export async function runRecheck(options: {
     ...importedFreshRows.filter((row) => includeInRecheck(row, 'new', now, config.failedRetryMs)),
   ].slice(0, config.newBatch);
   const failed = failedRows.filter((row) => includeInRecheck(row, 'failed', now, config.failedRetryMs)).slice(0, config.failedBatch);
-  const verified = verifiedRows.filter((row) => includeInRecheck(row, 'verified', now, config.failedRetryMs)).slice(0, config.verifiedBatch);
+  const verifiedSeen = new Set<string>();
+  const verified = [...claimedVerifiedRows, ...verifiedRows]
+    .filter((row) => {
+      if (verifiedSeen.has(row.id)) return false;
+      verifiedSeen.add(row.id);
+      return includeInRecheck(row, 'verified', now, config.failedRetryMs);
+    })
+    .slice(0, config.verifiedBatch);
 
   const seen = new Set<string>();
   const queue: Array<{ row: RecheckRow; kind: 'new' | 'failed' | 'verified' }> = [];

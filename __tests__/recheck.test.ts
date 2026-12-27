@@ -377,3 +377,32 @@ describe('source attribution', () => {
     })).toBeNull();
   });
 });
+
+describe('claimed verified recheck priority', () => {
+  it('probes oldest claimed verified rows inside the verified batch', async () => {
+    const claimed = row({ id: 'claimed', endpointUrl: 'https://claimed.example', checkStatus: 'valid', verified402: true, claimed: true, lastCheckedAt: new Date('2026-12-26T00:00:00.000Z') });
+    const oldest = row({ id: 'oldest', endpointUrl: 'https://oldest.example', checkStatus: 'valid', verified402: true, lastCheckedAt: new Date('2026-12-01T00:00:00.000Z') });
+    const middle = row({ id: 'middle', endpointUrl: 'https://middle.example', checkStatus: 'valid', verified402: true, lastCheckedAt: new Date('2026-12-10T00:00:00.000Z') });
+    const probed: string[] = [];
+    const report = await runRecheck({
+      now: new Date('2026-12-28T00:00:00.000Z'),
+      config: { newBatch: 0, failedBatch: 0, verifiedBatch: 2, timeBudgetMs: 5000, failedRetryMs: 24 * 60 * 60 * 1000, concurrency: 1 },
+      probe: async (listing) => {
+        probed.push(listing.id);
+        return { success: true, status: 'valid', message: 'ok', paymentRequirements: { price: '0.01', priceAtomic: '10000', asset: 'USDC', network: 'eip155:8453', payTo: '0x742d35cc6634c0532925a3b844bc9e7595f0beb0' } };
+      },
+      db: {
+        listing: {
+          findMany: async ({ where, take }) => {
+            if (where.claimed === true) return [claimed].slice(0, take);
+            if (where.verified402 === true) return [oldest, middle].slice(0, take);
+            return [];
+          },
+          update: async ({ data }) => data,
+        },
+      },
+    });
+    expect(probed).toEqual(['claimed', 'oldest']);
+    expect(report.checked).toBe(2);
+  });
+});
