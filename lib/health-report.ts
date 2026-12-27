@@ -150,13 +150,15 @@ export function sampleUrlsFromRawManifest(text: string, domain: string, limit = 
   const found: string[] = [];
   const re = /"(?:url|resource|endpoint|href)"\s*:\s*"(https:\/\/[^"]+)"/g;
   let m: RegExpExecArray | null;
-  while ((m = re.exec(text)) && found.length < limit) {
+  while ((m = re.exec(text))) {
     try {
       const url = new URL(m[1]);
       if (url.protocol === 'https:' && hostMatchesDomain(url.hostname, domain) && !found.includes(url.toString())) found.push(url.toString());
     } catch { /* skip */ }
   }
-  return found;
+  if (found.length <= limit) return found;
+  const stride = found.length / limit;
+  return Array.from({ length: limit }, (_, i) => found[Math.floor(i * stride)]);
 }
 export function versionFromRawManifest(text: string): string | null {
   const m = text.match(/"(?:x402Version|version)"\s*:\s*"?([0-9]+)"?/);
