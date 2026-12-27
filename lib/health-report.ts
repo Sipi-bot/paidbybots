@@ -299,7 +299,19 @@ async function probeResource(url: string, deps: HealthReportDeps): Promise<Resou
   });
 
   let outcome = getResult;
-  if (getResult.ok && getResult.status !== 402) {
+  if (getResult.ok && getResult.status !== 402 && !url.includes('?')) {
+    // Paid routes often validate input before quoting 402. Retry unpaid with
+    // harmless example values for common parameter names.
+    const example = 'domain=example.com&url=https%3A%2F%2Fexample.com&symbol=BTC&from=EUR&to=USD&amount=100&name=Example&query=test&q=test&address=0x0000000000000000000000000000000000000000&wallet=0x0000000000000000000000000000000000000000&iban=DE89370400440532013000&vat=DE123456789&email=test%40example.com&text=hello&input=hello&store=example.myshopify.com';
+    const retry = await safeHttpsFetch(`${url}?${example}`, {
+      fetchImpl: deps.fetchImpl,
+      lookup: deps.lookup,
+      timeoutMs: HEALTH_FETCH_TIMEOUT_MS,
+      headers: { Origin: 'https://paidbybots.com' },
+    });
+    if (retry.ok && retry.status === 402) outcome = retry;
+  }
+  if (outcome.ok && outcome.status !== 402) {
     const postResult = await safeHttpsFetch(url, {
       fetchImpl: deps.fetchImpl,
       lookup: deps.lookup,
