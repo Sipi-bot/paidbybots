@@ -113,9 +113,9 @@ export default async function Home({ searchParams }: PageProps) {
             </div>
           </dl>
           <p className="mt-3 max-w-xl text-sm text-muted">
-            {formatCount(stats.listings.publicListings)} public listings, including {formatCount(stats.listings.liveFree)} live free{' '}
-            {stats.listings.liveFree === 1 ? 'listing' : 'listings'}. {formatCount(stats.listings.total)} tracked in total; the rest are
-            awaiting verification or are not payable as listed. Listing and claiming are free.
+            {formatCount(stats.listings.publicListings)} public listings, all Verified 402. {formatCount(stats.listings.total)} tracked
+            in total; the rest are awaiting verification or are not payable as listed and are not shown in the directory. Listing and
+            claiming are free.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <a href="#directory" className="rounded-full bg-warm px-5 py-2.5 text-sm font-medium text-warm-ink">

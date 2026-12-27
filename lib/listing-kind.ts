@@ -20,14 +20,9 @@ export function listingKindOf(value: string | null | undefined): ListingKind {
   return isListingKind(value) ? value : 'x402';
 }
 
-/** Public directory rows: verified x402, or a free listing that passed the free probe. */
+/** Public directory rows: strictly Verified 402 only. Free and unverified rows stay internal. */
 export function publicListingWhere(): Prisma.ListingWhereInput {
-  return {
-    OR: [
-      { verified402: true },
-      { listingKind: { in: [...FREE_LISTING_KINDS] }, checkStatus: LIVE_FREE_STATUS },
-    ],
-  };
+  return { verified402: true };
 }
 
 export function publicListingAnd(...clauses: Prisma.ListingWhereInput[]): Prisma.ListingWhereInput {
@@ -39,8 +34,7 @@ export function isPublicListing(listing: {
   listingKind?: string | null;
   checkStatus?: string | null;
 }): boolean {
-  if (listing.verified402) return true;
-  return isFreeListingKind(listing.listingKind) && listing.checkStatus === LIVE_FREE_STATUS;
+  return listing.verified402 === true;
 }
 
 export function isLiveFreeListing(listing: {

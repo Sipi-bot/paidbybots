@@ -102,6 +102,8 @@ describe('kill-rule metrics', () => {
     });
     expect(stats.killRules.featuredAllowedByTraffic).toBe(false);
     expect(stats.listings.firstParty).toBe(3);
+    expect(stats.listings.verified402).toBe(6);
+    expect(stats.listings.publicListings).toBe(6);
     expect(JSON.stringify(stats)).not.toContain('203.0.113');
   });
 });

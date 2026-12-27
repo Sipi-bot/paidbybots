@@ -74,7 +74,7 @@ async function callTool(
   if (name === 'get_service') {
     const url = typeof args.url === 'string' ? args.url : '';
     const listing = url ? await prisma.listing.findUnique({ where: { endpointUrl: url } }) : null;
-    if (!listing) return textResult({ error: 'Service not found' }, true);
+    if (!listing || !listing.verified402) return textResult({ error: 'Service not found' }, true);
     const partner = await findPartnerForListing(listing);
     return textResult({
       id: listing.id,
@@ -115,7 +115,7 @@ async function callTool(
       : url
         ? await prisma.listing.findUnique({ where: { endpointUrl: url } })
         : null;
-    if (!listing) return textResult({ error: 'Service not found' }, true);
+    if (!listing || !listing.verified402) return textResult({ error: 'Service not found' }, true);
     const partner = await findPartnerForListing(listing);
     if (!partner) {
       return textResult(
@@ -228,7 +228,7 @@ async function callTool(
     const since = new Date();
     since.setDate(since.getDate() - days);
     const changes = await prisma.listing.findMany({
-      where: { updatedAt: { gte: since } },
+      where: publicListingAnd({ updatedAt: { gte: since } }),
       orderBy: { updatedAt: 'desc' },
       take: limit,
     });

@@ -73,7 +73,8 @@ export async function getPublicStats(db: StatsDb, now = new Date()) {
       total,
       verified402: verified,
       liveFree,
-      publicListings: verified + liveFree,
+      // Strictly verified only: live free rows are tracked, never public.
+      publicListings: verified,
       firstParty,
       thirdParty,
       firstPartyShare: total === 0 ? 0 : Number(((firstParty / total) * 100).toFixed(1)),
