@@ -8,12 +8,14 @@ export const DEFAULT_STRIPE_LINK_FASTTRACK = 'https://buy.stripe.com/cNibJ0bB97x
 export const DEFAULT_STRIPE_LINK_BOOST = 'https://buy.stripe.com/6oU9AS5cL7xm6gmg6s0x21U';
 export const DEFAULT_STRIPE_LINK_DATASET = 'https://buy.stripe.com/5kQaEWax5aJyawCcUg0x21V';
 export const DEFAULT_STRIPE_LINK_WATCH = 'https://buy.stripe.com/9B6cN47kT18YfQW9I40x226';
+export const DEFAULT_STRIPE_LINK_FIX_SPRINT = 'https://buy.stripe.com/8x2dR8cFdeZOeMS2fC0x22c';
 
 export type StripeLinks = {
   fastTrack: string;
   launchBoost: string;
   dataset: string;
   watch: string;
+  fixSprint: string;
   fixIt: string | null;
   sponsor: string | null;
   tape: string | null;
@@ -35,6 +37,7 @@ export function stripeLinks(): StripeLinks {
     launchBoost: publicLink(process.env.NEXT_PUBLIC_STRIPE_LINK_BOOST, DEFAULT_STRIPE_LINK_BOOST),
     dataset: publicLink(process.env.NEXT_PUBLIC_STRIPE_LINK_DATASET, DEFAULT_STRIPE_LINK_DATASET),
     watch: publicLink(process.env.NEXT_PUBLIC_STRIPE_LINK_WATCH, DEFAULT_STRIPE_LINK_WATCH),
+    fixSprint: publicLink(process.env.NEXT_PUBLIC_STRIPE_LINK_FIX_SPRINT, DEFAULT_STRIPE_LINK_FIX_SPRINT),
     fixIt: optionalPublicLink(process.env.NEXT_PUBLIC_STRIPE_LINK_FIXIT),
     sponsor: optionalPublicLink(process.env.NEXT_PUBLIC_STRIPE_LINK_SPONSOR),
     tape: optionalPublicLink(process.env.NEXT_PUBLIC_STRIPE_LINK_TAPE),

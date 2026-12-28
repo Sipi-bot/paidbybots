@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { PageHeader } from '@/components/PageHeader';
 import { prisma } from '@/lib/db';
 import { buildDashboardRows, hostOf, normalizeHost } from '@/lib/dashboard-stats';
+import { dashboardNextStep } from '@/lib/dashboard-next-step';
 
 export const instant = false;
 export const metadata: Metadata = { title: 'Seller dashboard', description: 'Claimed seller per-listing discovery counts, probe history and price drift. No invented call or revenue stats.', alternates: { canonical: '/dashboard' } };
@@ -32,6 +33,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
       rows = buildDashboardRows(own as any, probes as any, discovery as any, new Map(referrals.map(r=>[r.listingId, r._count._all])));
     }
   }
+  const nextStep = dashboardNextStep({ host, claimedCount, verifiedCount, priceDriftCount: rows.filter(r=>r.priceDrift).length, verifiedPaidCalls: rows.reduce((s,r)=>s+r.verifiedPaidCalls,0) });
   const totals = rows.reduce((a,r)=>({discovery:a.discovery+r.discovery30d, referrals:a.referrals+r.referralHits30d, drift:a.drift+(r.priceDrift?1:0), verified:a.verified+(r.verified402?1:0)}), {discovery:0,referrals:0,drift:0,verified:0});
   return <div>
     <PageHeader title="Seller dashboard" lede="Free for claimed listings. Discovery counts, probe history and price drift from recorded data only. Paid calls stay zero until a settled transaction hash is recorded." />
@@ -45,15 +47,15 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         </div>
         <p className="mt-3 text-sm text-muted">One claimed host shows all its claimed listings. Discovery counting starts when this dashboard ships, so early counts are a floor, not buyer traffic history. Probe history also starts at ship date and is never backfilled.</p>
       </form>
-      {host && claimedCount === 0 && <article className="rounded-card border border-line bg-surface p-6 shadow-card"><h2 className="text-xl font-semibold text-ink">No claimed listings for {host}</h2><p className="mt-2 text-sm text-muted">Claiming is free and unlocks this dashboard for that host. Unclaimed listings do not get per-listing stats here.</p><p className="mt-4"><Link href="/claim" className="rounded-full bg-warm px-4 py-2 font-medium text-warm-ink">Claim this host</Link></p></article>}
+      {(!host || claimedCount === 0) && <article className="rounded-card border border-line bg-surface p-6 shadow-card"><h2 className="text-xl font-semibold text-ink">{host ? `No claimed listings for ${host}` : nextStep.title}</h2><p className="mt-2 text-sm text-muted">{nextStep.body}</p><p className="mt-4"><Link href={nextStep.ctaHref} className="rounded-full bg-warm px-4 py-2 font-medium text-warm-ink">{nextStep.ctaLabel}</Link></p></article>}
       {rows.length > 0 && <>
         <section className="grid gap-4 sm:grid-cols-4">
           {[['Claimed listings', claimedCount],['Verified 402', verifiedCount],['Discovery impressions 30d (this page)', totals.discovery],['Price drift flags', totals.drift]].map(([label,value])=><article key={label} className="rounded-card border border-line bg-surface p-5 shadow-card"><p className="text-sm text-muted">{label}</p><p className="mt-1 text-3xl font-semibold text-ink">{value}</p></article>)}
         </section>
         <article className="rounded-card border border-line bg-surface p-6 shadow-card">
-          <h2 className="text-xl font-semibold text-ink">Watch upsell: verified paid calls, not guesses</h2>
-          <p className="mt-2 text-sm text-muted">Free dashboard shows discovery, probes and drift. Seller Paid Call Watch at $29/month adds verified external paid call alerts with transaction hash, failing probe alerts and a weekly summary even at zero.</p>
-          <p className="mt-4"><Link href="/pricing" className="rounded-full bg-warm px-4 py-2 font-medium text-warm-ink">Start Watch $29/month</Link></p>
+          <h2 className="text-xl font-semibold text-ink">{nextStep.title}</h2>
+          <p className="mt-2 text-sm text-muted">{nextStep.body}</p>
+          <p className="mt-4"><Link href={nextStep.ctaHref} className="rounded-full bg-warm px-4 py-2 font-medium text-warm-ink">{nextStep.ctaLabel}</Link></p>
         </article>
         <p className="text-sm text-muted">Showing {rows.length} of {claimedCount} claimed listings, page {page} of {Math.max(1, Math.ceil(claimedCount / pageSize))}. {page > 1 && <Link className="underline" href={`/dashboard?host=${host}&page=${page - 1}`}>Previous</Link>} {claimedCount > page * pageSize && <Link className="underline" href={`/dashboard?host=${host}&page=${page + 1}`}>Next</Link>}</p>
         <div className="overflow-x-auto rounded-card border border-line bg-surface shadow-card">

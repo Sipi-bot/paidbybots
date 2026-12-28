@@ -48,7 +48,7 @@ export function ClaimForm({ initialEndpoint = '' }: Props) {
       return;
     }
     setTokenBody(result.data as TokenBody);
-    setMessage('Token ready. Publish it, then run one of the checks below. Claiming is free.');
+    setMessage('Claim started, not finished. Resume here: publish one proof below, then verify before the token expires. No need to restart unless it expires. Claiming is free.');
   }
 
   async function verify(path: '/api/claim/well-known' | '/api/claim/dns' | '/api/claim/signature') {
@@ -142,9 +142,15 @@ export function ClaimForm({ initialEndpoint = '' }: Props) {
           <p className="rounded-xl bg-accent-soft px-3 py-2 text-sm text-accent-soft-ink">{message}</p>
           {message.startsWith('Claimed') && (
             <p className="text-sm text-muted">
-              <Link href="/health" className="text-warm hover:underline">
-                Free: check why agents aren&apos;t paying you
+              Claim complete. Your next step is a free readiness sample, before any paid offer:{' '}
+              <a href="https://sipiteno.com/start#seller" className="text-warm hover:underline">
+                Reply SELLER, free readiness sample
+              </a>
+              {' '}or open your{' '}
+              <Link href="/dashboard" className="text-warm hover:underline">
+                free seller dashboard
               </Link>
+              .
             </p>
           )}
         </div>

@@ -164,11 +164,13 @@ const signature = await signer.signMessage(message);
           <h2>Already listed? Watch the money, not the wallet</h2>
           <p>
             Public listing pages show verification status, price and last checked time. They do not
-            show call counts or revenue. Seller Paid Call Watch at $29 per month pilot sends an
-            alert when a verified external paid call settles to your address, with the tx hash, and
-            an alert when a listing stops passing its check, with the exact failing route. Details
-            are on the <Link href="/pricing">pricing page</Link>. Watch does not guarantee paid
-            calls and does not change ranking or verification.
+            show call counts or revenue. Claim complete? Your next step is a free readiness sample
+            before any paid offer. Seller Paid Call Watch at $29 per month pilot alerts you on gate
+            drops, link loss, price drift, failing probes, unanswered questions, and first and
+            repeat verified external paid calls with the transaction hash, plus a monthly proof
+            report with transaction hashes or an honest zero. Details are on the{' '}
+            <Link href="/pricing">pricing page</Link>. Watch does not guarantee paid calls and does
+            not change ranking or verification. Price before any tax that may apply.
           </p>
 
           <h2>Claiming Imported Listings</h2>

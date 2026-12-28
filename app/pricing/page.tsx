@@ -48,11 +48,13 @@ export default function PricingPage() {
           <p className="text-sm font-medium text-muted">$29 / month, pilot</p>
           <h2 className="mt-1 text-xl font-semibold text-ink">Seller Paid Call Watch</h2>
           <p className="mt-2 text-sm text-muted">
-            Stop watching your wallet. We watch your listings and tell you two things, with proof:
-            a verified external paid call settled to your payTo address, with the transaction hash,
-            amount, route and buyer wallet; and a listing stopped passing its check, with the exact
-            failing route and what the probe saw. Weekly summary included, even when the number is
-            zero. Pilot terms: first cohort, manual setup after checkout, cancel anytime, no revenue
+            Stop watching your wallet. Watch alerts you, with proof, when: a listing drops out of
+            Verified 402 (gate drop); a listing link is lost; the listed price drifts from the live
+            402 challenge (price drift); a probe starts failing, with the exact route and what the
+            probe saw; a buyer question sits unanswered; and on your first and repeat verified
+            external paid calls settled to your payTo address, with transaction hash, amount, route
+            and buyer wallet. Monthly proof report included, listing transaction hashes or an
+            honest zero. Pilot terms: manual setup after checkout, cancel anytime, no revenue
             share added. Watch does not guarantee paid calls and does not change ranking or
             verification. Test, probe, canary and relayer wallets are excluded from paid call alerts.
           </p>
@@ -140,26 +142,31 @@ export default function PricingPage() {
           </p>
         </article>
 
-        {links.fixIt && (
-          <article className="rounded-card border border-line bg-surface p-6 shadow-card">
-            <p className="text-sm font-medium text-muted">One-time · $149</p>
-            <h2 className="mt-1 text-xl font-semibold text-ink">Fix-It Sprint</h2>
-            <p className="mt-2 text-sm text-muted">
-              We fix every item on the seller health report and list the domain in 35+ agent catalogs
-              in 7 days. Full refund if we cannot fix every item. This is a done-for-you service, not
-              a ranking boost.
-            </p>
-            <p className="mt-4">
-              <a
-                href={links.fixIt}
-                className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink"
-                rel="noopener noreferrer"
-              >
-                Pay $149 with Stripe
-              </a>
-            </p>
-          </article>
-        )}
+        <article className="rounded-card border border-line bg-surface p-6 shadow-card">
+          <p className="text-sm font-medium text-muted">One-time · $149</p>
+          <h2 className="mt-1 text-xl font-semibold text-ink">Seller Fix Sprint</h2>
+          <p className="mt-2 text-sm text-muted">
+            For a verified material gap only: a failing probe or price drift we can show you in
+            recorded probe data. Start with the free readiness sample. If no material gap is
+            verified, no charge. The $149 is credited toward the $750 Organic Payer Audit within
+            14 days. Price before any tax that may apply.
+          </p>
+          <p className="mt-4 flex flex-wrap gap-3">
+            <a
+              href={links.fixSprint}
+              className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink"
+              rel="noopener noreferrer"
+            >
+              Start Seller Fix Sprint: $149 with Stripe
+            </a>
+            <a
+              href="https://sipiteno.com/start#seller"
+              className="inline-flex rounded-full border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-canvas"
+            >
+              Free readiness sample first
+            </a>
+          </p>
+        </article>
 
         <article className="rounded-card border border-line bg-surface p-6 shadow-card">
           <p className="text-sm font-medium text-muted">$199 / month, or 7-day partner barter</p>
@@ -170,7 +177,7 @@ export default function PricingPage() {
             ranking, verification status, probe results, or any score. Each shelf has agreed
             start and end dates and switches off automatically at the end date. We judge it only
             on verified external paid calls with transaction hashes, shared with you after the run.
-            Partner barter is reciprocal placement for 7 days, no cash, same label and metric.
+            Partner barter is reciprocal placement for 7 days, no cash, same label and metric. We only pitch a shelf after showing you your recorded metrics first. If metrics are not shown, there is no sponsored pitch.
           </p>
           <p className="mt-4"><a href="mailto:sales@sipiteno.com?subject=Sponsored%20shelf" className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink">Email: Sponsored shelf</a></p>
         </article>
