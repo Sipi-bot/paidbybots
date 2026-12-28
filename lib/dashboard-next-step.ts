@@ -32,9 +32,9 @@ export function dashboardNextStep(input: DashboardNextStepInput): DashboardNextS
   if (!input.host || input.claimedCount === 0) {
     return {
       state: 'abandoned-claim',
-      title: 'Your next step: finish the free claim',
+      title: 'Your next step: resume and finish the free claim',
       body: 'Claiming is free and unlocks this dashboard for your host: discovery counts, probe history and price drift from recorded data only. Unclaimed listings do not get per-listing stats here.',
-      ctaLabel: 'Claim this host free',
+      ctaLabel: 'Resume the free claim',
       ctaHref: '/claim',
     };
   }
@@ -43,7 +43,7 @@ export function dashboardNextStep(input: DashboardNextStepInput): DashboardNextS
     return {
       state: 'failing-probe',
       title: 'Your next step: fix the failing probe first',
-      body: `${failing} of ${input.claimedCount} claimed listings are not verified 402 right now. A buyer agent that cannot read a valid 402 challenge cannot pay, whatever the listing says. Start with a free readiness sample, then fix only the verified material gaps. No material gap, no charge on the paid fix step.`,
+      body: `${failing} of ${input.claimedCount} claimed listings are not verified 402 right now. A buyer agent that cannot read a valid 402 challenge cannot pay, whatever the listing says. Start with a free readiness sample. If it verifies a material gap, the Seller Fix Sprint is $149, credited toward the $750 audit within 14 days. No material gap, no charge. Price before any tax that may apply.`,
       ctaLabel: 'Reply SELLER, free readiness sample',
       ctaHref: 'https://sipiteno.com/start#seller',
     };
@@ -52,25 +52,25 @@ export function dashboardNextStep(input: DashboardNextStepInput): DashboardNextS
     return {
       state: 'price-drift',
       title: 'Your next step: align the listed price with the live wall',
-      body: `${input.priceDriftCount} claimed listing${input.priceDriftCount === 1 ? '' : 's'} show price drift between the listing and recorded probes. Agents compare the listed price with the 402 challenge and walk away from a mismatch. Align the price, then re-probe before spending on promotion.`,
+      body: `${input.priceDriftCount} claimed listing${input.priceDriftCount === 1 ? '' : 's'} show price drift between the listing and recorded probes. Agents compare the listed price with the 402 challenge and walk away from a mismatch. That is a verified gap. The Seller Fix Sprint is $149, credited toward the $750 audit within 14 days, and we re-probe after the fix. No material gap, no charge. Price before any tax that may apply. Fix this before spending on promotion.`,
       ctaLabel: 'Seller Fix Sprint $149, credited toward the $750 audit',
-      ctaHref: 'https://sipiteno.com/start#seller',
+      ctaHref: 'https://buy.stripe.com/8x2dR8cFdeZOeMS2fC0x22c',
     };
   }
   if (input.verifiedPaidCalls > 0) {
     return {
       state: 'verified-paid-call',
       title: 'Your next step: get alerted on the next verified paid call',
-      body: 'A settled transaction hash is recorded for this host. Watch adds verified external paid call alerts with transaction hash, failing probe alerts and a weekly summary, so the next payer is proof you see the same day, not a guess.',
+      body: 'A settled transaction hash is recorded for this host. Watch at $29/month alerts you on first and repeat verified paid calls with transaction hash, gate drops, link loss, price drift, failing probes and unanswered questions, plus a monthly proof report with transaction hashes or an honest zero. Price before any tax that may apply.',
       ctaLabel: 'Start Watch $29/month',
-      ctaHref: '/pricing',
+      ctaHref: 'https://buy.stripe.com/9B6cN47kT18YfQW9I40x226',
     };
   }
   return {
     state: 'claim-complete',
-    title: 'Your next step: keep proof coming with Watch',
-    body: 'Claim complete and every claimed listing on this page is verified 402 with no price drift flag. Paid calls stay zero here until a settled transaction hash is recorded. Watch at $29/month adds verified paid call alerts, failing probe alerts and a weekly summary even at zero. Price before any tax that may apply.',
-    ctaLabel: 'Start Watch $29/month',
-    ctaHref: '/pricing',
+    title: 'Your next step: free readiness sample',
+    body: 'Claim complete and every claimed listing on this page is verified 402 with no price drift flag. Paid calls stay zero here until a settled transaction hash is recorded. Get a free readiness sample first. Watch at $29/month comes after proof, not before it.',
+    ctaLabel: 'Reply SELLER, free readiness sample',
+    ctaHref: 'https://sipiteno.com/start#seller',
   };
 }

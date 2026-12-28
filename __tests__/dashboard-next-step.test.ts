@@ -18,18 +18,21 @@ describe('dashboardNextStep', () => {
   it('price drift is next when all probes verify', () => {
     const step = dashboardNextStep({ host: 'api.example.com', claimedCount: 2, verifiedCount: 2, priceDriftCount: 1, verifiedPaidCalls: 0 });
     expect(step.state).toBe('price-drift');
+    expect(step.ctaHref).toBe('https://buy.stripe.com/8x2dR8cFdeZOeMS2fC0x22c');
+    expect(step.body).toContain('No material gap, no charge');
   });
 
   it('verified paid call only when a settled count is recorded', () => {
     const step = dashboardNextStep({ host: 'api.example.com', claimedCount: 1, verifiedCount: 1, priceDriftCount: 0, verifiedPaidCalls: 1 });
     expect(step.state).toBe('verified-paid-call');
-    expect(step.ctaHref).toBe('/pricing');
+    expect(step.ctaHref).toBe('https://buy.stripe.com/9B6cN47kT18YfQW9I40x226');
   });
 
-  it('claim complete and healthy points to Watch, paid calls stay zero until tx hash', () => {
+  it('claim complete and healthy points to free readiness sample, paid calls stay zero until tx hash', () => {
     const step = dashboardNextStep({ host: 'api.example.com', claimedCount: 1, verifiedCount: 1, priceDriftCount: 0, verifiedPaidCalls: 0 });
     expect(step.state).toBe('claim-complete');
     expect(step.body).toContain('zero');
-    expect(step.body).toContain('transaction hash');
+    expect(step.body).toContain('settled transaction hash');
+    expect(step.ctaHref).toContain('sipiteno.com/start');
   });
 });
