@@ -160,7 +160,7 @@ export default function PricingPage() {
               Start Seller Fix Sprint: $149 with Stripe
             </a>
             <a
-              href="https://sipiteno.com/start#seller"
+              href="https://sipiteno.com/three-doors#seller"
               className="inline-flex rounded-full border border-line px-4 py-2 text-sm font-medium text-ink hover:bg-canvas"
             >
               Free readiness sample first

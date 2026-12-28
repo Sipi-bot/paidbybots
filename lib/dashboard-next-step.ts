@@ -45,7 +45,7 @@ export function dashboardNextStep(input: DashboardNextStepInput): DashboardNextS
       title: 'Your next step: fix the failing probe first',
       body: `${failing} of ${input.claimedCount} claimed listings are not verified 402 right now. A buyer agent that cannot read a valid 402 challenge cannot pay, whatever the listing says. Start with a free readiness sample. If it verifies a material gap, the Seller Fix Sprint is $149, credited toward the $750 audit within 14 days. No material gap, no charge. Price before any tax that may apply.`,
       ctaLabel: 'Reply SELLER, free readiness sample',
-      ctaHref: 'https://sipiteno.com/start#seller',
+      ctaHref: 'https://sipiteno.com/three-doors#seller',
     };
   }
   if (input.priceDriftCount > 0) {
@@ -71,6 +71,6 @@ export function dashboardNextStep(input: DashboardNextStepInput): DashboardNextS
     title: 'Your next step: free readiness sample',
     body: 'Claim complete and every claimed listing on this page is verified 402 with no price drift flag. Paid calls stay zero here until a settled transaction hash is recorded. Get a free readiness sample first. Watch at $29/month comes after proof, not before it.',
     ctaLabel: 'Reply SELLER, free readiness sample',
-    ctaHref: 'https://sipiteno.com/start#seller',
+    ctaHref: 'https://sipiteno.com/three-doors#seller',
   };
 }

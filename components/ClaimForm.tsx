@@ -143,7 +143,7 @@ export function ClaimForm({ initialEndpoint = '' }: Props) {
           {message.startsWith('Claimed') && (
             <p className="text-sm text-muted">
               Claim complete. Your next step is a free readiness sample, before any paid offer:{' '}
-              <a href="https://sipiteno.com/start#seller" className="text-warm hover:underline">
+              <a href="https://sipiteno.com/three-doors#seller" className="text-warm hover:underline">
                 Reply SELLER, free readiness sample
               </a>
               {' '}or open your{' '}

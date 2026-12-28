@@ -12,7 +12,7 @@ describe('dashboardNextStep', () => {
     const step = dashboardNextStep({ host: 'api.example.com', claimedCount: 3, verifiedCount: 2, priceDriftCount: 1, verifiedPaidCalls: 1 });
     expect(step.state).toBe('failing-probe');
     expect(step.body).toContain('1 of 3');
-    expect(step.ctaHref).toContain('sipiteno.com/start');
+    expect(step.ctaHref).toContain('sipiteno.com/three-doors');
   });
 
   it('price drift is next when all probes verify', () => {
@@ -33,6 +33,6 @@ describe('dashboardNextStep', () => {
     expect(step.state).toBe('claim-complete');
     expect(step.body).toContain('zero');
     expect(step.body).toContain('settled transaction hash');
-    expect(step.ctaHref).toContain('sipiteno.com/start');
+    expect(step.ctaHref).toContain('sipiteno.com/three-doors');
   });
 });
