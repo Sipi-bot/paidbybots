@@ -3,7 +3,7 @@ import { prisma } from '@/lib/db';
 import { listingDb, upsertListing } from '@/lib/importers/persist';
 import { runIngestSync } from '@/lib/ingest-sync';
 
-export const maxDuration = 60;
+export const maxDuration = 300;
 
 // Manifest sync only: unpaid GETs of seller-published discovery files and the
 // free 402 Index API. New rows land not_probed; the recheck cron probes them.
