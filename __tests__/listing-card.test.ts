@@ -168,4 +168,17 @@ describe('listing card badge', () => {
     expect(html).not.toContain('Sponsored');
     expect(html).toContain('Operated by Sipiteno (us)');
   });
+
+  it('shows atomic micro units as a decimal price, not 250000 USDC', () => {
+    const shelf = {
+      ...listing('https://baseguard.xyz/api/v1/mcp-security-eval'),
+      name: 'mcp-security-eval',
+      priceUsd: '250000',
+      priceAtomic: '250000',
+      sponsored: true,
+    };
+    const html = renderToStaticMarkup(createElement(ListingCard, { listing: shelf }));
+    expect(html).toContain('0.25 USDC');
+    expect(html).not.toContain('250000 USDC');
+  });
 });
