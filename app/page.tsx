@@ -10,7 +10,7 @@ import { publicListingAnd, publicListingWhere } from '@/lib/listing-kind';
 import { SearchBar } from '@/components/SearchBar';
 import { ListingCard } from '@/components/ListingCard';
 import { SponsoredShelf } from '@/components/SponsoredShelf';
-import { activeSponsoredShelf } from '@/lib/sponsored-shelf';
+import { activeSponsoredShelf, previewSponsoredShelf } from '@/lib/sponsored-shelf';
 import { JsonLd } from '@/components/JsonLd';
 
 export const instant = false;
@@ -74,7 +74,7 @@ export default async function Home({ searchParams }: PageProps) {
     getPublicStats(prisma as unknown as StatsDb),
   ]);
 
-  const shelf = activeSponsoredShelf();
+  const shelf = params.shelf_preview === '1' ? previewSponsoredShelf() : activeSponsoredShelf();
   const shelfListings = shelf && shelf.listingIds.length ? await prisma.listing.findMany({ where: publicListingAnd({ id: { in: shelf.listingIds }, operatorType: { not: 'first_party' } }) }) : [];
   const orderedShelfListings = shelf ? shelf.listingIds.map((id) => shelfListings.find((l) => l.id === id)).filter((l): l is NonNullable<typeof l> => Boolean(l)).slice(0, 6) : [];
   const categories = categoryCounts

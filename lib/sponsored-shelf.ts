@@ -11,3 +11,12 @@ export function activeSponsoredShelf(now = new Date()): SponsoredShelfConfig | n
     return { ...c, listingIds: c.listingIds.slice(0, 6) }; // max 6
   } catch { return null; }
 }
+export function previewSponsoredShelf(): SponsoredShelfConfig | null {
+  const raw = process.env.SPONSORED_SHELF_JSON;
+  if (!raw) return null;
+  try {
+    const c = JSON.parse(raw) as SponsoredShelfConfig;
+    if (!c.id || !c.name || !Array.isArray(c.listingIds)) return null;
+    return { ...c, listingIds: c.listingIds.slice(0, 6) };
+  } catch { return null; }
+}
