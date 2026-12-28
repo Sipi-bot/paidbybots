@@ -199,6 +199,12 @@ export default async function ListingPage({ params }: PageProps) {
                       </dd>
                     </div>
                   )}
+                  {listing.endpointUrl === 'https://agents.datenschaz.de/_api/x402/evidence-table' && (
+                    <div className="flex justify-between gap-3">
+                      <dt className="text-muted">Quote:</dt>
+                      <dd className="font-medium text-ink">From 0.30 USDC. Formula: $0.25 plus $0.05 per claim, max 50 claims. Example quote for 4 claims: 0.45 USDC. The actual unpaid 402 quote for your input is authoritative.</dd>
+                    </div>
+                  )}
                   {payment.network && (
                     <div className="flex justify-between gap-3">
                       <dt className="text-muted">Network:</dt>
