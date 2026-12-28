@@ -153,6 +153,7 @@ const signature = await signer.signMessage(message);
           <h2>What Happens After Claiming</h2>
           <ul>
             <li><strong>Listing control:</strong> Your verified claim is recorded and your edits take priority over imported data. Claiming unlocks the free seller dashboard at /dashboard for that host.</li>
+            <li><strong>Host scope:</strong> A well-known file or DNS TXT claim covers every listing on the same host, including listings added later. A wallet signature claim covers the single listing signed for.</li>
             <li><strong>Verification badge:</strong> Shows "Claimed by owner"</li>
             <li><strong>Price updates:</strong> Change pricing when your endpoint changes</li>
             <li><strong>Statistics, honestly:</strong> The free dashboard shows per-listing discovery impressions recorded from ship date, probe history from ship date, and price drift flags. Verified paid calls stay zero until a settled transaction hash is recorded. No revenue is inferred.</li>

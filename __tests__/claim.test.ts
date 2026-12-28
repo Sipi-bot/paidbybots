@@ -18,22 +18,48 @@ import {
 const ENDPOINT = 'https://seller.example/api/data';
 const TOKEN = 'a'.repeat(64);
 
-function memoryDb(payTo: string | null = '0x0000000000000000000000000000000000000001'): ClaimDb & {
-  state: { claimed: boolean; deleted: boolean; history: string[] };
+function memoryDb(
+  payTo: string | null = '0x0000000000000000000000000000000000000001',
+  siblings: Array<{ id: string; endpointUrl: string; claimed?: boolean }> = []
+): ClaimDb & {
+  state: {
+    claimed: boolean;
+    deleted: boolean;
+    history: string[];
+    claimedIds: string[];
+    updates: Array<{ id: string; data: Record<string, unknown> }>;
+  };
 } {
-  const listing = { id: 'listing-1', endpointUrl: ENDPOINT, payTo };
+  const listing = { id: 'listing-1', endpointUrl: ENDPOINT, payTo, claimed: false };
+  const listings = [
+    listing,
+    ...siblings.map((row) => ({ payTo, claimed: false, ...row })),
+  ];
   const tokens: Array<{ id: string; listingId: string; token: string; expiresAt: Date }> = [];
-  const state = { claimed: false, deleted: false, history: [] as string[] };
+  const state = {
+    claimed: false,
+    deleted: false,
+    history: [] as string[],
+    claimedIds: [] as string[],
+    updates: [] as Array<{ id: string; data: Record<string, unknown> }>,
+  };
   const db: ClaimDb = {
     listing: {
       findUnique: async ({ where }) => {
         if (state.deleted) return null;
-        if (where.endpointUrl === ENDPOINT || where.id === listing.id) return listing;
-        return null;
+        return (
+          listings.find((row) => row.endpointUrl === where.endpointUrl || row.id === where.id) ??
+          null
+        );
       },
-      update: async () => {
-        state.claimed = true;
-        return listing;
+      findMany: async () => listings,
+      update: async ({ where, data }) => {
+        const row = listings.find((candidate) => candidate.id === where.id) ?? listing;
+        row.claimed = data.claimed === true;
+        if (row.id === listing.id) state.claimed = row.claimed;
+        if (row.claimed && !state.claimedIds.includes(row.id)) state.claimedIds.push(row.id);
+        state.updates.push({ id: row.id, data });
+        return row;
       },
       delete: async () => {
         state.deleted = true;
@@ -259,6 +285,79 @@ describe('one-click removal', () => {
     expect(result.status).toBe(200);
     expect(result.body.removed).toBe(true);
     expect(db.state.deleted).toBe(true);
+  });
+});
+
+
+describe('host claim propagation', () => {
+  const siblings = [
+    { id: 'listing-2', endpointUrl: 'https://seller.example/api/other' },
+    { id: 'listing-3', endpointUrl: 'https://api.seller.example/api/data' },
+    { id: 'listing-4', endpointUrl: 'https://other.example/seller.example/api/data' },
+    { id: 'listing-5', endpointUrl: 'https://seller.example.evil.example/api/data' },
+  ];
+
+  it('well-known claim covers every listing on the exact host only', async () => {
+    const db = memoryDb(undefined, siblings);
+    const issued = await createClaimToken(ENDPOINT, db);
+    const token = String(issued.body.token);
+    const ok = await performWellKnownClaim({ endpointUrl: ENDPOINT, token }, 'claim', {
+      prisma: db,
+      fetchImpl: async () => new Response(`paidbybots-claim: ${token}\n`, { status: 200 }),
+    });
+    expect(ok.status).toBe(200);
+    expect(ok.body.host).toBe('seller.example');
+    expect(ok.body.claimedListings).toBe(2);
+    expect(ok.body.propagatedListings).toBe(1);
+    expect([...db.state.claimedIds].sort()).toEqual(['listing-1', 'listing-2']);
+    // Claim fields only: no price, payTo or verification writes.
+    for (const update of db.state.updates) {
+      expect(Object.keys(update.data).sort()).toEqual([
+        'claimMethod',
+        'claimProof',
+        'claimed',
+        'claimedAt',
+      ]);
+    }
+  });
+
+  it('DNS claim covers the exact host and skips already claimed siblings', async () => {
+    const db = memoryDb(undefined, [
+      { id: 'listing-2', endpointUrl: 'https://seller.example/api/other', claimed: true },
+      { id: 'listing-6', endpointUrl: 'https://seller.example/api/third' },
+    ]);
+    const issued = await createClaimToken(ENDPOINT, db);
+    const token = String(issued.body.token);
+    const ok = await performDnsClaim({ endpointUrl: ENDPOINT, token }, 'claim', {
+      prisma: db,
+      resolveTxt: async (hostname) => {
+        if (hostname === '_paidbybots.seller.example') return [[`paidbybots-claim=${token}`]];
+        throw new Error('ENOTFOUND');
+      },
+    });
+    expect(ok.status).toBe(200);
+    expect(ok.body.claimedListings).toBe(3);
+    expect(ok.body.propagatedListings).toBe(1);
+    expect([...db.state.claimedIds].sort()).toEqual(['listing-1', 'listing-6']);
+  });
+
+  it('signature claim stays scoped to the single signed listing', async () => {
+    const owner = privateKeyToAccount(generatePrivateKey());
+    const db = memoryDb(owner.address.toLowerCase(), siblings);
+    const issued = await createClaimToken(ENDPOINT, db);
+    const token = String(issued.body.token);
+    const signature = await owner.signMessage({
+      message: claimMessage(ENDPOINT, token, 'claim'),
+    });
+    const ok = await performSignatureClaim(
+      { endpointUrl: ENDPOINT, token, signature },
+      'claim',
+      { prisma: db }
+    );
+    expect(ok.status).toBe(200);
+    expect(ok.body.claimedListings).toBe(1);
+    expect(ok.body.propagatedListings).toBe(0);
+    expect(db.state.claimedIds).toEqual(['listing-1']);
   });
 });
 

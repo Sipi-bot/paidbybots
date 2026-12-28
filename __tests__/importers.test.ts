@@ -580,3 +580,104 @@ describe('claimed listing discovery refresh', () => {
     ]);
   });
 });
+
+describe('host claim inheritance on ingest', () => {
+  const claimedHostRow = {
+    id: 'host-row',
+    endpointUrl: 'https://seller.example',
+    operatorType: 'third_party',
+    claimed: true,
+    claimMethod: 'well_known_file',
+    claimedAt: new Date('2026-12-27T00:00:00Z'),
+    verified402: false,
+  };
+  const incomingRow = (endpointUrl: string) => ({
+    ...toFirstPartyRow({ endpointUrl, priceUsd: '0.02', payTo: PAY_TO }),
+    operatorType: 'third_party' as const,
+    source: 'origin_file' as const,
+    claimed: false,
+  });
+
+  it('claims a newly ingested listing on an already host-claimed host', async () => {
+    const stored: Record<string, unknown>[] = [];
+    const outcome = await upsertListing(
+      {
+        listing: {
+          findUnique: async () => null,
+          findMany: async () => [claimedHostRow],
+          create: async ({ data }) => {
+            stored.push(data);
+            return data;
+          },
+          update: async () => ({}),
+        },
+      },
+      incomingRow('https://seller.example/api/new-route')
+    );
+    expect(outcome).toBe('created');
+    expect(stored[0]).toMatchObject({
+      claimed: true,
+      claimMethod: 'well_known_file',
+      claimedAt: claimedHostRow.claimedAt,
+      priceUsd: '0.02',
+      payTo: PAY_TO,
+    });
+  });
+
+  it('claims an existing unclaimed listing when its host is host-claimed', async () => {
+    const updates: Record<string, unknown>[] = [];
+    const outcome = await upsertListing(
+      {
+        listing: {
+          findUnique: async () => ({
+            id: 'sibling-1',
+            endpointUrl: 'https://seller.example/api/paid',
+            operatorType: 'third_party',
+            claimed: false,
+            verified402: true,
+            checkStatus: 'valid',
+          }),
+          findMany: async () => [claimedHostRow],
+          create: async () => ({}),
+          update: async ({ data }) => {
+            updates.push(data);
+            return {};
+          },
+        },
+      },
+      incomingRow('https://seller.example/api/paid')
+    );
+    expect(outcome).toBe('updated');
+    expect(updates[0]).toMatchObject({
+      claimed: true,
+      claimMethod: 'well_known_file',
+      verified402: true,
+    });
+  });
+
+  it('does not inherit a signature claim or a claim from another host', async () => {
+    for (const candidate of [
+      { ...claimedHostRow, claimMethod: 'eip191_signature' },
+      { ...claimedHostRow, endpointUrl: 'https://api.seller.example' },
+      { ...claimedHostRow, endpointUrl: 'https://other.example/seller.example' },
+    ]) {
+      const stored: Record<string, unknown>[] = [];
+      await upsertListing(
+        {
+          listing: {
+            findUnique: async () => null,
+            findMany: async () => [candidate],
+            create: async ({ data }) => {
+              stored.push(data);
+              return data;
+            },
+            update: async () => ({}),
+          },
+        },
+        incomingRow('https://seller.example/api/new-route')
+      );
+      expect(stored[0]?.claimed).toBe(false);
+      expect(stored[0]?.claimMethod).toBeUndefined();
+    }
+  });
+});

@@ -9,12 +9,15 @@ import {
   type ResolveTxt,
 } from '@/lib/claim';
 import crypto from 'crypto';
+import { endpointHost, isHostClaimMethod, sameEndpointHost } from '@/lib/host-claim';
 
 type ListingRow = {
   id: string;
   endpointUrl: string;
   payTo: string | null;
   claimed?: boolean;
+  claimMethod?: string | null;
+  claimedAt?: Date | null;
 };
 
 type TokenRow = {
@@ -27,6 +30,7 @@ type TokenRow = {
 export type ClaimDb = {
   listing: {
     findUnique: (args: { where: { endpointUrl?: string; id?: string } }) => Promise<ListingRow | null>;
+    findMany?: (args: { where: Record<string, unknown>; take?: number }) => Promise<ListingRow[]>;
     update: (args: { where: { id: string }; data: Record<string, unknown> }) => Promise<ListingRow>;
     delete: (args: { where: { id: string } }) => Promise<ListingRow>;
   };
@@ -92,24 +96,52 @@ async function markClaimed(
   listing: ListingRow,
   method: 'well_known_file' | 'dns_txt' | 'eip191_signature',
   email: string | null
-): Promise<void> {
-  await db.listing.update({
-    where: { id: listing.id },
-    data: {
-      claimed: true,
-      claimedAt: new Date(),
-      claimMethod: method,
-      claimProof: null,
-    },
-  });
-  await db.claimHistory.create({
-    data: {
-      listingId: listing.id,
-      method,
-      claimedBy: email,
-    },
-  });
-  await db.claimToken.deleteMany({ where: { listingId: listing.id } });
+): Promise<{ host: string | null; claimedListings: number; propagatedListings: number }> {
+  const host = endpointHost(listing.endpointUrl);
+  let targets: ListingRow[] = [listing];
+  if (isHostClaimMethod(method) && host && db.listing.findMany) {
+    // Host proof covers the exact hostname only. The contains query is a
+    // coarse prefilter; sameEndpointHost rejects subdomains, parent domains
+    // and hosts that merely contain this hostname in a path or subdomain.
+    const candidates = await db.listing.findMany({
+      where: { endpointUrl: { contains: host, mode: 'insensitive' } },
+      take: 5000,
+    });
+    const sameHost = candidates.filter((row) => sameEndpointHost(row.endpointUrl, listing.endpointUrl));
+    if (!sameHost.some((row) => row.id === listing.id)) sameHost.push(listing);
+    // Siblings first, the token listing last, so a mid-way failure leaves
+    // the claim token valid for a retry that skips already claimed rows.
+    targets = [
+      ...sameHost.filter((row) => row.id !== listing.id),
+      ...sameHost.filter((row) => row.id === listing.id),
+    ];
+  }
+
+  const claimedAt = new Date();
+  let propagatedListings = 0;
+  for (const target of targets) {
+    if (target.id !== listing.id && target.claimed) continue;
+    // Claim fields only. Price, payTo and verification are never touched.
+    await db.listing.update({
+      where: { id: target.id },
+      data: {
+        claimed: true,
+        claimedAt,
+        claimMethod: method,
+        claimProof: null,
+      },
+    });
+    await db.claimHistory.create({
+      data: {
+        listingId: target.id,
+        method,
+        claimedBy: email,
+      },
+    });
+    await db.claimToken.deleteMany({ where: { listingId: target.id } });
+    if (target.id !== listing.id) propagatedListings += 1;
+  }
+  return { host, claimedListings: targets.length, propagatedListings };
 }
 
 async function markRemoved(db: ClaimDb, listing: ListingRow, method: string): Promise<void> {
@@ -202,13 +234,16 @@ async function finishOwnershipProof(
       },
     };
   }
-  await markClaimed(db, listing, method, email);
+  const result = await markClaimed(db, listing, method, email);
   return {
     status: 200,
     body: {
       claimed: true,
       endpointUrl: listing.endpointUrl,
       method,
+      host: result.host,
+      claimedListings: result.claimedListings,
+      propagatedListings: result.propagatedListings,
     },
   };
 }
