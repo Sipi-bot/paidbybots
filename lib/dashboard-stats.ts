@@ -13,8 +13,9 @@ export function normalizeHost(input: string): string | null {
 export function hostOf(url: string): string | null { try { return new URL(url).hostname.toLowerCase(); } catch { return null; } }
 export function priceDrift(listing: DashboardListing, probes: ProbeRow[]): boolean {
   if (listing.priceMatchesListing === false) return true;
-  const prices = [...new Set(probes.map(p => p.priceUsd).filter(Boolean))];
-  return prices.length > 1;
+  const latest = [...probes].filter(p => p.priceUsd).sort((a,b)=>b.checkedAt.getTime()-a.checkedAt.getTime())[0];
+  if (!latest || !listing.priceUsd) return false;
+  return Number(latest.priceUsd) !== Number(listing.priceUsd);
 }
 export function buildDashboardRows(listings: DashboardListing[], probes: ProbeRow[], discovery: DiscoveryRow[], referralCounts: Map<string, number>) {
   return listings.map(listing => {
