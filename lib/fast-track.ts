@@ -199,6 +199,12 @@ export function fastTrackDiscoveryItem(origin: string) {
     listing_kind: 'x402' as const,
     payable: true,
     paid_mcp: false,
+    quality: {
+      verified_402: true,
+      last_checked: null,
+      price_matches_listing: true,
+      price_stable_since: null,
+    },
     sponsored: undefined,
     attribution: discoveryAttribution(origin),
     extensions: {
@@ -496,5 +502,22 @@ export function createFastTrackHandler(deps: FastTrackDeps) {
         { status: 500, headers: paidHeaders }
       );
     }
+  };
+}
+
+
+export function discoveryPageWindow(limit: number, offset: number, includeFastTrack: boolean) {
+  const safeLimit = Math.max(1, Math.floor(limit) || 1);
+  const safeOffset = Math.max(0, Math.floor(offset) || 0);
+  if (!includeFastTrack) {
+    return { limit: safeLimit, offset: safeOffset, dbLimit: safeLimit, dbOffset: safeOffset, includeFastTrack: false, totalDelta: 0 };
+  }
+  return {
+    limit: safeLimit,
+    offset: safeOffset,
+    dbLimit: safeOffset === 0 ? Math.max(0, safeLimit - 1) : safeLimit,
+    dbOffset: Math.max(0, safeOffset - 1),
+    includeFastTrack: safeOffset === 0,
+    totalDelta: 1,
   };
 }

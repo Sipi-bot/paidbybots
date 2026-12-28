@@ -3,7 +3,7 @@ import { logRequest } from '@/lib/access-log';
 import { prisma } from '@/lib/db';
 import { directoryOrderBy } from '@/lib/ranking';
 import { siteOrigin } from '@/lib/discovery-docs';
-import { fastTrackAllowedByFilter, fastTrackDiscoveryItem } from '@/lib/fast-track';
+import { discoveryPageWindow, fastTrackAllowedByFilter, fastTrackDiscoveryItem } from '@/lib/fast-track';
 import { bazaarListingFields } from '@/lib/bazaar-listing';
 import { publicListingAnd, publicListingWhere } from '@/lib/listing-kind';
 import { BAZAAR_DOCUMENT_VERSION } from '@/lib/x402-version';
@@ -16,8 +16,8 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     
-    const limit = Math.min(parseInt(searchParams.get('limit') || '100'), 1000);
-    const offset = parseInt(searchParams.get('offset') || '0');
+    const requestedLimit = Math.min(parseInt(searchParams.get('limit') || '100'), 1000);
+    const requestedOffset = parseInt(searchParams.get('offset') || '0');
     const network = searchParams.get('network'); // e.g., "eip155:8453"
     const asset = searchParams.get('asset'); // e.g., "USDC"
     
@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
     if (network) filters.push({ network });
     if (asset) filters.push({ asset: asset.toUpperCase() });
     const where = filters.length > 0 ? publicListingAnd(...filters) : publicListingWhere();
+    const page = discoveryPageWindow(requestedLimit, requestedOffset, fastTrackAllowedByFilter(network, asset));
     
     // Get total count
     const total = await prisma.listing.count({ where });
@@ -33,8 +34,8 @@ export async function GET(request: NextRequest) {
     const listings = await prisma.listing.findMany({
       where,
       orderBy: directoryOrderBy(),
-      take: limit,
-      skip: offset,
+      take: page.dbLimit,
+      skip: page.dbOffset,
     });
     
     // Transform to Bazaar format
@@ -84,19 +85,17 @@ export async function GET(request: NextRequest) {
       return item;
     });
     
-    const includeFastTrack = fastTrackAllowedByFilter(network, asset);
-    if (includeFastTrack && offset === 0) {
+    if (page.includeFastTrack) {
       items.unshift(fastTrackDiscoveryItem(siteOrigin()));
-      if (items.length > limit) items.pop();
     }
 
     return NextResponse.json({
       x402Version: BAZAAR_DOCUMENT_VERSION,
       items,
       pagination: {
-        limit,
-        offset,
-        total: total + (includeFastTrack ? 1 : 0),
+        limit: page.limit,
+        offset: page.offset,
+        total: total + page.totalDelta,
       },
     });
   } catch (error) {

@@ -3,7 +3,7 @@ import { logRequest } from '@/lib/access-log';
 import { prisma } from '@/lib/db';
 import { directoryOrderBy } from '@/lib/ranking';
 import { siteOrigin } from '@/lib/discovery-docs';
-import { fastTrackDiscoveryItem, fastTrackMatchesQuery } from '@/lib/fast-track';
+import { discoveryPageWindow, fastTrackDiscoveryItem, fastTrackMatchesQuery } from '@/lib/fast-track';
 import { bazaarListingFields } from '@/lib/bazaar-listing';
 import { publicListingAnd } from '@/lib/listing-kind';
 import { BAZAAR_DOCUMENT_VERSION } from '@/lib/x402-version';
@@ -18,7 +18,7 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     
     const query = searchParams.get('q') || searchParams.get('query') || '';
-    const limit = Math.min(parseInt(searchParams.get('limit') || '50'), 500);
+    const requestedLimit = Math.min(parseInt(searchParams.get('limit') || '50'), 500);
     const cursor = searchParams.get('cursor');
     
     if (!query) {
@@ -43,17 +43,20 @@ export async function GET(request: NextRequest) {
       })),
     });
     
-    // Get results
+    const page = discoveryPageWindow(requestedLimit, offset, fastTrackMatchesQuery(query));
+    const limit = page.limit;
+    // Get results. The synthetic fast-track item occupies position 0 when it
+    // matches, so database offsets shift by one after the first page.
     const listings = await prisma.listing.findMany({
       where,
       orderBy: directoryOrderBy(),
-      take: limit + 1, // Get one extra to check if there are more
-      skip: offset,
+      take: page.dbLimit + 1, // Get one extra to check if there are more
+      skip: page.dbOffset,
     });
     
-    const hasMore = listings.length > limit;
-    await recordDiscoveryImpressions(prisma as any, listings.slice(0, limit).map(l => l.id), 'discovery_search');
-    const results = listings.slice(0, limit);
+    const hasMore = listings.length > page.dbLimit;
+    await recordDiscoveryImpressions(prisma as any, listings.slice(0, page.dbLimit).map(l => l.id), 'discovery_search');
+    const results = listings.slice(0, page.dbLimit);
     
     // Transform to Bazaar search format
     const resources = results.map(listing => ({
@@ -71,9 +74,8 @@ export async function GET(request: NextRequest) {
         : {}),
     }));
     
-    if (offset === 0 && fastTrackMatchesQuery(query)) {
+    if (page.includeFastTrack) {
       resources.unshift(fastTrackDiscoveryItem(siteOrigin()));
-      if (resources.length > limit) resources.pop();
     }
 
     const response: any = {

@@ -44,7 +44,7 @@ export default function SubmissionRulesPage() {
             <li>Respond within 10 seconds</li>
           </ul>
           <p>
-            Free MCP servers and free APIs can be listed with a free label.
+            Public listings are strictly Verified 402 endpoints. Free, queued, invalid, and unverified rows are not public catalog rows.
           </p>
 
           <h2>Content Policy</h2>

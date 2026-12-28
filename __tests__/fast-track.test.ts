@@ -4,6 +4,7 @@ import {
   decodePaymentPayload,
   encodePaymentRequired,
   fastTrackChallenge,
+  discoveryPageWindow,
   fastTrackDiscoveryItem,
   fastTrackMatchesQuery,
   fastTrackRequirements,
@@ -110,6 +111,10 @@ describe('fast-track challenge', () => {
     expect(item.operator_type).toBe('first_party');
     expect(item.paid_mcp).toBe(false);
     expect(item.accepts[0].amount).toBe('250000');
+    expect(item.quality.verified_402).toBe(true);
+    expect(discoveryPageWindow(2, 0, true)).toEqual({ limit: 2, offset: 0, dbLimit: 1, dbOffset: 0, includeFastTrack: true, totalDelta: 1 });
+    expect(discoveryPageWindow(2, 2, true)).toEqual({ limit: 2, offset: 2, dbLimit: 2, dbOffset: 1, includeFastTrack: false, totalDelta: 1 });
+    expect(discoveryPageWindow(2, 27904, true).dbOffset).toBe(27903);
     expect(fastTrackMatchesQuery('fast')).toBe(true);
     expect(fastTrackMatchesQuery('ab')).toBe(false);
   });
