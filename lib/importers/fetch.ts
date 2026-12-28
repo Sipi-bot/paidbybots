@@ -60,6 +60,14 @@ function tally(report: ImportReport, outcome: 'created' | 'updated' | 'skipped')
   else report.skipped += 1;
 }
 
+async function saveRows(report: ImportReport, rows: ImportRow[], save: SaveRow) {
+  const concurrency = 8;
+  for (let start = 0; start < rows.length; start += concurrency) {
+    const outcomes = await Promise.all(rows.slice(start, start + concurrency).map((row) => save(row)));
+    for (const outcome of outcomes) tally(report, outcome);
+  }
+}
+
 export async function importX402List(options: {
   fetchImpl: FetchLike;
   budget: RequestBudget;
@@ -275,7 +283,7 @@ export async function importOriginFiles(options: {
       return report;
     }
     const hasLlmsTxt = llms.ok && llms.text.trim().length > 0;
-    const exactTargets = originInputs
+    const exactTargets = (Array.isArray(originEntry) ? originInputs : [])
       .map((input) => new URL(input))
       .filter((url) => url.pathname !== '/')
       .map((url) => ({
@@ -314,12 +322,13 @@ export async function importOriginFiles(options: {
       }
       const rows = target.kind === 'openapi' ? mapOpenApiDocument(body, pageUrl) : mapWellKnownX402(body, pageUrl);
       const isFirstParty = (options.firstPartyOrigins ?? []).some((o) => { try { return new URL(o).origin === origin; } catch { return false; } });
-      for (const row of rows) {
+      const prepared = rows.map((row) => {
         const withLlms = hasLlmsTxt ? { ...row, hasLlmsTxt: true } : row;
-        tally(report, await options.save(isFirstParty
-          ? { ...withLlms, operatorType: 'first_party', claimed: true, sponsored: false, source: 'first_party', sourceUrl: pageUrl }
-          : withLlms));
-      }
+        return isFirstParty
+          ? { ...withLlms, operatorType: 'first_party' as const, claimed: true, sponsored: false, source: 'first_party' as const, sourceUrl: pageUrl }
+          : withLlms;
+      });
+      await saveRows(report, prepared, options.save);
     }
   }
   return report;
@@ -343,13 +352,15 @@ export async function import402IndexPage(options: {
   let parsed: { services?: unknown[]; data?: unknown[]; results?: unknown[] };
   try { parsed = JSON.parse(response.text); } catch { report.stoppedReason = 'invalid JSON'; return report; }
   const services = parsed.services ?? parsed.data ?? parsed.results ?? [];
+  const rows: ImportRow[] = [];
   for (const service of services) {
     if (!service || typeof service !== 'object') continue;
     const record = service as Record<string, unknown>;
     if (provenanceIsForbidden(record.source)) { report.skippedForbidden += 1; continue; }
     const row = map402IndexService(record);
     if (!row) { report.skipped += 1; continue; }
-    tally(report, await options.save(row));
+    rows.push(row);
   }
+  await saveRows(report, rows, options.save);
   return report;
 }
