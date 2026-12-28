@@ -92,25 +92,66 @@ function paymentFrom(record: Record<string, unknown>, fallback: Record<string, u
 } {
   const accepts = Array.isArray(record.accepts) ? (record.accepts[0] as Record<string, unknown> | undefined) : undefined;
   const nested = accepts && typeof accepts === 'object' ? accepts : {};
-  const priceUsd = stringField(record, ['price_usd', 'priceUsd', 'priceUsdc', 'price', 'min_price_usd', 'amount_usd'])
-    ?? stringField(fallback, ['min_price_usd', 'price_usd'])
-    ?? stringField(nested, ['price', 'maxAmountRequired']);
-  const rawAsset = stringField(record, ['asset_symbol', 'price_currency', 'currency']) ?? stringField(nested, ['asset']) ?? stringField(record, ['asset']);
+  // OpenAPI x-payment-info commonly nests the fixed price under price.amount
+  // and the x402 terms under protocols[].x402. Manifest-level payment terms
+  // are also passed as fallback for sellers that declare them once per origin.
+  const priceRecord = record.price && typeof record.price === 'object'
+    ? record.price as Record<string, unknown>
+    : {};
+  const protocol = Array.isArray(record.protocols)
+    ? record.protocols.find((item): item is Record<string, unknown> =>
+        !!item && typeof item === 'object' && !!(item as Record<string, unknown>).x402)
+    : undefined;
+  const protocolTerms = protocol?.x402 && typeof protocol.x402 === 'object'
+    ? protocol.x402 as Record<string, unknown>
+    : {};
+  const fallbackPayment = fallback.payment && typeof fallback.payment === 'object'
+    ? fallback.payment as Record<string, unknown>
+    : fallback;
+  const rawPriceUsd = stringField(record, ['price_usd', 'price_usdc', 'priceUsd', 'priceUsdc', 'price', 'min_price_usd', 'amount_usd'])
+    ?? stringField(priceRecord, ['amount', 'price_usd', 'price_usdc'])
+    ?? stringField(fallback, ['min_price_usd', 'price_usd', 'price_usdc'])
+    ?? stringField(fallbackPayment, ['price_usd', 'price_usdc'])
+    ?? stringField(nested, ['price']);
+  const priceUsd = rawPriceUsd?.replace(/^\$\s*/, '') ?? null;
+  const rawAsset = stringField(record, ['asset_symbol'])
+    ?? stringField(protocolTerms, ['asset'])
+    ?? stringField(nested, ['asset'])
+    ?? stringField(record, ['asset', 'asset_address', 'asset_contract'])
+    ?? stringField(fallbackPayment, ['asset', 'asset_symbol', 'asset_address', 'asset_contract'])
+    ?? stringField(record, ['price_currency', 'currency'])
+    ?? stringField(priceRecord, ['currency']);
   const asset = rawAsset && /^0x[a-fA-F0-9]{40}$/.test(rawAsset)
     ? (KNOWN_USDC_EARLY.has(rawAsset.toLowerCase()) ? 'USDC' : rawAsset.toLowerCase())
     : (rawAsset ?? 'USDC').toUpperCase();
   const network = normalizeNetwork(
     stringField(record, ['network'])
+      ?? stringField(protocolTerms, ['network'])
       ?? (Array.isArray(fallback.networks_caip2) ? String(fallback.networks_caip2[0] ?? '') : null)
       ?? (Array.isArray(record.chains) ? String(record.chains[0] ?? '') : null)
       ?? stringField(nested, ['network'])
+      ?? stringField(fallbackPayment, ['network'])
+      ?? stringField(fallback, ['network'])
   );
-  const payTo = normalizePayTo(stringField(record, ['payTo', 'pay_to', 'payout']) ?? stringField(nested, ['payTo', 'pay_to']));
-  const scheme = stringField(record, ['scheme']) ?? stringField(nested, ['scheme']);
-  const explicitAtomic = stringField(record, ['price_atomic', 'priceAtomic', 'maxAmountRequired', 'amount'])
+  const payTo = normalizePayTo(
+    stringField(record, ['payTo', 'pay_to', 'payout'])
+      ?? stringField(protocolTerms, ['payTo', 'pay_to'])
+      ?? stringField(nested, ['payTo', 'pay_to'])
+      ?? stringField(fallbackPayment, ['payTo', 'pay_to', 'payout'])
+      ?? stringField(fallback, ['payTo', 'pay_to', 'payout'])
+  );
+  const scheme = stringField(record, ['scheme'])
+    ?? stringField(protocolTerms, ['scheme'])
+    ?? stringField(nested, ['scheme'])
+    ?? stringField(fallbackPayment, ['scheme']);
+  const explicitAtomic = stringField(record, ['price_atomic', 'priceAtomic', 'maxAmountRequired'])
+    ?? stringField(protocolTerms, ['amountAtomic', 'price_atomic', 'maxAmountRequired', 'amount'])
     ?? stringField(nested, ['maxAmountRequired', 'amount']);
   const priceAtomic = explicitAtomic && /^\d+$/.test(explicitAtomic) ? explicitAtomic : priceToAtomic(priceUsd, asset);
-  return { priceUsd, asset, network, payTo, scheme, priceAtomic };
+  const derivedPriceUsd = !priceUsd && priceAtomic && asset === 'USDC'
+    ? trimDecimal(String(Number(priceAtomic) / 1_000_000))
+    : priceUsd;
+  return { priceUsd: derivedPriceUsd, asset, network, payTo, scheme, priceAtomic };
 }
 
 export function endpointUrlFrom(record: Record<string, unknown>, baseUrl: string | null): string | null {
@@ -363,10 +404,18 @@ export function mapWellKnownX402(body: unknown, pageUrl: string): ImportRow[] {
       if (!record) continue;
       const endpointUrl = endpointUrlFrom(record, pageUrl);
       if (!endpointUrl || urlIsForbiddenSource(endpointUrl)) continue;
-      try { if (new URL(endpointUrl).origin !== new URL(pageUrl).origin) continue; } catch { continue; }
+      try {
+        const endpoint = new URL(endpointUrl);
+        if (endpoint.origin !== new URL(pageUrl).origin) continue;
+        // A templated path is documentation, not a callable endpoint.
+        if (/[{}]|%7[bd]/i.test(endpoint.pathname)) continue;
+      } catch { continue; }
       const existing = byUrl.get(endpointUrl);
+      const payment = paymentFrom(record, doc);
+      // Keep the first priced record for a shared MCP URL. A later bare or
+      // differently priced tool entry must not silently overwrite its terms.
+      if (existing && (existing.priceAtomic || existing.priceUsd) && (payment.priceAtomic || payment.priceUsd)) continue;
       if (existing && existing.name && existing.name !== slugName(endpointUrl)) continue;
-      const payment = paymentFrom(record, record);
       byUrl.set(endpointUrl, baseRow({
         endpointUrl,
         method: (stringField(record, ['method']) ?? (Array.isArray(record.methods) ? String(record.methods[0] ?? 'GET') : 'GET')).toUpperCase(),
@@ -408,7 +457,11 @@ export function mapOpenApiDocument(body: unknown, pageUrl: string): ImportRow[] 
         continue;
       }
       if (urlIsForbiddenSource(endpointUrl)) continue;
-      try { if (new URL(endpointUrl).origin !== new URL(pageUrl).origin) continue; } catch { continue; }
+      try {
+        const endpoint = new URL(endpointUrl);
+        if (endpoint.origin !== new URL(pageUrl).origin) continue;
+        if (/[{}]|%7[bd]/i.test(endpoint.pathname)) continue;
+      } catch { continue; }
       const payment = paymentFrom(paymentInfo as Record<string, unknown>, paymentInfo as Record<string, unknown>);
       rows.push(baseRow({
         endpointUrl,

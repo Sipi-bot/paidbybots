@@ -18,6 +18,15 @@ export const SELLER_ORIGINS = [
   'https://arcanumfleet.com',
   'https://www.gero.uz',
   'https://api.clobradar.com',
+  // Warm sellers with live-checked discovery files on 2026-12-28. Exact files
+  // keep the hourly run inside its request and time budget.
+  ['https://api.macaroonnetwork.com/openapi.json', 'https://api.macaroonnetwork.com/.well-known/x402'],
+  ['https://krdata-api.krdata.workers.dev/openapi.json', 'https://krdata-api.krdata.workers.dev/.well-known/x402.json'],
+  ['https://krdata-dart-api.krdata.workers.dev/openapi.json', 'https://krdata-dart-api.krdata.workers.dev/.well-known/x402.json'],
+  ['https://convert.ioconnex.dev/.well-known/x402.json'],
+  ['https://prices.ioconnex.dev/.well-known/x402.json'],
+  ['https://search.ioconnex.dev/.well-known/x402.json'],
+  ['https://trust.ioconnex.dev/.well-known/x402.json'],
 ];
 
 export function rotationOffset(now = new Date(), pageSize = 200, total = 75010): number {
@@ -32,8 +41,9 @@ export async function runIngestSync(options: {
   save: SaveRow;
   now?: Date;
 }): Promise<{ sipiteno: ImportReport; sellers: ImportReport; index402: ImportReport; offset: number }> {
-  // 1 first-party + 3 files per seller origin + 1 index page, with headroom.
-  const budget = new RequestBudget(56, 150);
+  // First-party llms + manifest, standard seller scans, exact warm-seller
+  // files, llms.txt per origin, and one 402 Index page, with headroom.
+  const budget = new RequestBudget(76, 150);
   const sipiteno = await importOriginFiles({
     origins: FIRST_PARTY_ORIGINS,
     firstPartyOrigins: FIRST_PARTY_ORIGINS,

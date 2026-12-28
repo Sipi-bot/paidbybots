@@ -232,17 +232,25 @@ export async function importMcpRegistry(options: {
 }
 
 export async function importOriginFiles(options: {
-  origins: string[];
+  // A string is an origin to scan at the standard paths. A string array is
+  // one origin with exact discovery files, used when the live files are known
+  // and probing every standard path would waste the hourly request budget.
+  origins: Array<string | string[]>;
   fetchImpl: FetchLike;
   budget: RequestBudget;
   save: SaveRow;
   firstPartyOrigins?: string[];
 }): Promise<ImportReport> {
   const report = emptyReport();
-  for (const originInput of options.origins) {
+  for (const originEntry of options.origins) {
+    const originInputs = Array.isArray(originEntry) ? originEntry : [originEntry];
     let origin: string;
     try {
-      origin = new URL(originInput).origin;
+      origin = new URL(originInputs[0]).origin;
+      if (originInputs.some((input) => new URL(input).origin !== origin)) {
+        report.skipped += 1;
+        continue;
+      }
     } catch {
       report.skipped += 1;
       continue;
@@ -267,13 +275,22 @@ export async function importOriginFiles(options: {
       return report;
     }
     const hasLlmsTxt = llms.ok && llms.text.trim().length > 0;
+    const exactTargets = originInputs
+      .map((input) => new URL(input))
+      .filter((url) => url.pathname !== '/')
+      .map((url) => ({
+        path: `${url.pathname}${url.search}`,
+        kind: url.pathname.endsWith('/openapi.json') ? 'openapi' as const : 'well-known' as const,
+      }));
     const targets = firstParty
       ? [{ path: '/.well-known/x402', kind: 'well-known' as const }]
-      : [
-          { path: '/openapi.json', kind: 'openapi' as const },
-          { path: '/.well-known/x402', kind: 'well-known' as const },
-          { path: '/.well-known/x402.json', kind: 'well-known' as const },
-        ];
+      : exactTargets.length > 0
+        ? exactTargets
+        : [
+            { path: '/openapi.json', kind: 'openapi' as const },
+            { path: '/.well-known/x402', kind: 'well-known' as const },
+            { path: '/.well-known/x402.json', kind: 'well-known' as const },
+          ];
     for (const target of targets) {
       if (!(await options.budget.take())) {
         report.stoppedReason = 'request budget exhausted';
