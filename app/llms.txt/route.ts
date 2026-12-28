@@ -25,7 +25,7 @@ Get paid by bots: the honest directory of agent-payable APIs.
 
 This directory lists verified paid API endpoints that use the x402 protocol.
 x402 endpoints require payment (usually in USDC on Base) before delivering data.
-Free MCP servers and free or keyed APIs can also be listed with a free label, not a Verified 402 badge.
+Public listings are strictly Verified 402 endpoints. Free, keyed, queued, invalid, and unverified rows are tracked internally and are not public catalog rows.
 Paid MCP servers that charge with x402 inside JSON-RPC (HTTP 200 plus a payment challenge) are listed as paid x402 (MCP).
 
 ## Discovery Endpoints
