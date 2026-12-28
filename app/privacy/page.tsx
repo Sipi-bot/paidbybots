@@ -131,7 +131,7 @@ export default function PrivacyPage() {
 
           <h3>2.5 When product analytics is enabled</h3>
           <p>
-            If <code>NEXT_PUBLIC_POSTHOG_KEY</code> is set, PostHog records page views and campaign parameters such as <code>utm_source</code> so we can see which outreach links were used. Analytics stays off when that key is unset.
+            Vercel Web Analytics records aggregate page views, referrers, and campaign parameters such as <code>utm_source</code> so we can see which outreach links were used. If <code>NEXT_PUBLIC_POSTHOG_KEY</code> is set, PostHog also records page views and campaign parameters.
           </p>
 
           <h3>2.6 When a buyer uses a revshare referral URL or MCP call_service</h3>
@@ -343,7 +343,7 @@ export default function PrivacyPage() {
             <li>❌ Google Analytics or Mixpanel</li>
           </ul>
           <p>
-            Server-side hashed logs remain the default for {siteName}. When PostHog is configured, that script may store analytics identifiers in the browser so repeat visits and campaign parameters can be counted. Theme preference is stored in localStorage.
+            Vercel Web Analytics counts aggregate visits and campaign parameters. When PostHog is configured, that script may store analytics identifiers in the browser so repeat visits and campaign parameters can be counted. Theme preference is stored in localStorage.
           </p>
 
           <h2>12. Contact Us</h2>
