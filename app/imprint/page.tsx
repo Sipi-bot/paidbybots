@@ -30,7 +30,7 @@ export default function ImprintPage() {
 
           <p>
             <strong>VAT Number:</strong><br />
-            {process.env.NEXT_PUBLIC_COMPANY_VAT || '[To be added]'}
+            {process.env.NEXT_PUBLIC_COMPANY_VAT || 'CY10395652Y'}
           </p>
 
           <p>
