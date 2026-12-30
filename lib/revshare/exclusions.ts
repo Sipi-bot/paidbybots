@@ -1,5 +1,5 @@
 import { FAST_TRACK_PAY_TO } from '@/lib/fast-track';
-import { OPERATOR_FAST_TRACK_PAY_TO } from '@/lib/revshare/constants';
+import { OPERATOR_FAST_TRACK_PAY_TO, PREVIOUS_OPERATOR_PAY_TO } from '@/lib/revshare/constants';
 import { exclusionSet } from '@/lib/revshare/window';
 import { normalizeWallet } from '@/lib/revshare/wallets';
 
@@ -14,6 +14,7 @@ export function operatorWallets(): string[] {
   return [
     FAST_TRACK_PAY_TO,
     OPERATOR_FAST_TRACK_PAY_TO,
+    PREVIOUS_OPERATOR_PAY_TO,
     process.env.FEATURED_PAY_TO_ADDRESS ?? '',
     ...splitEnvWallets('REVSHARE_OPERATOR_WALLETS'),
     ...splitEnvWallets('REVSHARE_VERIFIER_WALLETS'),

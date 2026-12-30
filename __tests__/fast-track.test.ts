@@ -14,7 +14,7 @@ import {
 } from '@/lib/fast-track';
 import type { ProbeResult } from '@/lib/x402-probe';
 
-const PAY_TO = '0xe30f9cf88d8aa89b7265685318a7ab085d8e4b85';
+const PAY_TO = '0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2';
 
 function request(body: unknown, signature?: string) {
   const headers = new Headers({ 'content-type': 'application/json' });

@@ -7,7 +7,7 @@ export const FAST_TRACK_PRICE_USD = '0.25';
 export const FAST_TRACK_AMOUNT = '250000';
 export const FAST_TRACK_ASSET = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
 export const FAST_TRACK_NETWORK = 'eip155:8453';
-export const FAST_TRACK_PAY_TO = '0xe30f9cf88d8Aa89b7265685318a7ab085D8e4b85';
+export const FAST_TRACK_PAY_TO = '0xD9F5d6c343cD83e1B35D5ae4039A1213cB9c3ef2';
 export const FAST_TRACK_SCHEME = 'exact';
 export const FAST_TRACK_TALLY_ID = 'aggregate';
 

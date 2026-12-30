@@ -60,7 +60,10 @@ export const REVSHARE_PARTNERS = [NEXUS_PARTNER, KRISTO_PARTNER, SOORA_PARTNER] 
 export const BOOST_MONTH_PAY_ON_PROOF_USD = '49';
 
 /** Fast-track listing payments go to this operator wallet. */
-export const OPERATOR_FAST_TRACK_PAY_TO = '0xe30f9cf88d8aa89b7265685318a7ab085d8e4b85';
+export const OPERATOR_FAST_TRACK_PAY_TO = '0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2';
+
+/** Previous operator wallet; payments from it remain excluded from revenue share. */
+export const PREVIOUS_OPERATOR_PAY_TO = '0xe30f9cf88d8aa89b7265685318a7ab085d8e4b85';
 
 export const REFERRAL_CHANNELS = ['mcp', 'referral'] as const;
 export type ReferralChannel = (typeof REFERRAL_CHANNELS)[number];
