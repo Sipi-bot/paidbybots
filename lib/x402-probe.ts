@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { isKaspaAddress, isKaspaNetwork, kaspaAddressMatchesNetwork } from '@/lib/kaspa-address';
-import { atomicToDecimal } from '@/lib/payment-display';
+import { atomicToDecimal, isBscUsdcAsset } from '@/lib/payment-display';
 import { isPrivateOrLocalUrl } from '@/lib/ssrf';
 
 export interface X402PaymentRequirements {
@@ -59,8 +59,8 @@ export interface ProbeResult {
  * Converts atomic amount to decimal string using asset decimals.
  * Unknown assets stay in atomic units instead of assuming USDC's 6 decimals.
  */
-function convertAtomicAmount(atomicAmount: string, asset: string): string {
-  return atomicToDecimal(atomicAmount, asset);
+function convertAtomicAmount(atomicAmount: string, asset: string, network?: string): string {
+  return atomicToDecimal(atomicAmount, asset, network ?? '');
 }
 
 const USDC_ADDRESSES = new Set([
@@ -160,13 +160,13 @@ export function listPaymentOptions(accepts: unknown[]): PaymentOption[] {
     const kaspa = Boolean(network) && kaspaAddressMatchesNetwork(payTo, network);
     if (!solana && !evm && !kaspa) continue;
     const family = evm ? 'evm' : kaspa ? 'kaspa' : 'solana';
-    const usdc = assetRaw ? isUsdcAsset(assetRaw) : false;
+    const usdc = assetRaw ? isUsdcAsset(assetRaw) || isBscUsdcAsset(assetRaw) : false;
     const asset = usdc ? 'USDC' : assetRaw;
     const testnet = network ? isTestnetNetwork(network) : false;
     const complete = Boolean(network && asset && atomic && payTo);
     options.push({
       family,
-      price: atomic && asset ? convertAtomicAmount(atomic, asset) : '',
+      price: atomic && asset ? convertAtomicAmount(atomic, isBscUsdcAsset(assetRaw) ? assetRaw : asset, network) : '',
       priceAtomic: atomic ?? '',
       asset,
       network: network.toLowerCase(),
@@ -175,7 +175,20 @@ export function listPaymentOptions(accepts: unknown[]): PaymentOption[] {
       verifies: complete && !testnet,
     });
   }
-  return options;
+  return dedupePaymentOptions(options);
+}
+
+/** The same accepts[] is often served in both the PAYMENT-REQUIRED header and the JSON body. */
+export function dedupePaymentOptions(options: PaymentOption[]): PaymentOption[] {
+  const seen = new Set<string>();
+  const unique: PaymentOption[] = [];
+  for (const option of options) {
+    const key = [option.family, option.network, option.asset.toLowerCase(), option.payTo, option.priceAtomic].join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(option);
+  }
+  return unique;
 }
 
 /** Pick any complete EVM accept. Base USDC wins, then other Base terms, then other mainnets. */
@@ -202,12 +215,12 @@ export function selectAccept(accepts: unknown[]): AcceptSelection {
     if (payTo && !isEvmAddress(payTo) && !solanaShaped && !kaspaShaped) sawBadPayTo = true;
     if (!network || !assetRaw || !atomic || !isEvmAddress(payTo)) continue;
     const testnet = isTestnetNetwork(network);
-    const usdc = isUsdcAsset(assetRaw);
+    const usdc = isUsdcAsset(assetRaw) || isBscUsdcAsset(assetRaw);
     const base = isBaseMainnet(network);
     const asset = usdc ? 'USDC' : assetRaw;
     const score = testnet ? 0 : base && usdc ? 3 : base ? 2 : 1;
     candidates.push({
-      price: convertAtomicAmount(atomic, asset),
+      price: convertAtomicAmount(atomic, isBscUsdcAsset(assetRaw) ? assetRaw : asset, network),
       priceAtomic: atomic,
       asset,
       network: network.toLowerCase(),

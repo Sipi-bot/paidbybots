@@ -11,6 +11,7 @@ import { findPartnerForListing, publicPartnerOffer } from '@/lib/revshare/partne
 import { proxyPartnerRequest } from '@/lib/revshare/proxy';
 import type { Prisma } from '@prisma/client';
 import { ATTRIBUTION_HEADER, discoveryAttribution } from '@/lib/attribution-spec';
+import { mcpCorsPreflight, withMcpCors } from '@/lib/mcp-cors';
 
 function textResult(payload: unknown, isError = false) {
   return {
@@ -247,25 +248,25 @@ async function callTool(
 }
 
 function jsonRpc(status: number, body: unknown | null) {
-  if (body === null) return new NextResponse(null, { status });
-  return NextResponse.json(body, { status });
+  if (body === null) return withMcpCors(new NextResponse(null, { status }));
+  return withMcpCors(NextResponse.json(body, { status }));
 }
 
 export async function POST(request: NextRequest) {
   if (!acceptAllowsJson(request.headers.get('accept'))) {
-    return NextResponse.json(
+    return withMcpCors(NextResponse.json(
       { jsonrpc: '2.0', id: null, error: { code: -32000, message: 'Accept must include application/json or text/event-stream' } },
       { status: 406 }
-    );
+    ));
   }
   let payload: unknown;
   try {
     payload = await request.json();
   } catch {
-    return NextResponse.json(
+    return withMcpCors(NextResponse.json(
       { jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } },
       { status: 400 }
-    );
+    ));
   }
 
   const messages = Array.isArray(payload) ? payload : [payload];
@@ -285,24 +286,28 @@ export async function POST(request: NextRequest) {
     return jsonRpc(response.status, response.body);
   }
   if (outcomes.every((outcome) => outcome.kind === 'notification')) {
-    return new NextResponse(null, { status: 202 });
+    return withMcpCors(new NextResponse(null, { status: 202 }));
   }
   const bodies = outcomes
     .map((outcome) => rpcResponse(outcome).body)
     .filter((body) => body !== null);
-  return NextResponse.json(bodies);
+  return withMcpCors(NextResponse.json(bodies));
 }
 
 export async function GET() {
-  return NextResponse.json(mcpInfoPayload(siteOrigin()), {
+  return withMcpCors(NextResponse.json(mcpInfoPayload(siteOrigin()), {
     status: 200,
     headers: { Allow: 'GET, POST' },
-  });
+  }));
+}
+
+export async function OPTIONS() {
+  return mcpCorsPreflight();
 }
 
 export async function DELETE() {
-  return NextResponse.json(
+  return withMcpCors(NextResponse.json(
     { jsonrpc: '2.0', id: null, error: { code: -32000, message: 'Sessions are not stored.' } },
     { status: 405, headers: { Allow: 'POST' } }
-  );
+  ));
 }

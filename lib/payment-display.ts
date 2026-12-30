@@ -32,8 +32,28 @@ export function assetDecimals(asset: string | null | undefined): number | null {
   return null;
 }
 
-export function atomicToDecimal(atomicAmount: string, asset: string): string {
-  const decimals = assetDecimals(asset);
+/** Binance-Peg USDC on BNB Smart Chain uses 18 decimals, unlike USDC on Base (6). */
+export const BSC_USDC_ADDRESS = '0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d';
+
+export function isBscNetwork(network: string | null | undefined): boolean {
+  const value = (network || '').trim().toLowerCase();
+  return value === 'eip155:56' || value === '56' || value === 'bsc' || value === 'bsc-mainnet' || value === 'bnb-smart-chain';
+}
+
+export function isBscUsdcAsset(asset: string | null | undefined): boolean {
+  return (asset || '').trim().toLowerCase() === BSC_USDC_ADDRESS;
+}
+
+/** Decimals for an atomic amount, taking the network into account for BSC USDC. */
+export function assetDecimalsForNetwork(asset: string | null | undefined, network?: string | null): number | null {
+  if (isBscUsdcAsset(asset)) return 18;
+  const upper = (asset || '').trim().toUpperCase();
+  if (isBscNetwork(network) && (upper === 'USDC' || upper === 'USD COIN' || upper === 'USDC.BASE')) return 18;
+  return assetDecimals(asset);
+}
+
+export function atomicToDecimal(atomicAmount: string, asset: string, network?: string | null): string {
+  const decimals = network === undefined ? assetDecimals(asset) : assetDecimalsForNetwork(asset, network);
   if (decimals === null || !/^\d+$/.test(atomicAmount)) return atomicAmount;
   const amount = BigInt(atomicAmount);
   const divisor = BigInt(10) ** BigInt(decimals);
