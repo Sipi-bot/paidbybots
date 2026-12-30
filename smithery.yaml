@@ -1,0 +1,7 @@
+# Smithery server configuration for the PaidByBots MCP server.
+# Remote HTTP server: the hosted directory of verified x402 APIs.
+startCommand:
+  type: http
+  configSchema:
+    type: object
+  url: https://paidbybots.com/mcp
