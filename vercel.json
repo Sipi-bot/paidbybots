@@ -1,13 +1,14 @@
 {
-  "git": {
-    "deploymentEnabled": {
-      "fix/privacy-vat-20261230": false
-    }
-  },
   "regions": ["fra1"],
   "crons": [
     { "path": "/api/recheck", "schedule": "*/15 * * * *" },
     { "path": "/api/cron/ingest", "schedule": "7 * * * *" }
   ],
-  "git": { "deploymentEnabled": { "feat/mcp-directory-20261230": false } }
+  "git": {
+    "deploymentEnabled": {
+      "fix/privacy-vat-20261230": false,
+      "feat/mcp-directory-20261230": false,
+      "docs/mcp-directory-20261230": false
+    }
+  }
 }
