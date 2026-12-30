@@ -1,3 +1,33 @@
+# PaidByBots - MCP Server + Directory of 1,000+ verified x402 APIs
+
+**PaidByBots** lets AI agents pay per call for third-party APIs over x402
+(USDC on Base) without accounts, subscriptions or API keys.
+
+- Remote MCP endpoint: **https://paidbybots.com/mcp**
+- Product site: **https://paidbybots.com**
+- Official MCP Registry entry: **`bot.sipi/paidbybots` (v1.0.0, active)**
+- x402 payTo (self-custody): `0xD9F5d6c343cD83e1B35D5ae4039A1213cB9c3ef2`
+
+Agent-facing MCP tools: `search_services`, `get_service`, `check_before_pay`,
+`seller_health_report`, `call_service`, `list_changes`.
+Spec: https://paidbybots.com/attribution-spec. The server never signs or
+originates a payment - the buyer agent supplies its own x402 payment header.
+
+Connect (streamable HTTP):
+
+```json
+{
+  "mcpServers": {
+    "paidbybots": { "type": "http", "url": "https://paidbybots.com/mcp" }
+  }
+}
+```
+
+Sister catalog: Sipiteno Agent Pre-Checks (https://sipiteno.com/mcp,
+registry `bot.sipi/agent-prechecks`).
+
+---
+
 # x402 Directory
 
 A public directory for verified x402 API endpoints (agent-payable HTTP APIs that accept USDC on Base).
