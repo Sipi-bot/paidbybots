@@ -1,4 +1,5 @@
-import axios, { type AxiosResponse } from 'axios';
+import type { AxiosResponse } from 'axios';
+import { ProbeBlockedError, ProbeBudgetError, safeProbeRequest } from '@/lib/probe-transport';
 import { isPrivateOrLocalUrl } from '@/lib/ssrf';
 import {
   evaluateX402Challenge,
@@ -197,7 +198,7 @@ async function mcpPost(
 ): Promise<AxiosResponse | null> {
   const timeout = remainingMs(deadline);
   if (timeout < 1) return null;
-  return axios({
+  return safeProbeRequest({
     method: 'POST',
     url,
     data: payload,
@@ -313,7 +314,8 @@ export async function probeMcpX402Endpoint(url: string): Promise<ProbeResult | n
       if (result && !fallback) fallback = result;
     }
     return fallback;
-  } catch {
+  } catch (error) {
+    if (error instanceof ProbeBlockedError || error instanceof ProbeBudgetError) throw error;
     return null;
   }
 }

@@ -3,6 +3,8 @@ export const MCP_PROTOCOL_VERSION = '2025-03-26';
 export const MCP_TOOLS = [
   {
     name: 'search_services',
+    title: 'Search services',
+    annotations: { title: 'Search services', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: 'Search verified paid API endpoints by keyword, category, network, or asset. Never pays the endpoint.',
     inputSchema: {
       type: 'object',
@@ -18,6 +20,8 @@ export const MCP_TOOLS = [
   },
   {
     name: 'get_service',
+    title: 'Get service',
+    annotations: { title: 'Get service', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description:
       'Get one verified or imported endpoint by its URL. Revshare partner listings include a referral_url and an attribution flag. Pay through that URL or call_service so PaidByBots issues the X-PaidByBots-Ref marker. Spec: https://paidbybots.com/attribution-spec. This server never signs a payment.',
     inputSchema: {
@@ -28,6 +32,8 @@ export const MCP_TOOLS = [
   },
   {
     name: 'call_service',
+    title: 'Call partner service',
+    annotations: { title: 'Call partner service', readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true },
     description:
       'Forward an unpaid or buyer-paid request to a revshare partner listing. Issues or forwards the X-PaidByBots-Ref attribution marker and returns it as attribution_ref. Records the agent identifier and, when a payment header is present, the payer wallet. Never signs, never custodies funds, and never adds a payment of its own.',
     inputSchema: {
@@ -53,6 +59,8 @@ export const MCP_TOOLS = [
   },
   {
     name: 'check_before_pay',
+    title: 'Check before pay',
+    annotations: { title: 'Check before pay', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     description: 'Unpaid live probe. Reports whether an endpoint returns HTTP 402, or an MCP JSON-RPC x402 challenge on HTTP 200. This server never pays.',
     inputSchema: {
       type: 'object',
@@ -65,6 +73,8 @@ export const MCP_TOOLS = [
   },
   {
     name: 'list_changes',
+    title: 'List recent changes',
+    annotations: { title: 'List recent changes', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     description: 'List listings updated in the last N days.',
     inputSchema: {
       type: 'object',
@@ -76,6 +86,8 @@ export const MCP_TOOLS = [
   },
   {
     name: 'seller_health_report',
+    title: 'Seller health report',
+    annotations: { title: 'Seller health report', readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true },
     description: 'Unpaid x402 seller health report for a domain. Returns a 0-100 score, checks, and prioritised fixes. Never pays.',
     inputSchema: {
       type: 'object',

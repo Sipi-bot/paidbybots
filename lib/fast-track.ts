@@ -302,8 +302,8 @@ function isPublicHttpUrl(value: string): boolean {
   }
 }
 
-function atomicFromDecimal(price: string, asset: string, fallbackAtomic: string): string {
-  return decimalToAtomic(price, asset) ?? fallbackAtomic;
+function atomicFromDecimal(price: string, asset: string, fallbackAtomic: string, network: string): string {
+  return decimalToAtomic(price, asset, network) ?? fallbackAtomic;
 }
 
 export function listingFromProbe(
@@ -321,7 +321,7 @@ export function listingFromProbe(
     description: fields.description,
     category: fields.category,
     priceUsd: terms.price,
-    priceAtomic: terms.priceAtomic || atomicFromDecimal(terms.price, terms.asset, terms.priceAtomic),
+    priceAtomic: terms.priceAtomic || atomicFromDecimal(terms.price, terms.asset, terms.priceAtomic, terms.network),
     asset: terms.asset,
     network: terms.network,
     payTo: terms.payTo,

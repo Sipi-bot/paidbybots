@@ -1,5 +1,7 @@
 import { lookup as dnsLookup } from 'node:dns/promises';
 import net from 'node:net';
+import { healthBudget } from '@/lib/probe-budget';
+import { isPrivateIPv6, isPrivateOrLocalUrl } from '@/lib/ssrf';
 
 export const HEALTH_FETCH_TIMEOUT_MS = 4000;
 export const HEALTH_MAX_REDIRECTS = 3;
@@ -89,11 +91,7 @@ export function isBlockedIp(ip: string): boolean {
   }
 
   if (net.isIP(value) === 6) {
-    if (value === '::' || value === '::1') return true;
-    if (value.startsWith('fc') || value.startsWith('fd')) return true;
-    if (value.startsWith('fe8') || value.startsWith('fe9') || value.startsWith('fea') || value.startsWith('feb')) return true;
-    if (value.startsWith('ff')) return true;
-    return false;
+    return isPrivateIPv6(value);
   }
 
   return true;
@@ -166,6 +164,13 @@ export async function safeHttpsFetch(
   let current = urlString;
 
   for (let hop = 0; hop <= HEALTH_MAX_REDIRECTS; hop += 1) {
+    const budget = healthBudget.getStore();
+    if (budget) {
+      if (budget.used >= budget.limit) {
+        return { ok: false, url: current, error: 'probe request limit reached', latencyMs: Date.now() - started };
+      }
+      budget.used += 1;
+    }
     const allowed = await assertPublicHttpsUrl(current, lookup);
     if (!allowed.ok) {
       return { ok: false, url: current, error: allowed.error, blocked: true, latencyMs: Date.now() - started };
@@ -225,4 +230,48 @@ export async function safeHttpsFetch(
 export function hostMatchesDomain(hostname: string, domain: string): boolean {
   const host = hostname.toLowerCase();
   return host === domain || host.endsWith(`.${domain}`);
+}
+
+/** Validate an HTTP or HTTPS probe URL, including every resolved DNS address. */
+export async function resolvePublicProbeUrl(
+  urlString: string,
+  lookup: LookupFn = defaultLookup
+): Promise<
+  | { ok: true; url: URL; records: Array<{ address: string; family: number }> }
+  | { ok: false; error: string; unresolved?: boolean }
+> {
+  let url: URL;
+  try {
+    url = new URL(urlString);
+  } catch {
+    return { ok: false, error: 'URL is invalid' };
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') {
+    return { ok: false, error: 'only http and https URLs are fetched' };
+  }
+  if (url.username || url.password) return { ok: false, error: 'URLs with credentials are not allowed' };
+
+  const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.+$/, '');
+  if (isPrivateOrLocalUrl(urlString) || isBlockedHostname(hostname)) {
+    return { ok: false, error: 'private or local hosts are not allowed' };
+  }
+  if (net.isIP(hostname)) {
+    if (isBlockedIp(hostname)) return { ok: false, error: 'private or local addresses are not allowed' };
+    return { ok: true, url, records: [{ address: hostname, family: net.isIP(hostname) }] };
+  }
+  let records: Array<{ address: string; family: number }>;
+  try {
+    records = await lookup(hostname);
+  } catch {
+    return { ok: false, error: 'domain did not resolve', unresolved: true };
+  }
+  if (records.length === 0) return { ok: false, error: 'domain did not resolve', unresolved: true };
+  if (records.some((record) => isBlockedIp(record.address))) {
+    return { ok: false, error: 'domain resolves to a private or local address' };
+  }
+  return { ok: true, url, records };
+}
+
+export function resolveProbeRedirect(current: URL, location: string | null): string | null {
+  return resolveRedirect(current, location);
 }

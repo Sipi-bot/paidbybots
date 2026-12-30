@@ -1,0 +1,14 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.paidbybots/directory",
+  "title": "PaidByBots x402 API directory",
+  "description": "Discovery-only, free directory of x402 APIs: search listings, read one listing, get an unpaid price quote, list recent changes, score a seller domain, and read directory totals. Never signs, forwards or originates a payment.",
+  "version": "1.0.0",
+  "websiteUrl": "https://paidbybots.com",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://paidbybots.com/mcp/directory"
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 import axios from 'axios';
+import { ProbeBlockedError, ProbeBudgetError, safeProbeRequest } from '@/lib/probe-transport';
 import { isKaspaAddress, isKaspaNetwork, kaspaAddressMatchesNetwork } from '@/lib/kaspa-address';
-import { atomicToDecimal } from '@/lib/payment-display';
+import { atomicToDecimal, isBscUsdcAsset } from '@/lib/payment-display';
 import { isPrivateOrLocalUrl } from '@/lib/ssrf';
 
 export interface X402PaymentRequirements {
@@ -53,14 +54,91 @@ export interface ProbeResult {
   httpStatus?: number;
   postOnly?: boolean;
   failureClass?: ProbeFailure | null;
+  /** Original challenge received from the seller, sanitized and capped. */
+  rawChallenge?: RawChallenge;
+}
+
+export interface RawChallenge {
+  /** Original PAYMENT-REQUIRED header, when the seller sent one. */
+  payment_required: string | null;
+  /** Original challenge body, used only when there was no PAYMENT-REQUIRED header. */
+  body: string | null;
+  truncated: boolean;
+}
+
+const RAW_CHALLENGE_LIMIT = 4096;
+
+function cleanChallengeText(text: string): string {
+  return text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2060-\u206F\uFEFF]/g, '');
+}
+
+function sanitizeChallenge(item: unknown, depth: number): unknown {
+  if (depth > 32) return null;
+  if (typeof item === 'string') return cleanChallengeText(item);
+  if (Array.isArray(item)) return item.map((child) => sanitizeChallenge(child, depth + 1));
+  if (item && typeof item === 'object') {
+    const out: Record<string, unknown> = {};
+    for (const [key, child] of Object.entries(item as Record<string, unknown>)) {
+      Object.defineProperty(out, cleanChallengeText(key), {
+        value: sanitizeChallenge(child, depth + 1),
+        enumerable: true,
+        writable: true,
+        configurable: true,
+      });
+    }
+    return out;
+  }
+  return item;
+}
+
+function capUtf8(text: string): { text: string; truncated: boolean } {
+  const buf = Buffer.from(text, 'utf8');
+  if (buf.length <= RAW_CHALLENGE_LIMIT) return { text, truncated: false };
+  return { text: buf.subarray(0, RAW_CHALLENGE_LIMIT).toString('utf8').replace(/\uFFFD$/, ''), truncated: true };
+}
+
+export function captureRawChallenge(body: unknown, header: string | undefined): RawChallenge | undefined {
+  try {
+    if (header) {
+      let value = cleanChallengeText(header).replace(/[\r\n\t]/g, '');
+      try {
+        const decoded = Buffer.from(value, 'base64').toString('utf8');
+        const parsed = JSON.parse(decoded) as unknown;
+        const original = JSON.stringify(parsed);
+        const safe = JSON.stringify(sanitizeChallenge(parsed, 0));
+        if (original !== safe) value = Buffer.from(safe, 'utf8').toString('base64');
+      } catch {
+        // Not base64 JSON; the sanitized header text is returned.
+      }
+      const capped = capUtf8(value);
+      return { payment_required: capped.text, body: null, truncated: capped.truncated };
+    }
+    if (body === undefined || body === null) return undefined;
+    let text: string | undefined;
+    if (typeof body === 'string') {
+      text = cleanChallengeText(body);
+      try {
+        text = JSON.stringify(sanitizeChallenge(JSON.parse(body) as unknown, 0));
+      } catch {
+        // Plain text body.
+      }
+    } else {
+      text = JSON.stringify(sanitizeChallenge(body, 0));
+    }
+    if (typeof text !== 'string') return undefined;
+    const capped = capUtf8(text);
+    return { payment_required: null, body: capped.text, truncated: capped.truncated };
+  } catch {
+    return undefined;
+  }
 }
 
 /**
  * Converts atomic amount to decimal string using asset decimals.
  * Unknown assets stay in atomic units instead of assuming USDC's 6 decimals.
  */
-function convertAtomicAmount(atomicAmount: string, asset: string): string {
-  return atomicToDecimal(atomicAmount, asset);
+function convertAtomicAmount(atomicAmount: string, asset: string, network?: string): string {
+  return atomicToDecimal(atomicAmount, asset, network ?? '');
 }
 
 const USDC_ADDRESSES = new Set([
@@ -138,7 +216,10 @@ type AcceptRecord = {
   pay_to?: unknown;
   maxAmountRequired?: unknown;
   amount?: unknown;
+  scheme?: unknown;
 };
+
+const optionSchemes = new WeakMap<PaymentOption, string>();
 
 function readAccept(entry: unknown): AcceptRecord | null {
   if (!entry || typeof entry !== 'object') return null;
@@ -160,22 +241,37 @@ export function listPaymentOptions(accepts: unknown[]): PaymentOption[] {
     const kaspa = Boolean(network) && kaspaAddressMatchesNetwork(payTo, network);
     if (!solana && !evm && !kaspa) continue;
     const family = evm ? 'evm' : kaspa ? 'kaspa' : 'solana';
-    const usdc = assetRaw ? isUsdcAsset(assetRaw) : false;
+    const usdc = assetRaw ? isUsdcAsset(assetRaw) || isBscUsdcAsset(assetRaw) : false;
     const asset = usdc ? 'USDC' : assetRaw;
     const testnet = network ? isTestnetNetwork(network) : false;
     const complete = Boolean(network && asset && atomic && payTo);
-    options.push({
+    const option: PaymentOption = {
       family,
-      price: atomic && asset ? convertAtomicAmount(atomic, asset) : '',
+      price: atomic && asset ? convertAtomicAmount(atomic, isBscUsdcAsset(assetRaw) ? assetRaw : asset, network) : '',
       priceAtomic: atomic ?? '',
       asset,
       network: network.toLowerCase(),
       payTo: family === 'evm' ? payTo.toLowerCase() : payTo,
       testnet,
       verifies: complete && !testnet,
-    });
+    };
+    optionSchemes.set(option, typeof accept.scheme === 'string' ? accept.scheme.trim() : '');
+    options.push(option);
   }
-  return options;
+  return dedupePaymentOptions(options);
+}
+
+/** The same accepts[] is often served in both the PAYMENT-REQUIRED header and the JSON body. */
+export function dedupePaymentOptions(options: PaymentOption[]): PaymentOption[] {
+  const seen = new Set<string>();
+  const unique: PaymentOption[] = [];
+  for (const option of options) {
+    const key = JSON.stringify([option.family, option.network, option.asset.toLowerCase(), option.payTo, option.priceAtomic, optionSchemes.get(option) ?? '']);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(option);
+  }
+  return unique;
 }
 
 /** Pick any complete EVM accept. Base USDC wins, then other Base terms, then other mainnets. */
@@ -202,12 +298,12 @@ export function selectAccept(accepts: unknown[]): AcceptSelection {
     if (payTo && !isEvmAddress(payTo) && !solanaShaped && !kaspaShaped) sawBadPayTo = true;
     if (!network || !assetRaw || !atomic || !isEvmAddress(payTo)) continue;
     const testnet = isTestnetNetwork(network);
-    const usdc = isUsdcAsset(assetRaw);
+    const usdc = isUsdcAsset(assetRaw) || isBscUsdcAsset(assetRaw);
     const base = isBaseMainnet(network);
     const asset = usdc ? 'USDC' : assetRaw;
     const score = testnet ? 0 : base && usdc ? 3 : base ? 2 : 1;
     candidates.push({
-      price: convertAtomicAmount(atomic, asset),
+      price: convertAtomicAmount(atomic, isBscUsdcAsset(assetRaw) ? assetRaw : asset, network),
       priceAtomic: atomic,
       asset,
       network: network.toLowerCase(),
@@ -373,6 +469,19 @@ export function evaluateX402Challenge(
   header: string | undefined,
   method: string
 ): { result: ProbeResult | null; options: PaymentOption[] } {
+  const evaluated = evaluateChallengeInner(body, header, method);
+  if (evaluated.result) {
+    const rawChallenge = captureRawChallenge(body, header);
+    if (rawChallenge) evaluated.result = { ...evaluated.result, rawChallenge };
+  }
+  return evaluated;
+}
+
+function evaluateChallengeInner(
+  body: unknown,
+  header: string | undefined,
+  method: string
+): { result: ProbeResult | null; options: PaymentOption[] } {
   const options = listPaymentOptions(acceptsFrom(body, header));
   if (header) {
     const parsed = resultFromSelection(parseX402V2Header(header), method, 'v2');
@@ -530,7 +639,7 @@ export function publishedProbeDocumentUrls(document: unknown, endpointUrl: strin
 
 async function fetchPublishedProbeDocument(url: string): Promise<unknown | null> {
   try {
-    const response = await axios({
+    const response = await safeProbeRequest({
       method: 'GET',
       url,
       validateStatus: (status) => status === 200,
@@ -564,7 +673,7 @@ async function probePublishedUnpaidExample(
     const published = findPublishedUnpaidProbe(document, url);
     if (published) {
       try {
-        const response = await axios({
+        const response = await safeProbeRequest({
           method: 'POST',
           url,
           data: published.body,
@@ -626,7 +735,8 @@ async function probePublishedUnpaidExample(
           },
           note: null,
         };
-      } catch {
+      } catch (error) {
+        if (error instanceof ProbeBlockedError || error instanceof ProbeBudgetError) throw error;
         return { result: null, note: 'published unpaid_probe request failed' };
       }
     }
@@ -652,7 +762,7 @@ export async function probeX402Endpoint(url: string, probeOptions?: ProbeOptions
 
   for (const method of ['GET', 'POST'] as const) {
     try {
-      const response = await axios({
+      const response = await safeProbeRequest({
         method,
         url,
         validateStatus: (status) => true,
@@ -729,6 +839,17 @@ export async function probeX402Endpoint(url: string, probeOptions?: ProbeOptions
         failureClass: incomplete ? 'incomplete_v1' : 'unparsed_402',
       };
     } catch (error) {
+      if (error instanceof ProbeBlockedError) {
+        return {
+          success: false,
+          status: 'invalid',
+          message: 'URL or redirect targets private or local network (not allowed)',
+          failureClass: 'private_url',
+        };
+      }
+      if (error instanceof ProbeBudgetError) {
+        return { success: false, status: 'error', message: error.message };
+      }
       if (method === 'GET') continue;
       if (axios.isAxiosError(error)) {
         if (error.code === 'ECONNABORTED') {

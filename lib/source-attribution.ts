@@ -1,4 +1,4 @@
-import { assetDecimals, atomicToDecimal } from '@/lib/payment-display';
+import { assetDecimalsForNetwork, atomicToDecimal, isBscUsdcAsset } from '@/lib/payment-display';
 
 export type SourceFields = {
   operatorType: string;
@@ -55,11 +55,12 @@ export function visiblePayment(listing: {
   // Some seller submissions store the atomic amount in priceUsd (250000 for
   // 0.25 USDC). Prefer the atomic field converted with the asset decimals.
   const atomic = listing.priceAtomic?.trim();
-  const fromAtomic = atomic && listing.asset && assetDecimals(listing.asset) !== null && /^\d+$/.test(atomic)
-    ? atomicToDecimal(atomic, listing.asset)
+  const fromAtomic = atomic && listing.asset && assetDecimalsForNetwork(listing.asset, listing.network) !== null && /^\d+$/.test(atomic)
+    ? atomicToDecimal(atomic, listing.asset, listing.network)
     : null;
   const price = fromAtomic ?? (listing.priceUsd && listing.priceUsd.toLowerCase() !== 'unknown' ? listing.priceUsd : null);
-  const asset = price && listing.asset ? listing.asset : null;
+  const displayAsset = isBscUsdcAsset(listing.asset) ? 'USDC' : listing.asset;
+  const asset = price && displayAsset ? displayAsset : null;
   const network = listing.network?.trim() || null;
   const payTo = listing.payTo?.trim() || null;
   return { price, asset, network, payTo, show: Boolean(price || network || payTo) };
