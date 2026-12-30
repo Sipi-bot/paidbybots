@@ -7,8 +7,6 @@ import { precheckJwks } from '@/lib/precheck-issuer';
 import { issuerSeed } from '@/lib/precheck-runtime';
 import { verifyReceiptFirstV2 } from 'valid8tion-x402';
 
-export const dynamic = 'force-dynamic';
-
 type VerifyBody = {
   receipt?: Record<string, unknown>;
   accepted?: Record<string, unknown>;

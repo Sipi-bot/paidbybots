@@ -10,8 +10,6 @@ import {
 import { issuerSeed } from '@/lib/precheck-runtime';
 import { isPrivateOrLocalUrl } from '@/lib/ssrf';
 
-export const dynamic = 'force-dynamic';
-
 const PROBE_TIMEOUT_MS = 4000;
 
 export async function POST(request: NextRequest) {
