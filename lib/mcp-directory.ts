@@ -6,6 +6,8 @@ import { fullHealthReport, lookupDirectoryPresence, runSellerHealthReport } from
 import { getPublicStats, type StatsDb } from '@/lib/stats';
 import { isPrivateOrLocalUrl } from '@/lib/ssrf';
 import { siteOrigin } from '@/lib/discovery-docs';
+import { isBscNetwork, isBscUsdcAsset } from '@/lib/payment-display';
+import { visiblePayment } from '@/lib/source-attribution';
 import type { Prisma } from '@prisma/client';
 
 export const DIRECTORY_SERVER_INFO = {
@@ -34,7 +36,7 @@ const listingSummaryProperties = {
   operator_type: { type: 'string' },
 } as const;
 
-export const DIRECTORY_TOOLS = [
+const DIRECTORY_TOOL_DEFINITIONS = [
   {
     name: 'search_apis',
     title: 'Search x402 APIs',
@@ -98,7 +100,7 @@ export const DIRECTORY_TOOLS = [
     name: 'get_quote',
     title: 'Get an unpaid price quote',
     description:
-      'Make one unpaid probe of a listed endpoint (HTTP 402, or an MCP JSON-RPC x402 challenge) and return the status, x402 version, and decoded payment options with the price as a decimal, asset, network and payTo, plus the raw challenge. Never sends a payment header. Private and local hosts are refused.',
+      'Make one unpaid probe of a listed endpoint (HTTP 402, or an MCP JSON-RPC x402 challenge) and return the status, x402 version, and decoded payment options with the price as a decimal, asset, network and payTo, plus the raw challenge: the original PAYMENT-REQUIRED header, or the original challenge body when no header was sent, sanitized and capped at 4 KB. Never sends a payment header. Private and local hosts are refused.',
     annotations: { title: 'Get an unpaid price quote', ...READ_ONLY_OPEN },
     inputSchema: {
       type: 'object',
@@ -117,7 +119,14 @@ export const DIRECTORY_TOOLS = [
         x402_version: { type: ['string', 'null'] },
         message: { type: 'string' },
         accepts: { type: 'array', items: { type: 'object' } },
-        raw_challenge: { type: ['object', 'null'] },
+        raw_challenge: {
+          type: ['object', 'null'],
+          properties: {
+            payment_required: { type: ['string', 'null'] },
+            body: { type: ['string', 'null'] },
+            truncated: { type: 'boolean' },
+          },
+        },
       },
       required: ['url', 'paid', 'quote_available', 'status', 'accepts'],
     },
@@ -182,6 +191,27 @@ export const DIRECTORY_TOOLS = [
   },
 ] as const;
 
+/** MCP clients may validate structuredContent even for tool errors, so each schema accepts the error shape. */
+export const DIRECTORY_TOOLS = DIRECTORY_TOOL_DEFINITIONS.map((tool) => {
+  const schema = tool.outputSchema as {
+    type: 'object';
+    properties?: Record<string, unknown>;
+    required?: readonly string[];
+  };
+  const required = schema.required ?? [];
+  return {
+    ...tool,
+    outputSchema: {
+      type: 'object' as const,
+      properties: { ...(schema.properties ?? {}), error: { type: 'string' } },
+      anyOf: [
+        { required: [...required] },
+        { required: ['error'], properties: { error: { type: 'string' } } },
+      ],
+    },
+  };
+});
+
 export const DIRECTORY_TOOL_NAMES: string[] = DIRECTORY_TOOLS.map((tool) => tool.name);
 
 export type ToolResult = {
@@ -200,6 +230,20 @@ export function structuredResult(payload: Record<string, unknown>, isError = fal
 
 function toolError(message: string, extra: Record<string, unknown> = {}): ToolResult {
   return structuredResult({ error: message, ...extra }, true);
+}
+
+function quoteError(message: string, extra: Record<string, unknown> = {}): ToolResult {
+  return toolError(message, {
+    url: '',
+    paid: false,
+    quote_available: false,
+    status: 'error',
+    http_status: null,
+    x402_version: null,
+    accepts: [],
+    raw_challenge: null,
+    ...extra,
+  });
 }
 
 type PropSpec = {
@@ -258,6 +302,8 @@ function oneLine(value: string | null | undefined): string | null {
 }
 
 type ListingRow = {
+  priceAtomic: string | null;
+  payTo: string | null;
   endpointUrl: string;
   name: string | null;
   description: string | null;
@@ -270,13 +316,21 @@ type ListingRow = {
   operatorType: string;
 };
 
+function catalogPrice(listing: ListingRow): { price_usd: string | null; asset: string | null } {
+  // BSC USDC uses 18 decimals. Normalize BSC rows, including ones stored before this fix.
+  if (isBscNetwork(listing.network) || isBscUsdcAsset(listing.asset)) {
+    const visible = visiblePayment(listing);
+    return { price_usd: visible.price, asset: visible.asset ?? listing.asset };
+  }
+  return { price_usd: listing.priceUsd, asset: listing.asset };
+}
+
 function summary(listing: ListingRow) {
   return {
     name: listing.name,
     url: listing.endpointUrl,
     description: oneLine(listing.description),
-    price_usd: listing.priceUsd,
-    asset: listing.asset,
+    ...catalogPrice(listing),
     networks: listing.network ? [listing.network] : [],
     verified: listing.verified402,
     verification_status: listing.checkStatus,
@@ -313,7 +367,10 @@ export async function callDirectoryTool(
   deps: DirectoryDeps = {}
 ): Promise<ToolResult> {
   const invalid = validateArgs(name, args);
-  if (invalid) return toolError(invalid);
+  if (invalid) {
+    if (name === 'get_quote') return quoteError(invalid, { url: typeof args.url === 'string' ? args.url : '' });
+    return toolError(invalid);
+  }
 
   if (name === 'search_apis') {
     const verifiedOnly = args.verified_only === undefined ? true : args.verified_only === true;
@@ -344,7 +401,7 @@ export async function callDirectoryTool(
       maxPrice === null
         ? rows
         : rows.filter((row) => {
-            const price = priceNumber(row.priceUsd);
+            const price = priceNumber(catalogPrice(row).price_usd);
             return price !== null && price <= maxPrice;
           });
     const picked = filtered.slice(0, limit);
@@ -379,28 +436,28 @@ export async function callDirectoryTool(
   if (name === 'get_quote') {
     const url = String(args.url).trim();
     if (isPrivateOrLocalUrl(url)) {
-      return toolError('Refused: ' + url + ' targets a private or local host.', { url, paid: false });
+      return quoteError('Refused: ' + url + ' targets a private or local host.', { url, paid: false });
     }
     const listing = await findListing(url);
-    if (!listing) return toolError('No listing for URL ' + url + '. Use search_apis.', { url, paid: false });
+    if (!listing) return quoteError('No listing for URL ' + url + '. Use search_apis.', { url, paid: false });
     const probe = deps.probe ?? ((target: string) => probeX402Endpoint(target));
     let result: ProbeResult;
     try {
       result = await probe(listing.endpointUrl);
     } catch (error) {
-      return toolError(
+      return quoteError(
         'The endpoint did not answer: ' + (error instanceof Error ? error.message : 'probe failed') + '. No price is quoted.',
         { url: listing.endpointUrl, paid: false }
       );
     }
     if (result.failureClass === 'private_url') {
-      return toolError('Refused: ' + listing.endpointUrl + ' targets a private or local host.', { url: listing.endpointUrl, paid: false });
+      return quoteError('Refused: ' + listing.endpointUrl + ' targets a private or local host.', { url: listing.endpointUrl, paid: false });
     }
     if (result.status === 'error') {
       const reason = /timeout/i.test(result.message)
         ? 'The endpoint did not answer within 10 seconds'
         : 'The endpoint did not answer (' + result.message + ')';
-      return toolError(reason + '. No price is quoted.', { url: listing.endpointUrl, paid: false, status: result.status });
+      return quoteError(reason + '. No price is quoted.', { url: listing.endpointUrl, paid: false, status: result.status });
     }
     const accepts = (result.options ?? []).map((option) => ({
       price: option.price,
@@ -423,10 +480,7 @@ export async function callDirectoryTool(
         message: result.message,
         method_used: result.methodUsed ?? null,
         accepts,
-        raw_challenge: {
-          payment: result.paymentRequirements ?? null,
-          options: result.options ?? [],
-        },
+        raw_challenge: result.rawChallenge ?? null,
       },
       !quoteAvailable
     );

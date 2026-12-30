@@ -53,7 +53,7 @@ export function assetDecimalsForNetwork(asset: string | null | undefined, networ
 }
 
 export function atomicToDecimal(atomicAmount: string, asset: string, network?: string | null): string {
-  const decimals = network === undefined ? assetDecimals(asset) : assetDecimalsForNetwork(asset, network);
+  const decimals = assetDecimalsForNetwork(asset, network);
   if (decimals === null || !/^\d+$/.test(atomicAmount)) return atomicAmount;
   const amount = BigInt(atomicAmount);
   const divisor = BigInt(10) ** BigInt(decimals);
@@ -64,9 +64,9 @@ export function atomicToDecimal(atomicAmount: string, asset: string, network?: s
   return `${whole}.${fractionStr}`;
 }
 
-export function decimalToAtomic(price: string, asset: string): string | null {
+export function decimalToAtomic(price: string, asset: string, network?: string | null): string | null {
   if (!/^\d+(\.\d+)?$/.test(price)) return null;
-  const decimals = assetDecimals(asset);
+  const decimals = assetDecimalsForNetwork(asset, network);
   if (decimals === null) return null;
   const [whole, fraction = ''] = price.split('.');
   const fractionPadded = (fraction + '0'.repeat(decimals)).slice(0, decimals);

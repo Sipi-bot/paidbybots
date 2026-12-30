@@ -3,6 +3,7 @@ import { logRequest } from '@/lib/access-log';
 import { siteOrigin } from '@/lib/discovery-docs';
 import { acceptAllowsJson, MCP_PROTOCOL_VERSION, rpcResponse, type JsonRpcId, type RpcOutcome } from '@/lib/mcp-jsonrpc';
 import { mcpCorsPreflight, withMcpCors } from '@/lib/mcp-cors';
+import { withProbeBudget } from '@/lib/probe-transport';
 import {
   DIRECTORY_INSTRUCTIONS,
   DIRECTORY_SERVER_INFO,
@@ -81,6 +82,10 @@ export async function dispatchDirectory(message: unknown): Promise<RpcOutcome> {
   return { kind: 'error', id, code: -32601, message: 'Method not found: ' + method, httpStatus: 200 };
 }
 
+export const DIRECTORY_MAX_BATCH = 10;
+export const DIRECTORY_MAX_PROBES_PER_REQUEST = 3;
+export const DIRECTORY_MAX_OUTBOUND_REQUESTS = 60;
+
 function json(status: number, body: unknown) {
   return withMcpCors(NextResponse.json(body, { status }));
 }
@@ -101,7 +106,39 @@ export async function POST(request: NextRequest) {
   }
 
   const messages = Array.isArray(payload) ? payload : [payload];
+  if (messages.length > DIRECTORY_MAX_BATCH) {
+    return json(400, {
+      jsonrpc: '2.0',
+      id: null,
+      error: { code: -32600, message: 'Invalid Request: a batch may contain at most ' + DIRECTORY_MAX_BATCH + ' requests.' },
+    });
+  }
+  const probes = messages.filter((message) => {
+    const record = asRecord(message);
+    if (!record || record.method !== 'tools/call') return false;
+    const name = asRecord(record.params)?.name;
+    return name === 'get_quote' || name === 'seller_health';
+  }).length;
+  if (probes > DIRECTORY_MAX_PROBES_PER_REQUEST) {
+    return json(400, {
+      jsonrpc: '2.0',
+      id: null,
+      error: {
+        code: -32600,
+        message: 'Invalid Request: at most ' + DIRECTORY_MAX_PROBES_PER_REQUEST + ' get_quote or seller_health calls are allowed per request.',
+      },
+    });
+  }
   const outcomes: RpcOutcome[] = [];
+  return withProbeBudget(DIRECTORY_MAX_OUTBOUND_REQUESTS, () => processMessages(payload, messages, outcomes, request));
+}
+
+async function processMessages(
+  payload: unknown,
+  messages: unknown[],
+  outcomes: RpcOutcome[],
+  request: NextRequest
+) {
   for (const message of messages) {
     const record = asRecord(message);
     const method = record && typeof record.method === 'string' ? record.method : null;

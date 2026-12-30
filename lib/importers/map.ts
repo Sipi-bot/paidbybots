@@ -1,7 +1,7 @@
 import { provenanceIsForbidden, urlIsForbiddenSource } from '@/lib/importers/policy';
 import type { ImportRow } from '@/lib/importers/types';
 import { isKaspaAddress } from '@/lib/kaspa-address';
-import { decimalToAtomic } from '@/lib/payment-display';
+import { atomicToDecimal, decimalToAtomic, isBscNetwork } from '@/lib/payment-display';
 
 const PERSONAL_KEYS = new Set([
   'email',
@@ -42,9 +42,9 @@ export function normalizePayTo(value: string | null): string | null {
   return isKaspaAddress(trimmed) ? trimmed : null;
 }
 
-export function priceToAtomic(priceUsd: string | null, asset: string | null): string | null {
+export function priceToAtomic(priceUsd: string | null, asset: string | null, network?: string | null): string | null {
   if (!priceUsd) return null;
-  return decimalToAtomic(priceUsd, asset || '');
+  return decimalToAtomic(priceUsd, asset || '', network);
 }
 
 function baseRow(partial: Omit<ImportRow, 'claimed' | 'sponsored' | 'operatorType' | 'verified402' | 'hasOpenapi' | 'hasWellKnownX402' | 'hasLlmsTxt' | 'method'> & {
@@ -147,9 +147,9 @@ function paymentFrom(record: Record<string, unknown>, fallback: Record<string, u
   const explicitAtomic = stringField(record, ['price_atomic', 'priceAtomic', 'maxAmountRequired'])
     ?? stringField(protocolTerms, ['amountAtomic', 'price_atomic', 'maxAmountRequired', 'amount'])
     ?? stringField(nested, ['maxAmountRequired', 'amount']);
-  const priceAtomic = explicitAtomic && /^\d+$/.test(explicitAtomic) ? explicitAtomic : priceToAtomic(priceUsd, asset);
+  const priceAtomic = explicitAtomic && /^\d+$/.test(explicitAtomic) ? explicitAtomic : priceToAtomic(priceUsd, asset, network);
   const derivedPriceUsd = !priceUsd && priceAtomic && asset === 'USDC'
-    ? trimDecimal(String(Number(priceAtomic) / 1_000_000))
+    ? (isBscNetwork(network) ? atomicToDecimal(priceAtomic, asset, network) : trimDecimal(String(Number(priceAtomic) / 1_000_000)))
     : priceUsd;
   return { priceUsd: derivedPriceUsd, asset, network, payTo, scheme, priceAtomic };
 }
@@ -506,7 +506,7 @@ export function toFirstPartyRow(input: FirstPartyInput): ImportRow {
   const asset = input.asset ? input.asset.toUpperCase() : null;
   const priceAtomic = input.priceAtomic && /^\d+$/.test(input.priceAtomic)
     ? input.priceAtomic
-    : priceToAtomic(priceUsd, asset);
+    : priceToAtomic(priceUsd, asset, input.network ?? null);
   return {
     endpointUrl: input.endpointUrl.trim(),
     method: (input.method || 'GET').toUpperCase(),
