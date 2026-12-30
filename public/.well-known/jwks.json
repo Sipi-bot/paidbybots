@@ -1,0 +1,10 @@
+{
+  "keys": [
+    {
+      "kty": "OKP",
+      "crv": "Ed25519",
+      "kid": "precheck-issuer-1",
+      "x": "_GaCY7dsT3JVGZ86AceGBMso7GPQaTd1VviOW2WB57s"
+    }
+  ]
+}

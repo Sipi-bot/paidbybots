@@ -1,0 +1,31 @@
+{
+  "intentBinding": {
+    "comparisons": [
+      [
+        "resource",
+        "resource",
+        "equals"
+      ],
+      [
+        "network",
+        "network",
+        "equals"
+      ],
+      [
+        "asset",
+        "asset",
+        "equals"
+      ],
+      [
+        "payTo",
+        "payTo",
+        "equals"
+      ],
+      [
+        "maxAmount",
+        "amount",
+        "at_least"
+      ]
+    ]
+  }
+}
