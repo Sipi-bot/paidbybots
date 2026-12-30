@@ -39,7 +39,7 @@ export default function PrivacyPage() {
             {companyName}<br />
             {process.env.NEXT_PUBLIC_COMPANY_LOCATION || 'Larnaca, Cyprus'}<br />
             Registration: {process.env.NEXT_PUBLIC_COMPANY_REGISTRATION || '[To be added]'}<br />
-            VAT: {process.env.NEXT_PUBLIC_COMPANY_VAT || '[To be added]'}
+            VAT: {process.env.NEXT_PUBLIC_COMPANY_VAT || 'CY10395652Y'}
           </p>
           <p>
             <strong>Contact for Privacy Matters:</strong><br />
