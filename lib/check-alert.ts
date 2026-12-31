@@ -3,7 +3,7 @@ import { normalizeLeadEmail } from '@/lib/seller-lead';
 export const CHECK_ALERT_SOURCE_PAGE = '/check';
 export const CHECK_ALERT_NO_DOMAIN = 'not-provided';
 export const CHECK_ALERT_CONSENT_LABEL =
-  'Yes, email me free if this endpoint\'s 402 wallet or payment terms break. Sipiteno Ltd uses this email only for these alerts. I can ask to be removed at any time.';
+  'Yes, email me free if this endpoint\'s 402 wallet or payment terms break. Sipiteno Ltd uses this email only to contact me about this endpoint. I can ask to be removed at any time.';
 
 export type CheckAlertInput = {
   email: string;

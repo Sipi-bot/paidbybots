@@ -34,7 +34,7 @@ export function CheckAlertForm({ checkedUrl }: { checkedUrl: string }) {
   if (done) {
     return (
       <p className="rounded-xl border border-line p-3 text-sm text-ink">
-        Saved. We have your email for alerts about this endpoint.
+        Saved. We have your email and your consent for this endpoint.
       </p>
     );
   }
