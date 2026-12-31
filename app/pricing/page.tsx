@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/PageHeader';
 import { siteOrigin } from '@/lib/discovery-docs';
+import { DistributionBlast } from '@/components/DistributionBlast';
 import { stripeLinks } from '@/lib/stripe-links';
 
 export const metadata: Metadata = {
@@ -121,6 +122,8 @@ export default function PricingPage() {
             </a>
           </p>
         </article>
+
+        <DistributionBlast />
 
 
 

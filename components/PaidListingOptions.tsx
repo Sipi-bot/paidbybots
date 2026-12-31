@@ -1,3 +1,4 @@
+import { DistributionBlast } from '@/components/DistributionBlast';
 import { stripeLinks } from '@/lib/stripe-links';
 
 export function PaidListingOptions({
@@ -37,6 +38,7 @@ export function PaidListingOptions({
           </span>
         </li>
       </ul>
+      <DistributionBlast compact />
       <p className="mt-3 text-sm text-muted">
         Full price list:{' '}
         <a href="/pricing" className="text-warm hover:underline">

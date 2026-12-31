@@ -2,9 +2,11 @@ import type { Listing, Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { directoryOrderBy } from '@/lib/ranking';
 import { publicListingAnd } from '@/lib/listing-kind';
+import { categorySponsors } from '@/lib/category-sponsors';
 
 import {
   LAUNCH_BOOST_DURATION_MS,
+  LAUNCH_BOOST_SLOTS_PER_CATEGORY,
   selectLaunchBoostSlots,
 } from '@/lib/launch-boost-label';
 export * from '@/lib/launch-boost-label';
@@ -42,13 +44,21 @@ export async function categoryDirectoryPage(options: {
     }),
   });
 
-  const slots = selectLaunchBoostSlots(candidates, category, now);
+  // Active Category Sponsors consume the same two priority slots per category.
+  const sponsors = categorySponsors(category, now).filter((s) => Date.parse(s.startsAt) <= now.getTime());
+  const sponsorListingIds = new Set(sponsors.map((s) => s.listingId).filter((id): id is string => Boolean(id)));
+  const remaining = Math.max(0, LAUNCH_BOOST_SLOTS_PER_CATEGORY - sponsors.length);
+  const select = (rows: Listing[]) => {
+    if (!sponsors.length) return selectLaunchBoostSlots(rows, category, now);
+    return selectLaunchBoostSlots(rows.filter((r) => !sponsorListingIds.has(r.id)), category, now).slice(0, remaining);
+  };
+  const slots = select(candidates);
   const slotIds = slots.map((l) => l.id);
   const visibleSlots =
     search && slotIds.length
       ? await prisma.listing.findMany({ where: publicListingAnd({ category }, searchFilter, { id: { in: slotIds } }) })
       : slots;
-  const promoted = selectLaunchBoostSlots(visibleSlots, category, now);
+  const promoted = select(visibleSlots);
 
   const offset = (page - 1) * pageSize;
   const prefix = promoted.slice(offset, offset + pageSize);

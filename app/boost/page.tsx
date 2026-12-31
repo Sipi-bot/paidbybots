@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/PageHeader';
 import { BoostLeadForm } from '@/components/BoostLeadForm';
+import { DistributionBlast } from '@/components/DistributionBlast';
 import { siteOrigin } from '@/lib/discovery-docs';
 
 export const LAUNCH_BOOST_49_LINK = 'https://buy.stripe.com/7sY00i34D5pe206dYk0x22h';
@@ -74,6 +75,8 @@ export default async function BoostPage({
             .
           </p>
         </article>
+
+        <DistributionBlast />
 
         <article className="rounded-card border border-line bg-surface p-6 shadow-card">
           <h2 className="text-xl font-semibold text-ink">Not ready to pay?</h2>
