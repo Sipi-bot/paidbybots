@@ -4,6 +4,7 @@ import { prisma } from '@/lib/db';
 import { categorySlug, DIRECTORY_PAGE_SIZE, directoryPageCount, directorySearchQuery, pageNumber } from '@/lib/directory';
 import { siteOrigin } from '@/lib/discovery-docs';
 import { directoryOrderBy } from '@/lib/ranking';
+import { categoryDirectoryPage } from '@/lib/launch-boost-ranking';
 import { datasetJsonLd, graphJsonLd, organizationJsonLd, websiteJsonLd } from '@/lib/seo';
 import { getPublicStats, type StatsDb } from '@/lib/stats';
 import { publicListingAnd, publicListingWhere } from '@/lib/listing-kind';
@@ -48,6 +49,7 @@ export default async function Home({ searchParams }: PageProps) {
   const params = await searchParams;
   const search = directorySearchQuery(params);
   const page = pageNumber(typeof params.page === 'string' ? params.page : undefined);
+  const category = typeof params.category === 'string' ? params.category.trim() : '';
   const where = search
     ? publicListingAnd({
         OR: [
@@ -58,14 +60,20 @@ export default async function Home({ searchParams }: PageProps) {
       })
     : publicListingWhere();
 
-  const [total, listings, categoryCounts, stats] = await Promise.all([
-    prisma.listing.count({ where }),
-    prisma.listing.findMany({
-      where,
-      orderBy: directoryOrderBy(),
-      take: DIRECTORY_PAGE_SIZE,
-      skip: (page - 1) * DIRECTORY_PAGE_SIZE,
-    }),
+  const directory = category
+    ? categoryDirectoryPage({ category, search, page, pageSize: DIRECTORY_PAGE_SIZE })
+    : Promise.all([
+        prisma.listing.count({ where }),
+        prisma.listing.findMany({
+          where,
+          orderBy: directoryOrderBy(),
+          take: DIRECTORY_PAGE_SIZE,
+          skip: (page - 1) * DIRECTORY_PAGE_SIZE,
+        }),
+      ]).then(([count, rows]) => ({ total: count, listings: rows }));
+
+  const [{ total, listings }, categoryCounts, stats] = await Promise.all([
+    directory,
     prisma.listing.groupBy({
       by: ['category'],
       where: publicListingAnd({ NOT: { category: null } }),
@@ -85,6 +93,7 @@ export default async function Home({ searchParams }: PageProps) {
   const queryFor = (nextPage: number) => {
     const query = new URLSearchParams();
     if (search) query.set('search', search);
+    if (category) query.set('category', category);
     if (nextPage > 1) query.set('page', String(nextPage));
     const text = query.toString();
     return text ? `/?${text}` : '/';
@@ -132,8 +141,9 @@ export default async function Home({ searchParams }: PageProps) {
       </section>
       <SponsoredShelf shelf={shelf} listings={orderedShelfListings} />
       <main id="directory" className="mx-auto max-w-7xl px-4 py-8">
+        {category ? (<p className="mb-4 text-sm text-muted">Category: {category} · <Link href="/" className="text-warm hover:underline">All categories</Link></p>) : null}
         <h2 className="sr-only">Directory</h2>
-        <SearchBar initialSearch={search} />
+        <SearchBar initialSearch={search} category={category} />
         {categories.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {categories.map((row) => (

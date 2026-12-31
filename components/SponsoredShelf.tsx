@@ -20,7 +20,7 @@ export function SponsoredShelf({ shelf, listings }: { shelf: SponsoredShelfConfi
         </p>
         {shown.length > 0 ? (
           <div className="mt-5 grid min-w-0 gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {shown.map((listing) => <ListingCard key={listing.id} listing={{ ...listing, sponsored: true }} />)}
+            {shown.map((listing) => <ListingCard key={listing.id} listing={{ ...listing, sponsored: true, launchBoostPaidAt: null }} />)}
           </div>
         ) : (
           <p className="mt-4 text-sm text-muted">No partner is live on the shelf yet. <Link href="/pricing" className="text-warm hover:underline">See Category Sponsor pricing</Link> or email <a href="mailto:sales@sipiteno.com?subject=Sponsored%20shelf" className="text-warm hover:underline">sales@sipiteno.com</a> with subject Sponsored shelf.</p>

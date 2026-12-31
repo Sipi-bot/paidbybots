@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Listing } from '@prisma/client';
 import { claimHref } from '@/lib/directory';
+import { showsSponsoredLabel } from '@/lib/launch-boost-label';
 import { freeListingLabel, isLiveFreeListing, paidListingLabel } from '@/lib/listing-kind';
 import { displayNetwork } from '@/lib/payment-display';
 import { sourceAttribution, visiblePayment } from '@/lib/source-attribution';
@@ -49,7 +50,7 @@ export function ListingCard({ listing }: { listing: Listing }) {
               {paidListingLabel(listing)}{checked ? ` · ${checked}` : ''}
             </span>
           ) : null}
-          {listing.sponsored && listing.operatorType !== 'first_party' && (
+          {showsSponsoredLabel(listing) && (
             <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-warn-soft px-2 py-1 text-xs font-medium text-warn">
               Sponsored
             </span>

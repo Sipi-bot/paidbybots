@@ -80,6 +80,14 @@ export default function TermsPage() {
             Performance is reported only as verified external paid calls with transaction hashes.
             There is no refund for a placement period already shown.
           </p>
+          <p>
+            Launch Boost: for 30 days from payment, up to 2 active Launch Boost listings are shown first
+            in their category and in searches within that category on the website, ahead of other
+            listings. The earliest paid listings get these slots. Each active Launch Boost card is
+            labelled Sponsored. Additional Launch Boost listings, and listings whose 30 days have ended,
+            appear in the normal order. Launch Boost does not change verification, probe results, scores,
+            or the order of API and agent feeds. First-party listings are never Sponsored.
+          </p>
 
           <h2>First-party listings</h2>
           <p>

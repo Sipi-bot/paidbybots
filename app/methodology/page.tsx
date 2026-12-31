@@ -358,7 +358,7 @@ export default function MethodologyPage() {
           <p>
             Sponsored placements are labelled Sponsored on the card and in machine readable exports
             with sponsored set to true. Sponsorship never changes verification status, probe
-            results or any score. A sponsored endpoint that fails its check shows the failing
+            results or any score. In the human-facing category pages and category searches, up to 2 active Launch Boost listings are shown first, ahead of all other listings, for 30 days from payment. They carry a Sponsored label. API and agent feeds keep their existing order. A sponsored endpoint that fails its check shows the failing
             status like any other listing. First party Sipiteno listings are labelled as operated
             by Sipiteno and are not sold as sponsored slots.
           </p>

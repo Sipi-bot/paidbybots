@@ -211,7 +211,7 @@ export default function StateOfX402Week53() {
             .
           </p>
           <p className="mt-3 text-sm text-muted">
-            If you want a Sponsored label on a listing for 30 days,{' '}
+            If you want your listing shown first in your category with a Sponsored label for 30 days (up to 2 per category),{' '}
             <Link href="/boost" className="text-warm hover:underline">
               Launch Boost costs $49
             </Link>

@@ -12,6 +12,7 @@ jest.mock('next/link', () => {
 function listing(endpointUrl: string): Listing {
   return {
     id: 'lst_long',
+    launchBoostPaidAt: null,
     endpointUrl,
     method: 'GET',
     name: null,

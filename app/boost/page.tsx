@@ -9,12 +9,12 @@ export const LAUNCH_BOOST_49_LINK = 'https://buy.stripe.com/7sY00i34D5pe206dYk0x
 export const metadata: Metadata = {
   title: 'Launch Boost, $49 for 30 days',
   description:
-    'Launch Boost: $49 one-time. For 30 days your listed x402 endpoint carries a Sponsored label on PaidByBots. Verification and scores do not change.',
+    'Launch Boost: $49 one-time. For 30 days your listed x402 endpoint is shown first in your category with a Sponsored label, with a maximum of 2 Sponsored slots per category. Verification and scores do not change.',
   alternates: { canonical: '/boost' },
   openGraph: {
     title: 'Launch Boost, $49 for 30 days',
     description:
-      'Launch Boost: $49 one-time. For 30 days your listed x402 endpoint carries a Sponsored label on PaidByBots. Verification and scores do not change.',
+      'Launch Boost: $49 one-time. For 30 days your listed x402 endpoint is shown first in your category with a Sponsored label, with a maximum of 2 Sponsored slots per category. Verification and scores do not change.',
     url: `${siteOrigin()}/boost`,
   },
 };
@@ -30,12 +30,12 @@ export default async function BoostPage({
     <div>
       <PageHeader
         title="Launch Boost"
-        lede="$49 one-time. For 30 days, your listed endpoint carries a Sponsored label on PaidByBots."
+        lede="$49 one-time. For 30 days from payment, your listed endpoint is shown first in your category with a Sponsored label."
       />
       <main className="mx-auto max-w-3xl space-y-4 px-4 py-8">
         {paid ? (
           <p className="rounded-card border border-line bg-surface p-4 text-sm text-ink">
-            If you just paid, we apply the Sponsored label to the listing URL you entered at checkout.
+            If you just paid, we manually activate Launch Boost for the listing URL you entered at checkout.
           </p>
         ) : null}
 
@@ -43,9 +43,10 @@ export default async function BoostPage({
           <p className="text-sm font-medium text-muted">One-time · $49 · 30 days</p>
           <h2 className="mt-1 text-xl font-semibold text-ink">What Launch Boost includes</h2>
           <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-muted">
-            <li>For 30 days, the listing card shows a Sponsored label.</li>
-            <li>At checkout you enter the listing URL or domain, so we know which listing to label.</li>
-            <li>The label does not change verification, probe results, directory order, or any score.</li>
+            <li>For 30 days from payment, your listing is shown first in your category with a Sponsored label, including category searches.</li>
+            <li>There are at most 2 Sponsored slots per category, given to the earliest payments. Any other Sponsored listings stay in the normal order and keep the label.</li>
+            <li>At checkout you enter the listing URL or domain, so we know which listing to activate. We activate it manually after payment.</li>
+            <li>Launch Boost does not change verification, probe results, or scores. After 30 days, the listing automatically returns to the normal order.</li>
             <li>Sipiteno first-party listings are not sold as Sponsored.</li>
           </ul>
           <p className="mt-4 text-sm text-muted">

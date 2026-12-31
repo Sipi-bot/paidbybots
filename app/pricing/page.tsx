@@ -104,10 +104,12 @@ export default function PricingPage() {
           <h2 className="mt-1 text-xl font-semibold text-ink">Launch Boost</h2>
           <p className="mt-2 text-sm text-muted">
             At checkout, enter the URL or domain of your already listed endpoint. After payment, we
-            manually add a Sponsored label to that listing card for 30 days. The label does not change
-            verification, probe results, directory order, or any score. Sipiteno first-party listings
-            are not sold as Sponsored. Choose one: the free listing plus the optional 15 percent originated revshare, or
-            Launch Boost. The two are not combined.
+            manually activate Launch Boost. For 30 days from payment, your listing is shown first in
+            your category with a Sponsored label. There are at most 2 Sponsored slots per category,
+            given to the earliest payments; any other Sponsored listings stay in the normal order
+            and keep the label. Launch Boost does not change verification, probe results, or scores.
+            Sipiteno first-party listings are not sold as Sponsored. Choose one: the free listing plus
+            the optional 15 percent originated revshare, or Launch Boost. The two are not combined.
           </p>
           <p className="mt-4">
             <a

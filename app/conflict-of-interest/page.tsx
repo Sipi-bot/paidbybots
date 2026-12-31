@@ -65,6 +65,8 @@ export default async function ConflictOfInterestPage() {
             Apart from this order, first-party listings get no other advantage: the same verification probe, the same rules, no featured or sponsored slots, and search and category filters apply equally.
           </p>
 
+          <p>In the human-facing category pages and category searches, up to 2 active Launch Boost listings are shown first, ahead of all other listings, for 30 days from payment. They carry a Sponsored label. API and agent feeds keep their existing order.</p>
+
           <h3>2. Excluded from Featured/Sponsored</h3>
           <p>
             First-party listings are <strong>permanently excluded</strong> from:

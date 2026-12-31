@@ -3,7 +3,7 @@
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 
-export function SearchBar({ initialSearch = '' }: { initialSearch?: string }) {
+export function SearchBar({ initialSearch = '', category = '' }: { initialSearch?: string; category?: string }) {
   const router = useRouter();
   const [search, setSearch] = useState(initialSearch);
   const [pending, startTransition] = useTransition();
@@ -17,13 +17,14 @@ export function SearchBar({ initialSearch = '' }: { initialSearch?: string }) {
     if (next === initialSearch.trim()) return;
     const handle = window.setTimeout(() => {
       const params = new URLSearchParams();
+      if (category) params.set('category', category);
       if (next) params.set('search', next);
       startTransition(() => {
         router.replace(params.size ? `/?${params}` : '/', { scroll: false });
       });
     }, 250);
     return () => window.clearTimeout(handle);
-  }, [search, initialSearch, router]);
+  }, [search, initialSearch, router, category]);
 
   return (
     <form
@@ -32,6 +33,7 @@ export function SearchBar({ initialSearch = '' }: { initialSearch?: string }) {
         event.preventDefault();
         const next = search.trim();
         const params = new URLSearchParams();
+      if (category) params.set('category', category);
         if (next) params.set('search', next);
         startTransition(() => {
           router.replace(params.size ? `/?${params}` : '/', { scroll: false });

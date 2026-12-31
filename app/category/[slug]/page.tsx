@@ -3,9 +3,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ListingCard } from '@/components/ListingCard';
 import { prisma } from '@/lib/db';
-import { categorySlug, DIRECTORY_PAGE_SIZE, pageNumber } from '@/lib/directory';
-import { directoryOrderBy } from '@/lib/ranking';
 import { publicListingAnd } from '@/lib/listing-kind';
+import { categorySlug, DIRECTORY_PAGE_SIZE, directorySearchQuery, pageNumber } from '@/lib/directory';
+import { categoryDirectoryPage } from '@/lib/launch-boost-ranking';
 
 export const instant = false;
 
@@ -41,23 +41,30 @@ export default async function CategoryPage({
   searchParams,
 }: {
   params: Promise<{ slug: string }>;
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string; search?: string; q?: string }>;
 }) {
   const { slug } = await params;
   const query = await searchParams;
   const category = await categoryName(slug);
   if (!category) notFound();
   const page = pageNumber(query.page);
-  const where = publicListingAnd({ category: category.name });
-  const [total, listings] = await Promise.all([
-    prisma.listing.count({ where }),
-    prisma.listing.findMany({
-      where,
-      orderBy: directoryOrderBy(),
-      take: DIRECTORY_PAGE_SIZE,
-      skip: (page - 1) * DIRECTORY_PAGE_SIZE,
-    }),
-  ]);
+  const search = directorySearchQuery({
+    search: typeof query.search === 'string' ? query.search : undefined,
+    q: typeof query.q === 'string' ? query.q : undefined,
+  });
+  const { total, listings } = await categoryDirectoryPage({
+    category: category.name,
+    search,
+    page,
+    pageSize: DIRECTORY_PAGE_SIZE,
+  });
+  const pageHref = (next: number) => {
+    const params = new URLSearchParams();
+    if (search) params.set('search', search);
+    if (next > 1) params.set('page', String(next));
+    const qs = params.toString();
+    return `/category/${slug}${qs ? '?' + qs : ''}`;
+  };
   const pageCount = Math.max(1, Math.ceil(total / DIRECTORY_PAGE_SIZE));
   return (
     <div className="min-h-screen bg-gray-50">
@@ -69,6 +76,20 @@ export default async function CategoryPage({
         </div>
       </header>
       <main className="max-w-7xl mx-auto px-4 py-8">
+        <form role="search" action={`/category/${slug}`} method="get" className="mb-6 flex gap-2">
+          <label className="sr-only" htmlFor="category-search">Search in {category.name}</label>
+          <input
+            id="category-search"
+            name="search"
+            type="search"
+            defaultValue={search}
+            placeholder={`Search in ${category.name}`}
+            className="w-full min-w-0 rounded-xl border border-line bg-surface px-4 py-3 text-ink"
+          />
+          <button type="submit" className="rounded-full bg-warm px-5 py-3 text-sm font-medium text-warm-ink">
+            Search
+          </button>
+        </form>
         {listings.length === 0 ? (
           <p className="text-gray-600">No listings in this category.</p>
         ) : (
@@ -80,12 +101,12 @@ export default async function CategoryPage({
         )}
         <div className="mt-6 flex gap-4 text-sm">
           {page > 1 && (
-            <Link href={page === 2 ? `/category/${slug}` : `/category/${slug}?page=${page - 1}`} className="text-blue-600 hover:underline">
+            <Link href={pageHref(page - 1)} className="text-blue-600 hover:underline">
               Previous
             </Link>
           )}
           {page < pageCount && (
-            <Link href={`/category/${slug}?page=${page + 1}`} className="text-blue-600 hover:underline">
+            <Link href={pageHref(page + 1)} className="text-blue-600 hover:underline">
               Next
             </Link>
           )}

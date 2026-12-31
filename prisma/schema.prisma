@@ -70,6 +70,7 @@ model Listing {
   // Revenue features (behind flag)
   sponsored       Boolean  @default(false)
   featuredPaidTx  String?  // transaction hash if paid for featured
+  launchBoostPaidAt DateTime? // Stripe payment time; Launch Boost lasts 30 days from this time
   
   // Timestamps
   probeHistory    ListingProbeHistory[]

@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { showsSponsoredLabel } from '@/lib/launch-boost-label';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { formatDistanceToNow } from 'date-fns';
@@ -88,7 +89,7 @@ export default async function ListingPage({ params }: PageProps) {
                     {listing.lastCheckedAt ? ` · ${listing.lastCheckedAt.toISOString().slice(0, 10)}` : ''}
                   </span>
                 ) : null}
-                {listing.sponsored && listing.operatorType !== 'first_party' && (
+                {showsSponsoredLabel(listing) && (
                   <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-warn-soft px-3 py-1 text-sm text-warn">
                     Sponsored
                   </span>
