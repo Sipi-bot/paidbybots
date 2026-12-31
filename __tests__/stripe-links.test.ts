@@ -41,7 +41,7 @@ describe('stripe payment links', () => {
       tape: null,
     });
     expect(DEFAULT_STRIPE_LINK_FASTTRACK).toBe('https://buy.stripe.com/cNibJ0bB97xm9sybQc0x21T');
-    expect(DEFAULT_STRIPE_LINK_BOOST).toBe('https://buy.stripe.com/6oU9AS5cL7xm6gmg6s0x21U');
+    expect(DEFAULT_STRIPE_LINK_BOOST).toBe('https://buy.stripe.com/7sY00i34D5pe206dYk0x22h');
     expect(DEFAULT_STRIPE_LINK_DATASET).toBe('https://buy.stripe.com/5kQaEWax5aJyawCcUg0x21V');
   });
 

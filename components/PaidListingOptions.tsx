@@ -24,7 +24,7 @@ export function PaidListingOptions({
         </li>
         <li>
           <a href={links.launchBoost} className="font-medium text-warm hover:underline" rel="noopener noreferrer">
-            Launch Boost — $99 one-time
+            Launch Boost — $49 one-time
           </a>
           <span className="mt-1 block text-muted">
             30 days ranked above non-boosted third-party listings. The card is labeled Sponsored.

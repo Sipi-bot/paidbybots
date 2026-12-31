@@ -7,12 +7,12 @@ import { stripeLinks } from '@/lib/stripe-links';
 export const metadata: Metadata = {
   title: 'Pricing',
   description:
-    'Free listing, Verified Fast-Track at $49, Launch Boost at $99, the Verified x402 Market Dataset at $49, and optional seller services when checkout links are published.',
+    'Free listing, Verified Fast-Track at $49, Launch Boost at $49, the Verified x402 Market Dataset at $49, and optional seller services when checkout links are published.',
   alternates: { canonical: '/pricing' },
   openGraph: {
     title: 'Pricing',
     description:
-      'Free listing, Verified Fast-Track at $49, Launch Boost at $99, the Verified x402 Market Dataset at $49, and optional seller services when checkout links are published.',
+      'Free listing, Verified Fast-Track at $49, Launch Boost at $49, the Verified x402 Market Dataset at $49, and optional seller services when checkout links are published.',
     url: `${siteOrigin()}/pricing`,
   },
 };
@@ -100,7 +100,7 @@ export default function PricingPage() {
         </article>
 
         <article className="rounded-card border border-line bg-surface p-6 shadow-card">
-          <p className="text-sm font-medium text-muted">One-time · $99 · 30 days</p>
+          <p className="text-sm font-medium text-muted">One-time · $49 · 30 days</p>
           <h2 className="mt-1 text-xl font-semibold text-ink">Launch Boost</h2>
           <p className="mt-2 text-sm text-muted">
             For 30 days the listing is ranked above non-boosted third-party listings. The card is
@@ -113,7 +113,7 @@ export default function PricingPage() {
               className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink"
               rel="noopener noreferrer"
             >
-              Pay $99 with Stripe
+              Pay $49 with Stripe
             </a>
           </p>
         </article>

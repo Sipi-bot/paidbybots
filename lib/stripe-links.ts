@@ -5,7 +5,7 @@
  */
 
 export const DEFAULT_STRIPE_LINK_FASTTRACK = 'https://buy.stripe.com/cNibJ0bB97xm9sybQc0x21T';
-export const DEFAULT_STRIPE_LINK_BOOST = 'https://buy.stripe.com/6oU9AS5cL7xm6gmg6s0x21U';
+export const DEFAULT_STRIPE_LINK_BOOST = 'https://buy.stripe.com/7sY00i34D5pe206dYk0x22h';
 export const DEFAULT_STRIPE_LINK_DATASET = 'https://buy.stripe.com/5kQaEWax5aJyawCcUg0x21V';
 export const DEFAULT_STRIPE_LINK_WATCH = 'https://buy.stripe.com/9B6cN47kT18YfQW9I40x226';
 export const DEFAULT_STRIPE_LINK_FIX_SPRINT = 'https://buy.stripe.com/8x2dR8cFdeZOeMS2fC0x22c';
