@@ -158,6 +158,7 @@ export function sitemapEntries(origin = siteOrigin()) {
     '/',
     '/submit',
     '/pricing',
+    '/boost',
     '/dataset',
     '/about',
     '/privacy',
