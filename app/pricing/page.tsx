@@ -197,13 +197,17 @@ export default function PricingPage() {
               A labeled sponsored placement in one category. Sipiteno first-party listings stay first
               on page 1. Sponsorship is disclosed on the card and is not a verification result.
             </p>
+            <p className="mt-2 text-sm text-muted">
+              One Category Sponsor per category. The placement shares the 2 Sponsored slots in that
+              category with Launch Boost. Email us first so we can confirm the category is available;
+              we send a payment link only after that.
+            </p>
             <p className="mt-4">
               <a
-                href={links.sponsor}
+                href="mailto:sales@sipiteno.com?subject=Category%20Sponsor%20availability"
                 className="inline-flex rounded-full bg-warm px-4 py-2 text-sm font-medium text-warm-ink"
-                rel="noopener noreferrer"
               >
-                Pay $199 with Stripe
+                Email: check Category Sponsor availability
               </a>
             </p>
           </article>
