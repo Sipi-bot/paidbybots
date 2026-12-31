@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { CheckForm } from '@/components/CheckForm';
+import { CheckAlertForm } from '@/components/CheckAlertForm';
 import { PageHeader } from '@/components/PageHeader';
 
 export const instant = false;
@@ -26,6 +27,9 @@ export default async function CheckPage({
       <main className="mx-auto max-w-3xl px-4 py-8">
         <div className="min-w-0 max-w-full rounded-card border border-line bg-surface p-6 shadow-card">
           <CheckForm initialUrl={initialUrl} />
+        </div>
+        <div className="mt-6">
+          <CheckAlertForm checkedUrl="" />
         </div>
         <section className="mt-6 space-y-3 text-sm text-muted">
           <h2 className="font-semibold text-ink">What a failure means</h2>
