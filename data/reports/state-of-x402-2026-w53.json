@@ -1,0 +1,331 @@
+{
+  "slug": "state-of-x402-2026-w53",
+  "title": "State of x402, week 53 of 2026",
+  "snapshotUtc": "2026-12-31 13:42 UTC",
+  "snapshotAthens": "31 December 2026, 15:42 Athens",
+  "period": "ISO week 53 of 2026 (28 December 2026 to 3 January 2027)",
+  "source": "PaidByBots directory database (schema pbb), read-only snapshot",
+  "totals": {
+    "listings": 39143,
+    "verified402": 30700,
+    "broken": 5577,
+    "invalid": 4775,
+    "error": 802,
+    "solanaOnly": 1765,
+    "testnet": 326,
+    "serviceLevel": 106,
+    "validHeldBack": 665,
+    "freeListings": 4,
+    "hostsAll": 5806,
+    "hostsVerified": 4631,
+    "accessLog": 148289,
+    "probeHistory": 25799,
+    "probeListings": 18487,
+    "checked48h": 33453,
+    "latestCheckUtc": "2026-12-31 13:30 UTC"
+  },
+  "brokenReasons": [
+    {
+      "reason": "Answered 404 (not found)",
+      "n": 1023
+    },
+    {
+      "reason": "Answered 5xx (server or gateway error)",
+      "n": 980
+    },
+    {
+      "reason": "Answered another non-402 status",
+      "n": 967
+    },
+    {
+      "reason": "Unreachable, timeout or TLS error",
+      "n": 802
+    },
+    {
+      "reason": "Answered 410 (gone)",
+      "n": 644
+    },
+    {
+      "reason": "Returned 402 without valid x402 terms",
+      "n": 343
+    },
+    {
+      "reason": "Answered 200 (no payment challenge)",
+      "n": 317
+    },
+    {
+      "reason": "Answered 401 or 403 (auth wall)",
+      "n": 292
+    },
+    {
+      "reason": "Returned a hosting-disabled 402, not a price",
+      "n": 133
+    },
+    {
+      "reason": "Invalid payTo address format",
+      "n": 76
+    }
+  ],
+  "wallet": {
+    "invalidPayToFormat": 76,
+    "zeroAddressVerified": 4,
+    "verifiedPayToNotStored": 977,
+    "distinctPayToVerified": 2802
+  },
+  "price": {
+    "priced": 30636,
+    "p25": 0.003,
+    "median": 0.01,
+    "p75": 0.03,
+    "p90": 0.1,
+    "le0005": 12480,
+    "le001": 19392,
+    "gt100": 83,
+    "zero": 59
+  },
+  "priceBuckets": [
+    {
+      "bucket": "No price recorded",
+      "n": 64
+    },
+    {
+      "bucket": "$0",
+      "n": 59
+    },
+    {
+      "bucket": "Up to $0.001",
+      "n": 2481
+    },
+    {
+      "bucket": "$0.001 to $0.005",
+      "n": 9999
+    },
+    {
+      "bucket": "$0.005 to $0.01",
+      "n": 6912
+    },
+    {
+      "bucket": "$0.01 to $0.05",
+      "n": 6869
+    },
+    {
+      "bucket": "$0.05 to $0.10",
+      "n": 1395
+    },
+    {
+      "bucket": "$0.10 to $1",
+      "n": 2073
+    },
+    {
+      "bucket": "$1 to $100",
+      "n": 765
+    },
+    {
+      "bucket": "Over $100",
+      "n": 83
+    }
+  ],
+  "networks": [
+    {
+      "network": "Base (eip155:8453)",
+      "n": 29604
+    },
+    {
+      "network": "Not stored",
+      "n": 976
+    },
+    {
+      "network": "eip155:137",
+      "n": 28
+    },
+    {
+      "network": "eip155:4663",
+      "n": 19
+    },
+    {
+      "network": "kaspa:mainnet",
+      "n": 16
+    },
+    {
+      "network": "eip155:56",
+      "n": 15
+    },
+    {
+      "network": "eip155:5042",
+      "n": 9
+    },
+    {
+      "network": "eip155:143",
+      "n": 9
+    },
+    {
+      "network": "eip155:42220",
+      "n": 9
+    },
+    {
+      "network": "eip155:4217",
+      "n": 6
+    },
+    {
+      "network": "eip155:196",
+      "n": 2
+    },
+    {
+      "network": "eip155:5042002",
+      "n": 2
+    },
+    {
+      "network": "eip155:1187947933",
+      "n": 2
+    },
+    {
+      "network": "eip155:2099",
+      "n": 1
+    },
+    {
+      "network": "eip155:1030",
+      "n": 1
+    },
+    {
+      "network": "eip155:999",
+      "n": 1
+    }
+  ],
+  "versions": [
+    {
+      "ver": "x402 v2",
+      "n": 30389
+    },
+    {
+      "ver": "x402 v1",
+      "n": 311
+    }
+  ],
+  "schemes": [
+    {
+      "scheme": "exact",
+      "n": 27694
+    },
+    {
+      "scheme": "Not stored",
+      "n": 2753
+    },
+    {
+      "scheme": "upto",
+      "n": 235
+    },
+    {
+      "scheme": "batch-settlement",
+      "n": 18
+    }
+  ],
+  "methods": [
+    {
+      "method": "GET",
+      "n": 22188
+    },
+    {
+      "method": "POST",
+      "n": 8440
+    },
+    {
+      "method": "mcp-jsonrpc",
+      "n": 72
+    }
+  ],
+  "categories": [
+    {
+      "cat": "(uncategorised)",
+      "n": 13335,
+      "verified": 10472,
+      "broken": 2133
+    },
+    {
+      "cat": "data.crypto",
+      "n": 7491,
+      "verified": 5902,
+      "broken": 793
+    },
+    {
+      "cat": "compute.llm",
+      "n": 3414,
+      "verified": 2842,
+      "broken": 390
+    },
+    {
+      "cat": "data.web",
+      "n": 2742,
+      "verified": 2136,
+      "broken": 450
+    },
+    {
+      "cat": "data.defi",
+      "n": 2509,
+      "verified": 1916,
+      "broken": 238
+    },
+    {
+      "cat": "data.geo",
+      "n": 1511,
+      "verified": 1292,
+      "broken": 131
+    },
+    {
+      "cat": "tools.verification",
+      "n": 1107,
+      "verified": 830,
+      "broken": 173
+    },
+    {
+      "cat": "mcp",
+      "n": 789,
+      "verified": 71,
+      "broken": 715
+    },
+    {
+      "cat": "compute.media",
+      "n": 752,
+      "verified": 575,
+      "broken": 71
+    },
+    {
+      "cat": "data.stocks",
+      "n": 697,
+      "verified": 517,
+      "broken": 130
+    },
+    {
+      "cat": "data.fx",
+      "n": 668,
+      "verified": 573,
+      "broken": 59
+    },
+    {
+      "cat": "data.weather",
+      "n": 636,
+      "verified": 537,
+      "broken": 69
+    }
+  ],
+  "discovery": {
+    "verified": 30700,
+    "wellknown": 21013,
+    "openapi": 19955,
+    "llms": 2610,
+    "noDiscovery": 4288,
+    "claimed": 1298
+  },
+  "market": {
+    "name": "Settled Agent Income Report, Dec 21-28",
+    "url": "https://settled.tools/reports",
+    "generatedUtc": "2026-12-28 15:17 UTC",
+    "bazaarPaidUsd": 5774,
+    "bazaarPayouts": 322708,
+    "earningSellers": 829,
+    "payers": 3155,
+    "liveEndpoints": 125520,
+    "trackedEndpoints": 171040,
+    "priorWeekUsd": 8018,
+    "wowPct": -28
+  }
+}

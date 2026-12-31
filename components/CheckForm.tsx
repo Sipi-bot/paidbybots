@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { CopyButton } from '@/components/CopyButton';
 import { displayNetwork } from '@/lib/payment-display';
+import { CheckAlertForm } from '@/components/CheckAlertForm';
 
 type Option = {
   family: 'evm' | 'solana' | 'kaspa';
@@ -143,6 +144,7 @@ export function CheckForm({ initialUrl = '' }: { initialUrl?: string }) {
             Discovery files: /.well-known/x402 {result.discovery.wellKnownX402 ? 'yes' : 'no'}, openapi.json{' '}
             {result.discovery.openapi ? 'yes' : 'no'}, api-catalog {result.discovery.apiCatalog ? 'yes' : 'no'}.
           </p>
+          <CheckAlertForm checkedUrl={result.url} />
           <p className="flex gap-4">
             <Link href={result.links.claim} className="text-warm hover:underline">
               Claim this listing (free)
