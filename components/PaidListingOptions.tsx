@@ -27,8 +27,11 @@ export function PaidListingOptions({
             Launch Boost — $49 one-time
           </a>
           <span className="mt-1 block text-muted">
-            30 days ranked above non-boosted third-party listings. The card is labeled Sponsored.
-            Sipiteno first-party listings stay first.
+            At checkout, enter the URL or domain of your already listed endpoint. After payment, we
+            manually add a Sponsored label to that listing card for 30 days. The label does not change
+            verification, probe results, directory order, or any score. Sipiteno first-party listings
+            are not sold as Sponsored. Choose one: the free listing plus the optional 15 percent originated revshare, or
+            Launch Boost. The two are not combined.
           </span>
         </li>
       </ul>
