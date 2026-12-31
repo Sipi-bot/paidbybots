@@ -7,7 +7,9 @@ import { directoryOrderBy } from '@/lib/ranking';
 import { acceptAllowsJson, dispatchMcp, mcpInfoPayload, rpcResponse } from '@/lib/mcp-jsonrpc';
 import { probeX402Endpoint } from '@/lib/x402-probe';
 import { listingKindOf, publicListingAnd, publicListingWhere } from '@/lib/listing-kind';
-import { findPartnerForListing, publicPartnerOffer } from '@/lib/revshare/partners';
+import { findPartnerForListing, publicPartnerOffer, referralUrl } from '@/lib/revshare/partners';
+import { resolveReferralPartner } from '@/lib/revshare/measurement';
+import { isTestReferral } from '@/lib/revshare/attribution';
 import { proxyPartnerRequest } from '@/lib/revshare/proxy';
 import type { Prisma } from '@prisma/client';
 import { ATTRIBUTION_HEADER, discoveryAttribution } from '@/lib/attribution-spec';
@@ -104,7 +106,10 @@ async function callTool(
       },
       ...(partner
         ? publicPartnerOffer(partner, siteOrigin(), listing.id)
-        : { attribution: discoveryAttribution(siteOrigin()) }),
+        : {
+            attribution: discoveryAttribution(siteOrigin()),
+            referral_url: listing.operatorType === 'first_party' ? null : referralUrl(listing.id),
+          }),
     });
   }
 
@@ -117,12 +122,12 @@ async function callTool(
         ? await prisma.listing.findUnique({ where: { endpointUrl: url } })
         : null;
     if (!listing || !listing.verified402) return textResult({ error: 'Service not found' }, true);
-    const partner = await findPartnerForListing(listing);
+    const partner = await resolveReferralPartner(listing);
     if (!partner) {
       return textResult(
         {
           error:
-            'call_service is only available for revshare partner listings. Pay the seller URL directly.',
+            'call_service is not available for this listing. Pay the seller URL directly.',
         },
         true
       );
@@ -162,6 +167,15 @@ async function callTool(
           channel: 'mcp',
           agentId: typeof args.agent_id === 'string' ? args.agent_id : request.headers.get('user-agent'),
           headers: request.headers,
+          kind: 'proxy',
+          isTest:
+            args.pbb_test === true ||
+            args.pbb_test === '1' ||
+            isTestReferral({ headers: request.headers }) ||
+            (typeof args.attribution_ref === 'string' &&
+              isTestReferral({
+                headers: { get: (name: string) => (name.toLowerCase() === 'x-paidbybots-ref' ? String(args.attribution_ref) : null) },
+              })),
         },
       });
       const text = new TextDecoder().decode(result.body);

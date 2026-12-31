@@ -3,6 +3,8 @@ import { prisma } from '@/lib/db';
 import { logFunnel } from '@/lib/funnel';
 import { outboundField, outboundTarget } from '@/lib/outbound';
 import { isPrivateOrLocalUrl } from '@/lib/ssrf';
+import { recordOutboundReferralClick } from '@/lib/revshare/measurement';
+import { isTestReferral } from '@/lib/revshare/attribution';
 
 export async function GET(request: NextRequest) {
   const listingId = request.nextUrl.searchParams.get('listing')?.trim() ?? '';
@@ -20,5 +22,13 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({ error: 'No public URL for that field' }, { status: 404 });
   }
   await logFunnel(request, 'outbound_click', '/out');
+  if (field === 'endpoint') {
+    await recordOutboundReferralClick(listingId, {
+      channel: 'click',
+      headers: request.headers,
+      kind: 'click',
+      isTest: isTestReferral({ search: request.nextUrl.searchParams, headers: request.headers }),
+    });
+  }
   return NextResponse.redirect(target, 302);
 }

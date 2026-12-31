@@ -16,6 +16,9 @@ export type PartnerRecord = {
   attributionWindowDays: number;
   payoutThresholdUsd: string;
   enabled: boolean;
+  /** False when the seller has not agreed revshare terms. Missing means billable (legacy partners). */
+  billable?: boolean;
+  statementToken?: string | null;
 };
 
 export function referralUrl(listingId: string, origin = siteOrigin()): string {
