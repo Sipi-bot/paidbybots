@@ -26,6 +26,10 @@ Connect (streamable HTTP):
 Sister catalog: Sipiteno Agent Pre-Checks (https://sipiteno.com/mcp,
 registry `bot.sipi/agent-prechecks`).
 
+Agents can also submit and manage their own listing over MCP at
+**https://paidbybots.com/api/mcp** — see [docs/mcp.md](docs/mcp.md)
+(`claude mcp add --transport http paidbybots https://paidbybots.com/api/mcp`).
+
 ---
 
 # x402 Directory
