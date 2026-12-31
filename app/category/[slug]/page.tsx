@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ListingCard } from '@/components/ListingCard';
+import { CategorySponsorCard } from '@/components/CategorySponsorCard';
+import { categorySponsorCards } from '@/lib/category-sponsors';
 import { prisma } from '@/lib/db';
 import { publicListingAnd } from '@/lib/listing-kind';
 import { categorySlug, DIRECTORY_PAGE_SIZE, directorySearchQuery, pageNumber } from '@/lib/directory';
@@ -66,6 +68,8 @@ export default async function CategoryPage({
     return `/category/${slug}${qs ? '?' + qs : ''}`;
   };
   const pageCount = Math.max(1, Math.ceil(total / DIRECTORY_PAGE_SIZE));
+  // Category Sponsor card: page 1 of the unfiltered human-facing category view only.
+  const sponsorCards = page === 1 && !search ? categorySponsorCards(category.name) : [];
   return (
     <div className="min-h-screen bg-gray-50">
       <header className="bg-white shadow">
@@ -90,10 +94,13 @@ export default async function CategoryPage({
             Search
           </button>
         </form>
-        {listings.length === 0 ? (
+        {listings.length === 0 && sponsorCards.length === 0 ? (
           <p className="text-gray-600">No listings in this category.</p>
         ) : (
           <div className="grid min-w-0 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {sponsorCards.map((card) => (
+              <CategorySponsorCard key={card.id} card={card} />
+            ))}
             {listings.map((listing) => (
               <ListingCard key={listing.id} listing={listing} />
             ))}
