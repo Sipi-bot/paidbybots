@@ -5,6 +5,7 @@ import { prisma } from '@/lib/db';
 import { listingKindOf, publicListingWhere } from '@/lib/listing-kind';
 import { attributionSpecUrl, discoveryAttribution } from '@/lib/attribution-spec';
 import { siteOrigin } from '@/lib/discovery-docs';
+import { referralUrl } from '@/lib/revshare/partners';
 
 export async function GET(request: NextRequest) {
   await logRequest(request, { path: '/api/catalog', channel: 'rest' });
@@ -86,6 +87,7 @@ export async function GET(request: NextRequest) {
         },
         sponsored: listing.operatorType === 'first_party' ? false : listing.sponsored,
         attribution: discoveryAttribution(siteOrigin()),
+        referral_url: listing.operatorType === 'first_party' ? null : referralUrl(listing.id),
         operator_type: listing.operatorType,
         source: listing.source,
         source_license: listing.sourceLicense,

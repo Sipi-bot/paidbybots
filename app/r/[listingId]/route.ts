@@ -1,16 +1,13 @@
 import { NextRequest } from 'next/server';
-import { prisma } from '@/lib/db';
-import { findPartnerForListing } from '@/lib/revshare/partners';
+import { loadReferralListing, resolveReferralPartner } from '@/lib/revshare/measurement';
+import { isTestReferral } from '@/lib/revshare/attribution';
 import { proxyPartnerRequest, proxyResponse } from '@/lib/revshare/proxy';
 
 export const maxDuration = 30;
 
 async function handle(request: NextRequest, listingId: string) {
-  const listing = await prisma.listing.findUnique({
-    where: { id: listingId },
-    select: { id: true, endpointUrl: true, verified402: true },
-  });
-  const partner = listing?.verified402 ? await findPartnerForListing(listing) : null;
+  const listing = await loadReferralListing(listingId);
+  const partner = listing ? await resolveReferralPartner(listing) : null;
   if (!partner || !listing) {
     return Response.json({ error: 'No revshare referral route for that listing' }, { status: 404 });
   }
@@ -31,6 +28,8 @@ async function handle(request: NextRequest, listingId: string) {
         channel: 'referral',
         agentId,
         headers: request.headers,
+        kind: 'proxy',
+        isTest: isTestReferral({ search: request.nextUrl.searchParams, headers: request.headers }),
       },
     });
     return proxyResponse(result);

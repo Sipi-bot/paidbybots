@@ -119,6 +119,10 @@ Key fields:
 - source: Where the listing came from, with license
 - attribution: { header: "X-PaidByBots-Ref", spec_url, revshare_ready }
   revshare_ready is false until a seller passes the flagged test in the spec.
+  Each third-party catalog row also has referral_url = https://paidbybots.com/r/<listingId>.
+  Paying through referral_url or MCP call_service is what lets PaidByBots see the payer wallet.
+  A browser click on the listing page is logged as a click only and is not a paid call.
+  Direct calls to the seller URL are not attributable.
   Do not invent a marker. The referral URL and MCP call_service issue one:
   pbb_<seller>_<campaign>_<nonce>. Commission needs that marker in the seller
   log plus a settled transaction hash. Signed receipts are a spec only, key

@@ -1,5 +1,5 @@
 import { isPrivateOrLocalUrl } from '@/lib/ssrf';
-import { captureReferral, type ReferralContext } from '@/lib/revshare/attribution';
+import { captureReferral, isTestReferral, type ReferralContext } from '@/lib/revshare/attribution';
 import type { PartnerRecord } from '@/lib/revshare/partners';
 import { payerFromPaymentHeader, paymentHeaderFrom } from '@/lib/revshare/wallets';
 import { ATTRIBUTION_HEADER, resolveAttributionMarker } from '@/lib/attribution-spec';
@@ -31,7 +31,7 @@ export type ProxyResult = {
 function sellerUrl(endpointUrl: string, search: URLSearchParams): string {
   const target = new URL(endpointUrl);
   for (const [key, value] of search.entries()) {
-    if (key === 'agent' || key === 'agent_id') continue;
+    if (key === 'agent' || key === 'agent_id' || key === 'pbb_test') continue;
     target.searchParams.append(key, value);
   }
   return target.toString();
@@ -88,7 +88,13 @@ export async function proxyPartnerRequest(input: {
   });
   const paymentHeader = paymentHeaderFrom(input.headers);
   const payer = payerFromPaymentHeader(paymentHeader);
-  await captureReferral(input.partner, input.context, payer, input.listingId || input.partner.listingId);
+  const isTest = input.context.isTest ?? isTestReferral({ search: input.search, headers: input.headers });
+  await captureReferral(
+    input.partner,
+    { ...input.context, kind: input.context.kind ?? 'proxy', isTest },
+    payer,
+    input.listingId || input.partner.listingId
+  );
 
   const method = input.method.toUpperCase();
   const init: RequestInit = {
