@@ -39,6 +39,21 @@ export function SiteFooter() {
         <p className="text-xs text-faint">
           x402 and the x402 logo design are trademarks of LF Projects, LLC. Not affiliated with the x402 Foundation, Coinbase or the Linux Foundation.
         </p>
+        <a
+          href="https://peerpush.com/p/paidbybots"
+          target="_blank"
+          rel="noopener"
+          className="inline-block max-w-full self-start"
+        >
+          <img
+            src="https://peerpush.com/p/paidbybots/badge.png"
+            alt="PaidByBots on PeerPush"
+            width={230}
+            height={65}
+            loading="lazy"
+            style={{ width: 230, maxWidth: '100%', height: 'auto' }}
+          />
+        </a>
       </div>
     </footer>
   );
