@@ -37,7 +37,8 @@ describe('Distribution Blast checkout', () => {
   it('uses only the configured Distribution Blast link', () => {
     process.env[key] = 'https://buy.stripe.com/test_example123';
     const html = renderToStaticMarkup(createElement(DistributionBlast));
-    expect(html).toContain('https://buy.stripe.com/test_example123');
-    expect(html).toContain('Pay $99 with Stripe');
+    expect(html).not.toContain('https://buy.stripe.com/test_example123');
+    expect(html).toContain('action="/api/distribution-blast/checkout"');
+    expect(html).toContain('Continue to Stripe, $99');
   });
 });

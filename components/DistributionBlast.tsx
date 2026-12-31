@@ -36,7 +36,7 @@ export function DistributionBlast({ compact = false }: { compact?: boolean }) {
             <li>Within 72 hours of payment and complete intake, we make the submissions and send a report showing each one as live, pending, rejected or skipped. A second status report follows on day 14.</li>
             <li>Each catalog decides whether to publish your tool. We do not promise traffic or sales.</li>
             <li>If we make fewer than 25 agreed submissions within 72 hours, we refund the full $99. The deadline can change only if we agree in writing to wait for information from you.</li>
-            <li>The included Launch Boost starts at payment and covers one listing. It shares the limit of 2 priority Sponsored slots per category with the $49 Launch Boost, given to the earliest payments.</li>
+            <li>The included Launch Boost starts at payment and covers one listing. It shares the limit of 2 Sponsored slots per category with the $49 Launch Boost and Category Sponsorship.</li>
             <li>Choose one paid package per tool at a time. The $99 includes the Launch Boost and replaces the 15 percent revshare for the included boost period. The two are not combined.</li>
             <li>For independent sellers with a verified x402 endpoint already listed on PaidByBots. Email us before paying so we can confirm at least 25 compatible catalogs and check Sponsored availability. Some catalogs need your tool to also offer MCP.</li>
           </ul>
@@ -46,13 +46,34 @@ export function DistributionBlast({ compact = false }: { compact?: boolean }) {
         <a href={checkEmail} className="inline-flex rounded-full border border-line px-4 py-2 font-medium text-ink hover:underline">
           Check my tool for free
         </a>
+      </div>
+      <div className="mt-4 text-sm">
         {checkout ? (
-          <a href={checkout} className="inline-flex rounded-full bg-warm px-4 py-2 font-medium text-warm-ink" rel="noopener noreferrer">
-            Pay $99 with Stripe
-          </a>
+          <form action="/api/distribution-blast/checkout" method="get" className="flex flex-col gap-2 sm:flex-row sm:items-end">
+            <label className="flex flex-1 flex-col gap-1 text-ink">
+              PaidByBots listing URL
+              <input
+                type="url"
+                name="listing"
+                required
+                maxLength={2000}
+                placeholder="https://paidbybots.com/listing/..."
+                className="w-full rounded border border-line bg-surface px-3 py-2 text-ink"
+              />
+            </label>
+            <button
+              type="submit"
+              className="inline-flex justify-center rounded-full bg-warm px-4 py-2 font-medium text-warm-ink"
+            >
+              Continue to Stripe, $99
+            </button>
+          </form>
         ) : (
           <span className="text-muted">Checkout for Distribution Blast is not open yet.</span>
         )}
+        <p className="mt-2 text-muted">
+          Before opening payment, we check the 2 Sponsored slots in your category, which are shared with Launch Boost and Category Sponsorship. If both are full, you can join the waiting list without paying.
+        </p>
       </div>
     </section>
   );
