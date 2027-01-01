@@ -376,6 +376,14 @@ function challengeResponse(resourceUrl: string, error: string, status = 402): Re
 export function createFastTrackHandler(deps: FastTrackDeps) {
   return async function handleFastTrack(request: Request): Promise<Response> {
     const resourceUrl = deps.resourceUrl || new URL(request.url).href.split('?')[0];
+    // x402 spec: the paywall comes first. A POST without payment always gets the
+    // 402 challenge, even when the body is invalid; body validation happens after
+    // the challenge so unpaid agents discover the price before any 4xx.
+    const signature = paymentSignatureHeader(request.headers);
+    if (!signature) return challengeResponse(resourceUrl, 'Payment required');
+    const payload = decodePaymentPayload(signature);
+    if (!payload) return challengeResponse(resourceUrl, 'PAYMENT-SIGNATURE is not valid base64 JSON');
+
     let raw: unknown = {};
     try {
       raw = await request.json();
@@ -395,11 +403,6 @@ export function createFastTrackHandler(deps: FastTrackDeps) {
         { status: 409 }
       );
     }
-
-    const signature = paymentSignatureHeader(request.headers);
-    if (!signature) return challengeResponse(resourceUrl, 'Payment required');
-    const payload = decodePaymentPayload(signature);
-    if (!payload) return challengeResponse(resourceUrl, 'PAYMENT-SIGNATURE is not valid base64 JSON');
 
     const settlement = await deps.settle(payload, fastTrackRequirements());
     if (!settlement.success) {

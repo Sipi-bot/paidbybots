@@ -122,10 +122,28 @@ describe('fast-track challenge', () => {
 });
 
 describe('fast-track settlement', () => {
-  it('rejects a bad URL before asking for payment', async () => {
+  it('returns the 402 challenge even when the unpaid body is invalid', async () => {
     const store = deps();
     const response = await createFastTrackHandler(store)(request({ endpointUrl: 'not a url' }));
+    expect(response.status).toBe(402);
+    const decoded = JSON.parse(Buffer.from(response.headers.get('PAYMENT-REQUIRED') || '', 'base64').toString('utf8'));
+    expect(decoded.x402Version).toBe(2);
+    expect(decoded.accepts[0].payTo).toBe('0xD9F5d6c343cD83e1B35D5ae4039A1213cB9c3ef2');
+    expect(store.outcomes).toEqual([]);
+  });
+
+  it('rejects a bad URL before settlement when payment is present', async () => {
+    let settled = false;
+    const store = deps({
+      settle: async () => {
+        settled = true;
+        return { success: true, errorReason: null, transaction: '', network: 'eip155:8453' };
+      },
+    });
+    const signature = Buffer.from(JSON.stringify({ x402Version: 2 })).toString('base64');
+    const response = await createFastTrackHandler(store)(request({ endpointUrl: 'not a url' }, signature));
     expect(response.status).toBe(400);
+    expect(settled).toBe(false);
     expect(store.outcomes).toEqual([]);
   });
 
