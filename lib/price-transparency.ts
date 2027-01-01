@@ -15,6 +15,8 @@ export type MismatchField = 'amount' | 'asset' | 'network' | 'payTo';
 
 export type TransparencyTerms = {
   priceUsd?: string | null;
+  /** Alias used by X402PaymentRequirements; compared as priceUsd. */
+  price?: string | null;
   asset?: string | null;
   network?: string | null;
   payTo?: string | null;
@@ -55,7 +57,7 @@ export function compareDeclaredVsLive(
   live: TransparencyTerms | null | undefined
 ): TransparencyResult {
   const declaredPrice = declared?.priceUsd ?? null;
-  const livePrice = live?.priceUsd ?? null;
+  const livePrice = live?.priceUsd ?? live?.price ?? null;
   if (!live || !live.payTo) {
     // No usable live 402: nothing to compare against.
     return { status: 'no_402', mismatches: [], declaredPriceUsd: declaredPrice, livePriceUsd: null };
