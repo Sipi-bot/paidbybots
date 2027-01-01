@@ -4,6 +4,7 @@ import { probeFreeListing } from '@/lib/free-probe';
 import { isFreeListingKind } from '@/lib/listing-kind';
 import { recheckConfig, runRecheck } from '@/lib/recheck';
 import { probeX402Endpoint } from '@/lib/x402-probe';
+import { checkBasePayTo, fetchAfgPlanted, makeGetCode } from '@/lib/payto-guard';
 
 export const maxDuration = 60;
 
@@ -37,6 +38,10 @@ export async function GET(request: NextRequest) {
         });
       },
       config: recheckConfig(),
+      // PayTo portability: re-run the payTo guard when a live recheck observes
+      // a changed payTo address (lib/payto-portability.ts).
+      checkPayTo: (payTo) =>
+        checkBasePayTo(payTo, { getCode: makeGetCode(), afgPlanted: (address) => fetchAfgPlanted(address) }),
     });
 
     return NextResponse.json({

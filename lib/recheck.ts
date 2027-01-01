@@ -2,7 +2,8 @@ import { isFreeListingKind, LIVE_FREE_STATUS, publicListingWhere } from '@/lib/l
 import { newProbeQueueWhere, PROBE_CRON_INTERVAL_MINUTES, sellerSubmissionProbeQueueWhere } from '@/lib/probe-queue';
 import { compareDeclaredVsLive, formatMismatchFields, type TransparencyTerms } from '@/lib/price-transparency';
 import { isTestnetNetwork, type ProbeResult } from '@/lib/x402-probe';
-import { HOLD_MESSAGE, holdReasonForPayTo, holdStatusFor } from '@/lib/payto-guard';
+import { HOLD_MESSAGE, HOLD_REASON_GUARD, heldFields, holdReasonForPayTo, holdStatusFor, type PayToCheckVerdict } from '@/lib/payto-guard';
+import { recordPayToObservation } from '@/lib/payto-portability';
 
 export type RecheckRow = {
   id: string;
@@ -24,6 +25,10 @@ export type RecheckRow = {
   declaredAsset?: string | null;
   declaredNetwork?: string | null;
   declaredPayTo?: string | null;
+  // PayTo portability (lib/payto-portability.ts)
+  listingPayToHistory?: unknown;
+  payToStableSince?: Date | null;
+  payToChangeable?: string | null;
 };
 
 export type RecheckProbeResult = {
@@ -190,6 +195,9 @@ export async function runRecheck(options: {
   now?: Date;
   config?: Partial<RecheckConfig>;
   clock?: () => number;
+  /** PayTo portability: re-run the payTo guard on a changed live payTo (lib/payto-portability.ts). */
+  checkPayTo?: (payTo: string | null | undefined) => Promise<PayToCheckVerdict>;
+  log?: (line: string) => void;
 }): Promise<{ checked: number; skipped: number; results: Array<{ id: string; endpointUrl: string; status: string; verified402: boolean }> }> {
   const config = { ...recheckConfig(), ...options.config };
   const now = options.now ?? new Date();
@@ -312,6 +320,28 @@ export async function runRecheck(options: {
       : null;
     const transparency = declaredTerms ? compareDeclaredVsLive(declaredTerms, terms) : null;
 
+    // PayTo portability: observe the live payTo, keep the per-listing history
+    // and re-run the payTo guard on a CHANGED address before it can go back
+    // live (lib/payto-portability.ts). A static holdlist reason already holds
+    // the row, so the network guard is skipped in that case.
+    const payToObservation = await recordPayToObservation({
+      listingId: row.id,
+      currentPayTo: row.payTo,
+      livePayTo: terms?.payTo,
+      history: row.listingPayToHistory,
+      checkPayTo: options.checkPayTo,
+      staticHoldReason: payToHoldReason,
+      now: checkedAt,
+      log: options.log,
+    });
+    const portabilityData: Record<string, unknown> = {};
+    if (payToObservation.historyWrite) {
+      portabilityData.listingPayToHistory = payToObservation.history;
+    }
+    if (payToObservation.payToStableSince) {
+      portabilityData.payToStableSince = payToObservation.payToStableSince;
+    }
+
     const recheckData: Record<string, unknown> = payToHoldReason
       ? {
           // Held rows keep the exact public hold wording and stay hidden.
@@ -319,6 +349,7 @@ export async function runRecheck(options: {
           verified402: false,
           checkStatus: holdStatusFor(payToHoldReason),
           checkMessage: HOLD_MESSAGE,
+          ...portabilityData,
         }
       : {
           lastCheckedAt: checkedAt,
@@ -346,15 +377,25 @@ export async function runRecheck(options: {
                 priceMismatchFields: formatMismatchFields(transparency.mismatches),
               }
             : {}),
+          ...portabilityData,
+          // PayTo guard re-run on the changed payTo: a hold verdict keeps the
+          // listing hidden; a pass (or an incomplete check, which never holds
+          // alone) lets the updated payTo go back live.
+          ...(payToObservation.guardHold ? heldFields(HOLD_REASON_GUARD) : {}),
         };
     await options.db.listing.update({ where: { id: row.id }, data: recheckData });
-    const recordStatus = payToHoldReason ? holdStatusFor(payToHoldReason) : probeResult.status;
-    await options.db.listingProbeHistory?.create({ data: { listingId: row.id, checkedAt, status: recordStatus, verified402: !payToHoldReason && probeResult.success && mainnet, priceUsd: terms?.price ?? null, priceAtomic: terms?.priceAtomic ?? null, network: terms?.network ?? null, message: payToHoldReason ? HOLD_MESSAGE : probeResult.message } }).catch(() => undefined);
+    const guardHeld = payToHoldReason != null || payToObservation.guardHold;
+    const recordStatus = payToHoldReason
+      ? holdStatusFor(payToHoldReason)
+      : payToObservation.guardHold
+        ? holdStatusFor(HOLD_REASON_GUARD)
+        : probeResult.status;
+    await options.db.listingProbeHistory?.create({ data: { listingId: row.id, checkedAt, status: recordStatus, verified402: !guardHeld && probeResult.success && mainnet, priceUsd: terms?.price ?? null, priceAtomic: terms?.priceAtomic ?? null, network: terms?.network ?? null, message: guardHeld ? HOLD_MESSAGE : probeResult.message } }).catch(() => undefined);
     results.push({
       id: row.id,
       endpointUrl: row.endpointUrl,
       status: recordStatus,
-      verified402: !payToHoldReason && probeResult.success,
+      verified402: !guardHeld && probeResult.success,
     });
   });
 

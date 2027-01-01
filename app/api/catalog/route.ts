@@ -6,6 +6,7 @@ import { listingKindOf, publicListingWhere } from '@/lib/listing-kind';
 import { attributionSpecUrl, discoveryAttribution } from '@/lib/attribution-spec';
 import { siteOrigin } from '@/lib/discovery-docs';
 import { referralUrl } from '@/lib/revshare/partners';
+import { payToPortabilityPublic } from '@/lib/payto-portability';
 
 export async function GET(request: NextRequest) {
   await logRequest(request, { path: '/api/catalog', channel: 'rest' });
@@ -48,6 +49,8 @@ export async function GET(request: NextRequest) {
           sourceLicense: true,
           sourceUrl: true,
           submittedAt: true,
+          payToStableSince: true,
+          payToChangeable: true,
         },
       }),
     ]);
@@ -76,6 +79,9 @@ export async function GET(request: NextRequest) {
           asset: listing.asset,
           network: listing.network,
           pay_to: listing.payTo,
+          // PayTo portability (INFO only): stable-since timestamp when known,
+          // plus the neutral seller capability answer when it was stored.
+          ...payToPortabilityPublic(listing),
         },
         seller: {
           website: listing.sellerWebsite,

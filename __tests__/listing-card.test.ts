@@ -58,6 +58,8 @@ function listing(endpointUrl: string): Listing {
     declaredPayTo: null,
     priceMismatchFields: null,
     payToStableSince: null,
+    listingPayToHistory: null,
+    payToChangeable: null,
     sponsored: false,
     featuredPaidTx: null,
     observedAt: new Date('2026-12-10T12:00:00.000Z'),

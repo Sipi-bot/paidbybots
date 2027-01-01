@@ -1,7 +1,8 @@
 import { checkReportFromProbe, explainCheck, type CheckDiscovery, type SavedCheckReport } from '@/lib/check-report';
 import { decimalToAtomic } from '@/lib/payment-display';
 import type { ProbeResult } from '@/lib/x402-probe';
-import { HOLD_MESSAGE, type PayToCheckVerdict } from '@/lib/payto-guard';
+import { HOLD_MESSAGE, normalizePayTo, type PayToCheckVerdict } from '@/lib/payto-guard';
+import { normalizePayToChangeable, type PayToHistoryEntry } from '@/lib/payto-portability';
 import { discoveryAttribution } from '@/lib/attribution-spec';
 
 export const FAST_TRACK_PRICE_USD = '0.25';
@@ -79,6 +80,11 @@ export type ListingInsert = {
   hasWellKnownX402: boolean;
   sponsored: false;
   featuredPaidTx: null;
+  // PayTo portability: history starts at the pre-listing probe; the seller
+  // INFO answer is stored only and never blocks or warns.
+  payToStableSince?: Date | null;
+  listingPayToHistory?: PayToHistoryEntry[];
+  payToChangeable?: string | null;
 };
 
 export type FastTrackUpdate = {
@@ -100,6 +106,7 @@ export type FastTrackUpdate = {
   checkReport: SavedCheckReport;
   hasOpenapi: boolean;
   hasWellKnownX402: boolean;
+  payToChangeable?: string | null;
 };
 
 type CreatedListing = { id: string; endpointUrl: string; verified402: boolean; sponsored: boolean };
@@ -311,13 +318,14 @@ function atomicFromDecimal(price: string, asset: string, fallbackAtomic: string,
 
 export function listingFromProbe(
   endpointUrl: string,
-  fields: { name: string | null; description: string | null; category: string | null },
+  fields: { name: string | null; description: string | null; category: string | null; payToChangeable?: string | null },
   probe: ProbeResult,
   now: Date,
   report: SavedCheckReport
 ): ListingInsert | null {
   if (!probe.success || !probe.paymentRequirements) return null;
   const terms = probe.paymentRequirements;
+  const livePayTo = normalizePayTo(terms.payTo);
   return {
     endpointUrl,
     name: fields.name,
@@ -343,6 +351,11 @@ export function listingFromProbe(
     hasWellKnownX402: report.discovery.wellKnownX402,
     sponsored: false,
     featuredPaidTx: null,
+    payToStableSince: now,
+    ...(livePayTo
+      ? { listingPayToHistory: [{ payTo: livePayTo, firstSeenAt: now.toISOString(), lastSeenAt: now.toISOString() }] }
+      : {}),
+    payToChangeable: fields.payToChangeable ?? null,
   };
 }
 
@@ -393,10 +406,15 @@ export function createFastTrackHandler(deps: FastTrackDeps) {
       return challengeResponse(resourceUrl, settlement.errorReason || 'settlement_failed');
     }
 
+    // OPTIONAL seller INFO answer (yes/no/unknown) to
+    // PAYTO_CHANGEABLE_QUESTION. Stored on the listing only: it never blocks
+    // a listing and is never shown as a warning.
+    const payToChangeable = normalizePayToChangeable(body.payToChangeable);
     const fields = {
       name: sanitize(body.name, 200),
       description: sanitize(body.description, 1000),
       category: sanitize(body.category, 100),
+      payToChangeable,
     };
     const probe = await deps.probe(endpointUrl);
     const paidHeaders = {
@@ -497,6 +515,7 @@ export function createFastTrackHandler(deps: FastTrackDeps) {
             checkReport: data.checkReport,
             hasOpenapi: data.hasOpenapi,
             hasWellKnownX402: data.hasWellKnownX402,
+            ...(fields.payToChangeable ? { payToChangeable: fields.payToChangeable } : {}),
           })
         : await deps.createListing(data);
       await deps.record('listed');

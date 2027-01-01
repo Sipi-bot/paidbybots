@@ -23,6 +23,10 @@ const cors = {
   'ACCESS-CONTROL-EXPOSE-HEADERS': 'PAYMENT-REQUIRED, PAYMENT-RESPONSE',
 };
 
+// The POST body may carry an OPTIONAL seller INFO answer `payToChangeable`
+// ('yes' | 'no' | 'unknown') to "Can you change your payTo without
+// re-registering?". It is stored on the listing (lib/payto-portability.ts)
+// and never blocks the listing or surfaces as a warning.
 const handle = createFastTrackHandler({
   resourceUrl: `${siteOrigin()}/api/submit/fast-track`,
   findListing: (endpointUrl) =>
