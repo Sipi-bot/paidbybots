@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "npx prisma generate && next build",
-    "vercel-build": "if [ \"$VERCEL_ENV\" = \"preview\" ]; then npm run build; else prisma generate && prisma migrate deploy && tsx scripts/retag-x402-list-bases.ts && tsx scripts/restore-nohumans-attribution.ts && tsx scripts/seed-first-party.ts data/first-party-routes.json && tsx scripts/seed-revshare-partners.ts && next build; fi",
+    "vercel-build": "if [ \"$VERCEL_ENV\" = \"preview\" ]; then npm run build; else prisma generate && prisma migrate deploy && tsx scripts/retag-x402-list-bases.ts && tsx scripts/restore-nohumans-attribution.ts && tsx scripts/seed-first-party.ts data/first-party-routes.json && tsx scripts/apply-payto-holdlist.ts && next build; fi",
     "db:deploy": "prisma migrate deploy",
     "start": "next start",
     "lint": "eslint",

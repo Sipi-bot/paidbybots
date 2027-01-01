@@ -1,8 +1,20 @@
 {
-  "regions": ["fra1"],
+  "regions": [
+    "fra1"
+  ],
   "crons": [
-    { "path": "/api/recheck", "schedule": "*/15 * * * *" },
-    { "path": "/api/cron/ingest", "schedule": "7 * * * *" }
+    {
+      "path": "/api/recheck",
+      "schedule": "*/15 * * * *"
+    },
+    {
+      "path": "/api/cron/ingest",
+      "schedule": "7 * * * *"
+    },
+    {
+      "path": "/api/cron/payto-guard",
+      "schedule": "23 4 * * *"
+    }
   ],
   "git": {
     "deploymentEnabled": {

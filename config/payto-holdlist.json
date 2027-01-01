@@ -1,0 +1,47 @@
+{
+  "description": "PaidByBots payTo holdlist (Maryan-approved brief briefs/20270101-pbb-payto-guard.md, 1 Jan 2027). Listings whose Base payTo address failed a safety check are held: verified402=false, checkStatus='held: <reason>', checkMessage='Held: payment address failed a safety check.' Rows are kept; removal is a separate decision. Sources: payto-hijack-scan 2027-01-01 (on-chain eth_getCode + Base transfer simulation + AFG /api/planted), see Shared/openbot-fleet/briefs/payto-hijack-result.md.",
+  "entries": [
+    {
+      "payTo": "0x57eec52d76a4a78d4562fc2564101a4bd2e3f357",
+      "reason": "payTo_forwards_funds",
+      "endpointUrls": [
+        "https://x402-cf-worker.mulberry-boar.workers.dev/v1/meme-hunter",
+        "https://x402-cf-worker.mulberry-boar.workers.dev/v1/dinalibrium",
+        "https://x402-cf-worker.mulberry-boar.workers.dev/v1/wallet-profile",
+        "https://x402-cf-worker.mulberry-boar.workers.dev/v1/defi-sentiment"
+      ],
+      "addedAt": "2027-01-01",
+      "evidence": "EIP-7702 delegated to 0xd7d20e03c9793bd1b63291eea0021c8cc096a915 (unknown wallet provider); simulated inflow forwarded immediately; AFG taken_over.now=true."
+    },
+    {
+      "payTo": "0x1432f827cbda84d1242552b82baab0ce398f87fa",
+      "reason": "payTo_forwards_funds",
+      "endpointUrls": [
+        "https://pepe.108079.xyz/api/signals"
+      ],
+      "addedAt": "2027-01-01",
+      "evidence": "EIP-7702 delegated to 0x33bcd6304fc165ef0bb85bd5720bc677baae4ce7 (unknown); simulated inflow forwarded; AFG taken_over.now=true."
+    },
+    {
+      "payTo": "0x0000000000000000000000000000000000000000",
+      "reason": "payTo_dead_end",
+      "endpointUrls": [
+        "https://api.cleave.fi/x402/gas",
+        "https://witan.markets/paid/knowledge",
+        "https://witan.markets/paid/dataset",
+        "https://library.proofivy.com/apple_devices/:content_proofivy_cid"
+      ],
+      "addedAt": "2027-01-01",
+      "evidence": "Zero address: no key, USDC/EURC/USDT/DAI refuse transfer; AFG dead_end."
+    },
+    {
+      "payTo": "0x000000000000000000000000000000000000dead",
+      "reason": "payTo_dead_end",
+      "endpointUrls": [
+        "https://spawnxchange.com/api/v1/feedback/platform"
+      ],
+      "addedAt": "2027-01-01",
+      "evidence": "Burn address: what arrives stays there for good; AFG dead_end."
+    }
+  ]
+}

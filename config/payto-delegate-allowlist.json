@@ -1,0 +1,15 @@
+{
+  "description": "EIP-7702 delegate contracts a payTo address may point to without being held. Each entry names the wallet implementation and where the identification was verified. Everything not listed here is an unidentified delegation and holds the listing. Sources: payto-hijack-scan 2027-01-01 delegate table (Shared/openbot-fleet/briefs/payto-hijack-result.md) plus the linked verifications. Others seen in the catalog (ZeroDev Kernel, SemiModularAccount7702, Trust Wallet, CaliburEntry, Tangem, Simple7702Account, Ambire, TokenPocket) stay OFF this list until independently verified and reviewed.",
+  "delegates": [
+    {
+      "address": "0x7702cb554e6bfb442cb743a7df23154544a7176c",
+      "implementation": "Coinbase Smart Wallet (Base EIP7702Proxy)",
+      "source": "https://github.com/base/eip-7702-proxy"
+    },
+    {
+      "address": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
+      "implementation": "MetaMask EIP7702StatelessDeleGator",
+      "source": "https://etherscan.io/address/0x63c0c19a282a1B52b07dD5a65b58948A07DAE32B"
+    }
+  ]
+}
