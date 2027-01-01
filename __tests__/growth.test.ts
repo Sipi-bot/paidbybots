@@ -115,8 +115,8 @@ describe('check and directory helpers', () => {
 
   it('paginates 24 per page and sorts operator-owned listings first', () => {
     expect(DIRECTORY_PAGE_SIZE).toBe(24);
-    expect(directoryOrderBy(false)[0]).toEqual({ operatorType: 'asc' });
-    expect(JSON.stringify(directoryOrderBy(false))).toContain('endpointUrl');
+    expect(directoryOrderBy()[0]).toEqual({ operatorType: 'asc' });
+    expect(JSON.stringify(directoryOrderBy())).toContain('endpointUrl');
     expect(categorySlug('Weather APIs')).toBe('weather-apis');
     expect(directoryPageCount(90_000)).toBe(3750);
     expect(pageNumber('3750')).toBe(3750);

@@ -444,10 +444,10 @@ describe('first-party seed', () => {
 
 describe('ranking', () => {
   it('puts operator-owned listings first, before any sponsored slot', () => {
-    const plain = JSON.stringify(directoryOrderBy(false));
-    const featured = JSON.stringify(directoryOrderBy(true));
-    expect(directoryOrderBy(false)[0]).toEqual({ operatorType: 'asc' });
-    expect(directoryOrderBy(true)[0]).toEqual({ operatorType: 'asc' });
+    const plain = JSON.stringify(directoryOrderBy());
+    const featured = JSON.stringify(directoryOrderBy());
+    expect(directoryOrderBy()[0]).toEqual({ operatorType: 'asc' });
+    expect(directoryOrderBy()[0]).toEqual({ operatorType: 'asc' });
     expect(plain).not.toContain('sponsored');
     expect(featured).toContain('sponsored');
   });
