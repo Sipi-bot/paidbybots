@@ -80,6 +80,7 @@ export async function runTransparencyPass(
         await db.listing.update({
           where: { id: row.id },
           data: {
+            lastCheckedAt: new Date(),
             declaredPriceUsd: declared.priceUsd,
             declaredAsset: declared.asset,
             declaredNetwork: declared.network,
