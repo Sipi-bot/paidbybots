@@ -1,6 +1,7 @@
 import { checkReportFromProbe, explainCheck, type CheckDiscovery, type SavedCheckReport } from '@/lib/check-report';
 import { decimalToAtomic } from '@/lib/payment-display';
 import type { ProbeResult } from '@/lib/x402-probe';
+import { HOLD_MESSAGE, type PayToCheckVerdict } from '@/lib/payto-guard';
 import { discoveryAttribution } from '@/lib/attribution-spec';
 
 export const FAST_TRACK_PRICE_USD = '0.25';
@@ -113,6 +114,8 @@ export type FastTrackDeps = {
   discover?: (endpointUrl: string) => Promise<CheckDiscovery>;
   settle: (payload: unknown, requirements: FastTrackRequirements) => Promise<SettlementResult>;
   record: (outcome: FastTrackOutcome) => Promise<void>;
+  /** Optional pre-listing payTo safety check (lib/payto-guard.ts). A 'hold' verdict stops the listing. */
+  checkPayTo?: (payTo: string | null | undefined) => Promise<PayToCheckVerdict>;
   now?: () => Date;
   resourceUrl?: string;
 };
@@ -446,6 +449,28 @@ export function createFastTrackHandler(deps: FastTrackDeps) {
           refunded: false,
           diagnosis: report.diagnosis,
           report,
+        },
+        { status: 200, headers: paidHeaders }
+      );
+    }
+
+    // Pre-listing payTo guard: the probe-discovered payment address must pass
+    // the Base payTo safety check (holdlist, zero/burn, EIP-7702 delegation
+    // allowlist, AFG takeover) before the listing goes live.
+    const payToVerdict = deps.checkPayTo ? await deps.checkPayTo(data.payTo) : null;
+    if (payToVerdict?.action === 'hold') {
+      await deps.record('rejected');
+      return Response.json(
+        {
+          paid: true,
+          listed: false,
+          refunded: false,
+          diagnosis: HOLD_MESSAGE,
+          hold: {
+            reason: payToVerdict.holdReason ?? 'payto_guard',
+            detail: payToVerdict.detail,
+            exitCode: payToVerdict.exitCode,
+          },
         },
         { status: 200, headers: paidHeaders }
       );

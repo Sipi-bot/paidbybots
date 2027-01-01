@@ -10,6 +10,11 @@ import {
 } from '@/lib/fast-track';
 import { originDiscovery } from '@/lib/origin-discovery';
 import { probeX402Endpoint } from '@/lib/x402-probe';
+import {
+  checkBasePayTo,
+  fetchAfgPlanted,
+  makeGetCode,
+} from '@/lib/payto-guard';
 
 const cors = {
   'ACCESS-CONTROL-ALLOW-ORIGIN': '*',
@@ -33,6 +38,7 @@ const handle = createFastTrackHandler({
     }),
   probe: probeX402Endpoint,
   discover: (endpointUrl) => originDiscovery(new URL(endpointUrl).origin),
+  checkPayTo: (payTo) => checkBasePayTo(payTo, { getCode: makeGetCode(), afgPlanted: (address) => fetchAfgPlanted(address) }),
   settle: settleFastTrackPayment,
   record: (outcome: FastTrackOutcome) =>
     prisma.fastTrackTally.upsert({
