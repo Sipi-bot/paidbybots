@@ -76,6 +76,12 @@ model Listing {
 
   @@index([priceMatchesListing])
   payToStableSince DateTime?
+
+  // PayTo portability: per-listing payTo history and the optional seller INFO
+  // answer to "Can you change your payTo without re-registering?".
+  // history shape: [{ payTo, firstSeenAt, lastSeenAt }, ...]
+  listingPayToHistory Json?
+  payToChangeable     String? // "yes" | "no" | "unknown"; INFO only, never blocks
   
   // Revenue features (behind flag)
   sponsored       Boolean  @default(false)

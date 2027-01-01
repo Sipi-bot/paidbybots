@@ -261,6 +261,20 @@ export default async function ListingPage({ params }: PageProps) {
                       </dd>
                     </div>
                   )}
+                  {listing.payToStableSince ? (
+                    <p className="text-sm text-muted">
+                      Pay To Address stable since {new Date(listing.payToStableSince).toISOString().slice(0, 10)}.
+                    </p>
+                  ) : null}
+                  {listing.payToChangeable ? (
+                    <p className="text-sm text-muted">
+                      {listing.payToChangeable === 'yes'
+                        ? 'Seller reports the pay-to address can be changed without re-registering.'
+                        : listing.payToChangeable === 'no'
+                          ? 'Seller reports the pay-to address cannot be changed without re-registering.'
+                          : 'Seller answer on changing the pay-to address without re-registering: unknown.'}
+                    </p>
+                  ) : null}
                   {listing.verified402 && payment.network && !isBazaarPayableNetwork(payment.network) ? (
                     <p className="text-sm text-muted">
                       This network is listed in the directory. Bazaar discovery leaves payable accepts empty for it.
