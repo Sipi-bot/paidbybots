@@ -1,6 +1,7 @@
 import type { PrismaClient } from '@prisma/client';
 import type { ImportRow } from '@/lib/importers/types';
 import { endpointHost, isHostClaimMethod, sameEndpointHost, type HostClaimMethod } from '@/lib/host-claim';
+import { HOLD_MESSAGE, heldFields, holdReasonForPayTo, holdStatusFor, isHeldCheckStatus } from '@/lib/payto-guard';
 
 export type StoredAttribution = {
   id: string;
@@ -162,6 +163,10 @@ export async function upsertListing(
   const existing = await db.listing.findUnique({ where: { endpointUrl: row.endpointUrl } });
   if (!existing) {
     const data = dataFor(row, false);
+    // Hold guard: an imported row whose payTo is on the holdlist (or a
+    // zero/burn address) starts held, never public.
+    const createHoldReason = holdReasonForPayTo(typeof data.payTo === 'string' ? data.payTo : null);
+    if (createHoldReason) Object.assign(data, heldFields(createHoldReason));
     const hostClaim = await hostClaimFor(db, row, null);
     if (hostClaim) applyHostClaim(data, hostClaim);
     await db.listing.create({ data });
@@ -199,6 +204,17 @@ export async function upsertListing(
     for (const key of ['method', 'priceUsd', 'priceAtomic', 'asset', 'network', 'payTo', 'scheme', 'x402Version'] as const) {
       if (existing[key]) data[key] = existing[key];
     }
+  }
+  // Hold guard: a row that is held (by payTo or by status) must never be
+  // un-held or re-published by ingest. Un-holding is a manual decision.
+  const incomingPayTo = typeof data.payTo === 'string' ? data.payTo : existing.payTo;
+  const existingHoldReason = holdReasonForPayTo(existing.payTo);
+  const incomingHoldReason = holdReasonForPayTo(incomingPayTo);
+  if (isHeldCheckStatus(existing.checkStatus) || existingHoldReason || incomingHoldReason) {
+    const reason = incomingHoldReason ?? existingHoldReason ?? 'payto_guard';
+    data.verified402 = false;
+    data.checkStatus = holdStatusFor(reason);
+    data.checkMessage = HOLD_MESSAGE;
   }
   data.hasOpenapi = Boolean(data.hasOpenapi || existing.hasOpenapi);
   data.hasWellKnownX402 = Boolean(data.hasWellKnownX402 || existing.hasWellKnownX402);

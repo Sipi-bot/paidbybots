@@ -2,6 +2,7 @@ import { isFreeListingKind, LIVE_FREE_STATUS, publicListingWhere } from '@/lib/l
 import { newProbeQueueWhere, PROBE_CRON_INTERVAL_MINUTES, sellerSubmissionProbeQueueWhere } from '@/lib/probe-queue';
 import { compareDeclaredVsLive, formatMismatchFields, type TransparencyTerms } from '@/lib/price-transparency';
 import { isTestnetNetwork, type ProbeResult } from '@/lib/x402-probe';
+import { HOLD_MESSAGE, holdReasonForPayTo, holdStatusFor } from '@/lib/payto-guard';
 
 export type RecheckRow = {
   id: string;
@@ -291,6 +292,14 @@ export async function runRecheck(options: {
     const terms = probeResult.success ? probeResult.paymentRequirements : undefined;
     const mainnet = terms ? !isTestnetNetwork(terms.network) : false;
 
+    // Hold guard: a payTo on the holdlist (or a zero/burn live payTo) must
+    // never be un-held or re-published by a recheck. The probe may still run,
+    // but the row keeps the held fields and stays verified402=false.
+    const payToHoldReason =
+      holdReasonForPayTo(row.payTo) ??
+      holdReasonForPayTo(row.declaredPayTo) ??
+      holdReasonForPayTo(terms?.payTo);
+
     // Price transparency: snapshot the declared terms once, then compare the
     // declared listing against the live 402 on every verified probe.
     const declaredTerms: TransparencyTerms | null = mainnet && terms
@@ -303,42 +312,49 @@ export async function runRecheck(options: {
       : null;
     const transparency = declaredTerms ? compareDeclaredVsLive(declaredTerms, terms) : null;
 
-    await options.db.listing.update({
-      where: { id: row.id },
-      data: {
-        lastCheckedAt: checkedAt,
-        checkStatus: probeResult.status,
-        checkMessage: probeResult.message,
-        verified402: probeResult.success && mainnet,
-        ...(mainnet && terms
-          ? {
-              priceUsd: terms.price,
-              priceAtomic: terms.priceAtomic,
-              asset: terms.asset,
-              network: terms.network,
-              payTo: terms.payTo,
-              x402Version: probeResult.x402Version,
-              ...(probeResult.methodUsed === 'mcp-jsonrpc' ? { method: 'mcp-jsonrpc' } : {}),
-            }
-          : {}),
-        ...(transparency
-          ? {
-              declaredPriceUsd: declaredTerms?.priceUsd ?? null,
-              declaredAsset: declaredTerms?.asset ?? null,
-              declaredNetwork: declaredTerms?.network ?? null,
-              declaredPayTo: declaredTerms?.payTo ?? null,
-              priceMatchesListing: transparency.status === 'match' ? true : transparency.status === 'mismatch' ? false : null,
-              priceMismatchFields: formatMismatchFields(transparency.mismatches),
-            }
-          : {}),
-      },
-    });
-    await options.db.listingProbeHistory?.create({ data: { listingId: row.id, checkedAt, status: probeResult.status, verified402: probeResult.success && mainnet, priceUsd: terms?.price ?? null, priceAtomic: terms?.priceAtomic ?? null, network: terms?.network ?? null, message: probeResult.message } }).catch(() => undefined);
+    const recheckData: Record<string, unknown> = payToHoldReason
+      ? {
+          // Held rows keep the exact public hold wording and stay hidden.
+          lastCheckedAt: checkedAt,
+          verified402: false,
+          checkStatus: holdStatusFor(payToHoldReason),
+          checkMessage: HOLD_MESSAGE,
+        }
+      : {
+          lastCheckedAt: checkedAt,
+          checkStatus: probeResult.status,
+          checkMessage: probeResult.message,
+          verified402: probeResult.success && mainnet,
+          ...(mainnet && terms
+            ? {
+                priceUsd: terms.price,
+                priceAtomic: terms.priceAtomic,
+                asset: terms.asset,
+                network: terms.network,
+                payTo: terms.payTo,
+                x402Version: probeResult.x402Version,
+                ...(probeResult.methodUsed === 'mcp-jsonrpc' ? { method: 'mcp-jsonrpc' } : {}),
+              }
+            : {}),
+          ...(transparency
+            ? {
+                declaredPriceUsd: declaredTerms?.priceUsd ?? null,
+                declaredAsset: declaredTerms?.asset ?? null,
+                declaredNetwork: declaredTerms?.network ?? null,
+                declaredPayTo: declaredTerms?.payTo ?? null,
+                priceMatchesListing: transparency.status === 'match' ? true : transparency.status === 'mismatch' ? false : null,
+                priceMismatchFields: formatMismatchFields(transparency.mismatches),
+              }
+            : {}),
+        };
+    await options.db.listing.update({ where: { id: row.id }, data: recheckData });
+    const recordStatus = payToHoldReason ? holdStatusFor(payToHoldReason) : probeResult.status;
+    await options.db.listingProbeHistory?.create({ data: { listingId: row.id, checkedAt, status: recordStatus, verified402: !payToHoldReason && probeResult.success && mainnet, priceUsd: terms?.price ?? null, priceAtomic: terms?.priceAtomic ?? null, network: terms?.network ?? null, message: payToHoldReason ? HOLD_MESSAGE : probeResult.message } }).catch(() => undefined);
     results.push({
       id: row.id,
       endpointUrl: row.endpointUrl,
-      status: probeResult.status,
-      verified402: probeResult.success,
+      status: recordStatus,
+      verified402: !payToHoldReason && probeResult.success,
     });
   });
 
