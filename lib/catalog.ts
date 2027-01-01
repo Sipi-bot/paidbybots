@@ -30,3 +30,22 @@ export function catalogNextOffset(offset: number, returned: number, total: numbe
   const next = offset + returned;
   return next < total ? next : null;
 }
+
+/**
+ * Price-transparency filter for /api/catalog and the directory.
+ * "transparent"=1 keeps rows whose live 402 matches the declared listing.
+ * "transparent"=0 keeps rows with a detected mismatch. Absent keeps all.
+ */
+export function catalogTransparencyFilter(params: { get(name: string): string | null }): boolean | null {
+  const raw = params.get('transparent');
+  if (raw === null || raw.trim() === '') return null;
+  if (raw === '1' || raw === 'true') return true;
+  if (raw === '0' || raw === 'false') return false;
+  return null;
+}
+
+export function transparencyWhere(filter: boolean | null): Record<string, unknown> {
+  if (filter === null) return {};
+  if (filter === true) return { priceMatchesListing: true };
+  return { OR: [{ priceMatchesListing: false }, { priceMatchesListing: null, checkStatus: { in: ['invalid', 'error'] } }] };
+}

@@ -50,7 +50,8 @@ export default async function Home({ searchParams }: PageProps) {
   const search = directorySearchQuery(params);
   const page = pageNumber(typeof params.page === 'string' ? params.page : undefined);
   const category = typeof params.category === 'string' ? params.category.trim() : '';
-  const where = search
+  const transparent = params.transparent === '1' || params.transparent === 'true';
+  const baseWhere = search
     ? publicListingAnd({
         OR: [
           { name: { contains: search } },
@@ -59,6 +60,7 @@ export default async function Home({ searchParams }: PageProps) {
         ],
       })
     : publicListingWhere();
+  const where = transparent ? publicListingAnd(baseWhere, { priceMatchesListing: true }) : baseWhere;
 
   const directory = category
     ? categoryDirectoryPage({ category, search, page, pageSize: DIRECTORY_PAGE_SIZE })
@@ -94,6 +96,7 @@ export default async function Home({ searchParams }: PageProps) {
     const query = new URLSearchParams();
     if (search) query.set('search', search);
     if (category) query.set('category', category);
+    if (transparent) query.set('transparent', '1');
     if (nextPage > 1) query.set('page', String(nextPage));
     const text = query.toString();
     return text ? `/?${text}` : '/';
@@ -144,6 +147,28 @@ export default async function Home({ searchParams }: PageProps) {
         {category ? (<p className="mb-4 text-sm text-muted">Category: {category} · <Link href="/" className="text-warm hover:underline">All categories</Link></p>) : null}
         <h2 className="sr-only">Directory</h2>
         <SearchBar initialSearch={search} category={category} />
+        <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+          {transparent ? (
+            <Link
+              href={(() => { const q = new URLSearchParams(); if (search) q.set('search', search); if (category) q.set('category', category); const t = q.toString(); return t ? `/?${t}` : '/'; })()}
+              className="rounded-full bg-accent-soft px-3 py-1 text-accent-soft-ink hover:underline"
+            >
+              Price Transparent ✓ (clear filter)
+            </Link>
+          ) : (
+            <>
+              <Link
+                href={(() => { const q = new URLSearchParams(); if (search) q.set('search', search); if (category) q.set('category', category); q.set('transparent', '1'); return `/?${q.toString()}`; })()}
+                className="rounded-full border border-line bg-surface px-3 py-1 text-muted hover:text-ink"
+              >
+                Price Transparent only
+              </Link>
+              <Link href="/price-transparency" className="text-muted hover:text-ink hover:underline">
+                What is this badge?
+              </Link>
+            </>
+          )}
+        </div>
         {categories.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-2">
             {categories.map((row) => (

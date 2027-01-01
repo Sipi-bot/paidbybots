@@ -175,6 +175,7 @@ export function sitemapEntries(origin = siteOrigin()) {
     '/llms.txt',
     '/llms-full.txt',
     '/check',
+    '/price-transparency',
     '/reports/state-of-x402-2026-w53',
     '/health',
     '/docs/mcp',

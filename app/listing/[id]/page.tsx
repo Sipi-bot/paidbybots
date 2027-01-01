@@ -16,6 +16,8 @@ import { listingOriginLine, sourceAttribution, visiblePayment } from '@/lib/sour
 import { displayNetwork, explorerAddressUrl, isBazaarPayableNetwork } from '@/lib/payment-display';
 import { domainFromEndpoint, listingBadgeSnippet } from '@/lib/domain-badge';
 import { paidListingLabel } from '@/lib/listing-kind';
+import { parseMismatchFields, transparencyStatusLabel, TRANSPARENCY_BADGE_LABEL } from '@/lib/price-transparency';
+import { stripeLinks } from '@/lib/stripe-links';
 import { findPartnerForListing, referralUrl } from '@/lib/revshare/partners';
 
 export const instant = false;
@@ -64,6 +66,10 @@ export default async function ListingPage({ params }: PageProps) {
   const badgeSnippet = listing.verified402 && listingDomain ? listingBadgeSnippet({ listingId: listing.id, domain: listingDomain }) : null;
   const partner = await findPartnerForListing(listing);
   const partnerReferral = partner ? referralUrl(listing.id) : null;
+  const mismatchFields = parseMismatchFields(listing.priceMismatchFields);
+  const stripe = stripeLinks();
+  const sellerFixHref = stripe.fixIt ?? 'https://buy.stripe.com/14A5kC9t1bNC6gm07u0x22I';
+  const fixSprintHref = stripe.fixSprint;
   return (
     <div>
       {listing.verified402 ? <JsonLd data={webApiJsonLd(listing)} /> : null}
@@ -89,6 +95,11 @@ export default async function ListingPage({ params }: PageProps) {
                     {listing.lastCheckedAt ? ` · ${listing.lastCheckedAt.toISOString().slice(0, 10)}` : ''}
                   </span>
                 ) : null}
+                {listing.verified402 && listing.priceMatchesListing === true && (
+                  <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-accent-soft px-3 py-1 text-sm text-accent-soft-ink">
+                    {TRANSPARENCY_BADGE_LABEL}
+                  </span>
+                )}
                 {showsSponsoredLabel(listing) && (
                   <span className="inline-flex shrink-0 items-center whitespace-nowrap rounded-full bg-warn-soft px-3 py-1 text-sm text-warn">
                     Sponsored
@@ -110,6 +121,30 @@ export default async function ListingPage({ params }: PageProps) {
                 <p className="text-sm text-muted">
                   <strong className="text-ink">Not verified yet.</strong> This page is a status page for the seller. It is not in the
                   public directory, discovery, catalog or sitemap until the probe sees a valid Verified 402 response.
+                </p>
+              </div>
+            )}
+
+            {listing.verified402 && listing.priceMatchesListing === false && (
+              <div className="mb-4 rounded-xl border border-line bg-danger-soft p-4 text-danger-soft-ink">
+                <p className="text-sm font-semibold">{transparencyStatusLabel('mismatch')}</p>
+                <p className="mt-1 text-sm">
+                  What an agent sees in the live 402 does not match this listing. Fields that differ:{' '}
+                  <strong>{mismatchFields.length > 0 ? mismatchFields.join(', ') : 'price'}</strong>.
+                  {mismatchFields.includes('amount') && listing.declaredPriceUsd && listing.priceUsd && (
+                    <> Declared ${listing.declaredPriceUsd} &rarr; live 402 ${listing.priceUsd}.</>
+                  )}
+                  {mismatchFields.includes('network') && listing.declaredNetwork && listing.network && (
+                    <> Declared {listing.declaredNetwork} &rarr; live {listing.network}.</>
+                  )}
+                  {mismatchFields.includes('payTo') && listing.declaredPayTo && listing.payTo && (
+                    <> The payout address changed since the listing was declared.</>
+                  )}
+                </p>
+                <p className="mt-2 text-sm">
+                  Free report: run the unpaid check to see exactly what an agent sees. Fix it with the{' '}
+                  <a href={sellerFixHref} className="underline">Seller Fix audit ($29)</a> or the{' '}
+                  <a href={fixSprintHref} className="underline">Fix Sprint ($490)</a>.
                 </p>
               </div>
             )}

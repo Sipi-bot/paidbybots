@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { logRequest } from '@/lib/access-log';
-import { catalogNextOffset, catalogOrderBy, catalogWindow } from '@/lib/catalog';
+import { catalogNextOffset, catalogOrderBy, catalogTransparencyFilter, catalogWindow, transparencyWhere } from '@/lib/catalog';
 import { prisma } from '@/lib/db';
 import { listingKindOf, publicListingWhere } from '@/lib/listing-kind';
 import { attributionSpecUrl, discoveryAttribution } from '@/lib/attribution-spec';
@@ -11,7 +11,8 @@ export async function GET(request: NextRequest) {
   await logRequest(request, { path: '/api/catalog', channel: 'rest' });
   try {
     const { limit, offset } = catalogWindow(request.nextUrl.searchParams);
-    const where = publicListingWhere();
+    const transparent = catalogTransparencyFilter(request.nextUrl.searchParams);
+    const where = { ...publicListingWhere(), ...transparencyWhere(transparent) };
     const [total, listings] = await Promise.all([
       prisma.listing.count({ where }),
       prisma.listing.findMany({
@@ -32,6 +33,9 @@ export async function GET(request: NextRequest) {
           asset: true,
           network: true,
           payTo: true,
+          priceMatchesListing: true,
+          priceMismatchFields: true,
+          declaredPriceUsd: true,
           sellerWebsite: true,
           verified402: true,
           listingKind: true,

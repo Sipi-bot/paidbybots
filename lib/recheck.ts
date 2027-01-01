@@ -1,5 +1,6 @@
 import { isFreeListingKind, LIVE_FREE_STATUS, publicListingWhere } from '@/lib/listing-kind';
 import { newProbeQueueWhere, PROBE_CRON_INTERVAL_MINUTES, sellerSubmissionProbeQueueWhere } from '@/lib/probe-queue';
+import { compareDeclaredVsLive, formatMismatchFields, type TransparencyTerms } from '@/lib/price-transparency';
 import { isTestnetNetwork, type ProbeResult } from '@/lib/x402-probe';
 
 export type RecheckRow = {
@@ -13,6 +14,15 @@ export type RecheckRow = {
   listingKind?: string | null;
   method?: string | null;
   claimed?: boolean;
+  // Declared listing terms, used for the price-transparency comparison.
+  priceUsd?: string | null;
+  asset?: string | null;
+  network?: string | null;
+  payTo?: string | null;
+  declaredPriceUsd?: string | null;
+  declaredAsset?: string | null;
+  declaredNetwork?: string | null;
+  declaredPayTo?: string | null;
 };
 
 export type RecheckProbeResult = {
@@ -280,6 +290,19 @@ export async function runRecheck(options: {
     }
     const terms = probeResult.success ? probeResult.paymentRequirements : undefined;
     const mainnet = terms ? !isTestnetNetwork(terms.network) : false;
+
+    // Price transparency: snapshot the declared terms once, then compare the
+    // declared listing against the live 402 on every verified probe.
+    const declaredTerms: TransparencyTerms | null = mainnet && terms
+      ? {
+          priceUsd: row.declaredPriceUsd ?? row.priceUsd ?? null,
+          asset: row.declaredAsset ?? row.asset ?? null,
+          network: row.declaredNetwork ?? row.network ?? null,
+          payTo: row.declaredPayTo ?? row.payTo ?? null,
+        }
+      : null;
+    const transparency = declaredTerms ? compareDeclaredVsLive(declaredTerms, terms) : null;
+
     await options.db.listing.update({
       where: { id: row.id },
       data: {
@@ -287,7 +310,7 @@ export async function runRecheck(options: {
         checkStatus: probeResult.status,
         checkMessage: probeResult.message,
         verified402: probeResult.success && mainnet,
-        ...(terms && mainnet
+        ...(mainnet && terms
           ? {
               priceUsd: terms.price,
               priceAtomic: terms.priceAtomic,
@@ -296,6 +319,16 @@ export async function runRecheck(options: {
               payTo: terms.payTo,
               x402Version: probeResult.x402Version,
               ...(probeResult.methodUsed === 'mcp-jsonrpc' ? { method: 'mcp-jsonrpc' } : {}),
+            }
+          : {}),
+        ...(transparency
+          ? {
+              declaredPriceUsd: declaredTerms?.priceUsd ?? null,
+              declaredAsset: declaredTerms?.asset ?? null,
+              declaredNetwork: declaredTerms?.network ?? null,
+              declaredPayTo: declaredTerms?.payTo ?? null,
+              priceMatchesListing: transparency.status === 'match' ? true : transparency.status === 'mismatch' ? false : null,
+              priceMismatchFields: formatMismatchFields(transparency.mismatches),
             }
           : {}),
       },

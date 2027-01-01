@@ -24,6 +24,14 @@ model Listing {
   payTo           String?  // wallet address (lowercase)
   scheme          String?  // e.g. "erc20"
   x402Version     String?  // "v1" or "v2"
+
+  // Price transparency: declared terms snapshot vs live 402 terms
+  declaredPriceUsd String?
+  declaredAsset    String?
+  declaredNetwork  String?
+  declaredPayTo    String?
+  priceMismatchFields String? // comma list: amount,asset,network,payTo
+
   
   // Operator classification
   operatorType    String   @default("third_party") // "first_party" or "third_party"
@@ -65,6 +73,8 @@ model Listing {
   checkMessage    String?
   checkReport     Json?    // full /check diagnosis saved by paid fast-track
   priceMatchesListing Boolean?
+
+  @@index([priceMatchesListing])
   payToStableSince DateTime?
   
   // Revenue features (behind flag)
