@@ -9,6 +9,7 @@ import {
   fastTrackMatchesQuery,
   fastTrackRequirements,
   fastTrackWellKnownResource,
+  settleFastTrackPayment,
   type FastTrackDeps,
   type ListingInsert,
 } from '@/lib/fast-track';
@@ -230,5 +231,74 @@ describe('fast-track settlement', () => {
     expect(store.outcomes).toEqual([]);
     const body = await response.json();
     expect(body.error).toBe('insufficient_funds');
+  });
+});
+
+describe('fast-track facilitator settlement (PayAI)', () => {
+  const ORIGINAL_ENV = process.env;
+
+  beforeEach(() => {
+    process.env = { ...ORIGINAL_ENV };
+    delete process.env.X402_FACILITATOR_URL;
+  });
+
+  afterEach(() => {
+    process.env = ORIGINAL_ENV;
+  });
+
+  function okResponse() {
+    return {
+      ok: true,
+      json: async () => ({ success: true, transaction: '0xtx', network: 'eip155:8453' }),
+    } as unknown as Response;
+  }
+
+  it('settles by default against the PayAI facilitator with the fast-track requirements', async () => {
+    const fetchMock = jest.fn().mockResolvedValue(okResponse());
+    const requirements = fastTrackRequirements();
+    const result = await settleFastTrackPayment({ payload: 'x' }, requirements, fetchMock);
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe('https://facilitator.payai.network/settle');
+    expect(init.method).toBe('POST');
+    const body = JSON.parse(init.body as string);
+    expect(body.x402Version).toBe(2);
+    expect(body.paymentPayload).toEqual({ payload: 'x' });
+    expect(body.paymentRequirements).toEqual(requirements);
+    expect(requirements).toMatchObject({
+      scheme: 'exact',
+      network: 'eip155:8453',
+      asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913',
+      amount: '250000',
+      payTo: '0xD9F5d6c343cD83e1B35D5ae4039A1213cB9c3ef2',
+      extra: { name: 'USD Coin', version: '2', paymentFlow: 'upfront' },
+    });
+    expect(result.success).toBe(true);
+    expect(result.transaction).toBe('0xtx');
+  });
+
+  it('honors the X402_FACILITATOR_URL override and strips trailing slashes', async () => {
+    process.env.X402_FACILITATOR_URL = 'https://custom.example/facilitator/';
+    const fetchMock = jest.fn().mockResolvedValue(okResponse());
+    await settleFastTrackPayment({ payload: 'x' }, fastTrackRequirements(), fetchMock);
+    expect(fetchMock.mock.calls[0][0]).toBe('https://custom.example/facilitator/settle');
+  });
+
+  it('returns unsuccessful settlement when the facilitator rejects', async () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: false,
+      json: async () => ({ success: false, errorReason: 'insufficient_funds' }),
+    } as unknown as Response);
+    const result = await settleFastTrackPayment({ payload: 'x' }, fastTrackRequirements(), fetchMock);
+    expect(result.success).toBe(false);
+    expect(result.errorReason).toBe('insufficient_funds');
+  });
+
+  it('returns unsuccessful settlement when the facilitator is unreachable', async () => {
+    const fetchMock = jest.fn().mockRejectedValue(new Error('network down'));
+    const result = await settleFastTrackPayment({ payload: 'x' }, fastTrackRequirements(), fetchMock);
+    expect(result.success).toBe(false);
+    expect(result.errorReason).toBe('settlement_unavailable');
   });
 });

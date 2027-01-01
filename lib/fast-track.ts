@@ -118,7 +118,7 @@ export type FastTrackDeps = {
 };
 
 export function facilitatorUrl(): string {
-  return (process.env.X402_FACILITATOR_URL || 'https://x402.org/facilitator').replace(/\/$/, '');
+  return (process.env.X402_FACILITATOR_URL || 'https://facilitator.payai.network').replace(/\/$/, '');
 }
 
 export function fastTrackRequirements(): FastTrackRequirements {
