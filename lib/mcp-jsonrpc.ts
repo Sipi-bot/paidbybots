@@ -128,9 +128,20 @@ function readId(value: unknown): JsonRpcId | undefined {
   return undefined;
 }
 
+export type McpServerOptions = {
+  serverName?: string;
+  serverVersion?: string;
+  instructions?: string;
+  tools?: ReadonlyArray<Record<string, unknown>>;
+};
+
+const DEFAULT_SERVER_NAME = 'paidbybots';
+const DEFAULT_SERVER_VERSION = '1.0.0';
+
 export async function dispatchMcp(
   message: unknown,
-  callTool: (name: string, args: Record<string, unknown>) => Promise<{ content: Array<{ type: 'text'; text: string }>; isError?: boolean }>
+  callTool: (name: string, args: Record<string, unknown>) => Promise<{ content: Array<{ type: 'text'; text: string }>; isError?: boolean }>,
+  options: McpServerOptions = {}
 ): Promise<RpcOutcome> {
   const record = asRecord(message);
   if (!record || record.jsonrpc !== '2.0' || typeof record.method !== 'string') {
@@ -150,17 +161,18 @@ export async function dispatchMcp(
       result: {
         protocolVersion: MCP_PROTOCOL_VERSION,
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: 'paidbybots', version: '1.0.0' },
-        instructions: 'Search the PaidByBots directory of verified x402 APIs. check_before_pay probes without paying. seller_health_report scores a seller domain without paying. call_service can forward a buyer-supplied payment header to a revshare partner and issues the X-PaidByBots-Ref attribution marker. Spec: https://paidbybots.com/attribution-spec. This server never signs or originates a payment.',
+        serverInfo: { name: options.serverName ?? DEFAULT_SERVER_NAME, version: options.serverVersion ?? DEFAULT_SERVER_VERSION },
+        ...(options.instructions ? { instructions: options.instructions } : { instructions: 'Search the PaidByBots directory of verified x402 APIs. check_before_pay probes without paying. seller_health_report scores a seller domain without paying. call_service can forward a buyer-supplied payment header to a revshare partner and issues the X-PaidByBots-Ref attribution marker. Spec: https://paidbybots.com/attribution-spec. This server never signs or originates a payment.' }),
       },
     };
   }
   if (method === 'ping') return { kind: 'result', id, result: {} };
   if (method === 'notifications/initialized') return { kind: 'result', id, result: {} };
-  if (method === 'tools/list') return { kind: 'result', id, result: { tools: MCP_TOOLS } };
+  const tools = options.tools ?? MCP_TOOLS;
+  if (method === 'tools/list') return { kind: 'result', id, result: { tools } };
   if (method === 'tools/call') {
     const name = params.name;
-    if (typeof name !== 'string' || !MCP_TOOLS.some((tool) => tool.name === name)) {
+    if (typeof name !== 'string' || !tools.some((tool) => tool.name === name)) {
       return { kind: 'error', id, code: -32602, message: 'Unknown tool', httpStatus: 200 };
     }
     const args = asRecord(params.arguments) ?? {};
@@ -180,18 +192,21 @@ export async function dispatchMcp(
   return { kind: 'error', id, code: -32601, message: 'Method not found', httpStatus: 200 };
 }
 
-export function mcpInfoPayload(origin: string) {
+export function mcpInfoPayload(origin: string, options: McpServerOptions = {}) {
+  const tools = options.tools ?? MCP_TOOLS;
   return {
-    name: 'paidbybots',
+    name: options.serverName ?? DEFAULT_SERVER_NAME,
+    ...(options.instructions ? { description: options.instructions } : {
     description:
       'PaidByBots MCP server for the verified x402 API directory. POST a JSON-RPC 2.0 message to this URL. This server never signs or originates a payment. call_service can forward a buyer payment header to a revshare partner.',
+    }),
     transport: 'streamable-http',
     protocol: 'jsonrpc-2.0',
     endpoint: `${origin}/mcp`,
     method: 'POST',
     docs: `${origin}/docs/mcp`,
     attribution_spec: `${origin}/attribution-spec`,
-    tools: MCP_TOOLS.map((tool) => tool.name),
+    tools: tools.map((tool) => tool.name),
   };
 }
 

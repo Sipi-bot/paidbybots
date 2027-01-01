@@ -2,6 +2,7 @@ import { prisma } from '@/lib/db';
 import { directoryOrderBy } from '@/lib/ranking';
 import { listingKindOf, publicListingAnd } from '@/lib/listing-kind';
 import { probeX402Endpoint, type ProbeResult } from '@/lib/x402-probe';
+import { validateArgsAgainstSchema } from '@/lib/mcp-args';
 import { fullHealthReport, lookupDirectoryPresence, runSellerHealthReport } from '@/lib/health-report';
 import { getPublicStats, type StatsDb } from '@/lib/stats';
 import { isPrivateOrLocalUrl } from '@/lib/ssrf';
@@ -246,49 +247,11 @@ function quoteError(message: string, extra: Record<string, unknown> = {}): ToolR
   });
 }
 
-type PropSpec = {
-  type?: string | readonly string[];
-  enum?: readonly string[];
-  minimum?: number;
-  maximum?: number;
-  minLength?: number;
-  maxLength?: number;
-};
-
 /** Returns an error message naming the field, or null when args are valid. */
 export function validateArgs(toolName: string, args: Record<string, unknown>): string | null {
   const tool = DIRECTORY_TOOLS.find((item) => item.name === toolName);
   if (!tool) return null;
-  const schema = tool.inputSchema as { properties?: Record<string, PropSpec>; required?: readonly string[] };
-  const props = schema.properties ?? {};
-  for (const key of Object.keys(args)) {
-    if (!(key in props)) {
-      const allowed = Object.keys(props);
-      return 'Unknown argument "' + key + '" for ' + toolName + '. Allowed: ' + (allowed.length ? allowed.join(', ') : 'none') + '.';
-    }
-  }
-  for (const key of schema.required ?? []) {
-    if (args[key] === undefined || args[key] === null) return 'Missing required argument "' + key + '" for ' + toolName + '.';
-  }
-  for (const [key, value] of Object.entries(args)) {
-    if (value === undefined || value === null) continue;
-    const spec = props[key];
-    const types = Array.isArray(spec.type) ? spec.type : spec.type ? [spec.type] : [];
-    if (types.includes('string')) {
-      if (typeof value !== 'string') return 'Argument "' + key + '" must be a string.';
-      if (spec.minLength !== undefined && value.trim().length < spec.minLength) return 'Argument "' + key + '" must not be empty.';
-      if (spec.maxLength !== undefined && value.length > spec.maxLength) return 'Argument "' + key + '" must be at most ' + spec.maxLength + ' characters.';
-      if (spec.enum && !spec.enum.includes(value)) return 'Argument "' + key + '" must be one of: ' + spec.enum.join(', ') + '.';
-    } else if (types.includes('boolean')) {
-      if (typeof value !== 'boolean') return 'Argument "' + key + '" must be a boolean.';
-    } else if (types.includes('integer') || types.includes('number')) {
-      if (typeof value !== 'number' || !Number.isFinite(value)) return 'Argument "' + key + '" must be a number.';
-      if (types.includes('integer') && !Number.isInteger(value)) return 'Argument "' + key + '" must be an integer.';
-      if (spec.minimum !== undefined && value < spec.minimum) return 'Argument "' + key + '" must be at least ' + spec.minimum + '.';
-      if (spec.maximum !== undefined && value > spec.maximum) return 'Argument "' + key + '" must be at most ' + spec.maximum + '.';
-    }
-  }
-  return null;
+  return validateArgsAgainstSchema(tool, toolName, args);
 }
 
 function iso(value: Date | null | undefined): string | null {
