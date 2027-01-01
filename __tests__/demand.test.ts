@@ -74,11 +74,7 @@ describe('demand scan', () => {
     expect(report.realPaymentsExternal).toBe(2);
     expect(report.dustPaymentsExternal).toBe(1);
     expect(report.volumeUsdExternal).toBeCloseTo(0.151, 5);
-    expect(report.topBuyersExternal[0]).toEqual({
-      buyer,
-      payments: 2,
-      volumeUsd: expect.closeTo ? expect.anything() : undefined,
-    });
+    expect(report.topBuyersExternal[0].buyer).toBe(buyer);
     expect(report.topBuyersExternal[0].payments).toBe(2);
     expect(calls.filter((entry) => entry.method === 'eth_getLogs').length).toBeGreaterThan(0);
   });

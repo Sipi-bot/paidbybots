@@ -174,7 +174,20 @@ export async function POST(request: NextRequest) {
     },
   });
 
-  const verdict = decideGuard(input, listing, budgetUsd);
+  const verdict = decideGuard(
+    input,
+    listing
+      ? {
+          endpointUrl: listing.endpointUrl,
+          verified402: Boolean(listing.verified402),
+          checkStatus: listing.checkStatus ?? '',
+          priceUsd: listing.priceUsd,
+          network: listing.network,
+          payTo: listing.payTo,
+        }
+      : null,
+    budgetUsd
+  );
   return NextResponse.json(verdict, {
     headers: { ...cors, 'CACHE-CONTROL': 'no-store' },
   });
