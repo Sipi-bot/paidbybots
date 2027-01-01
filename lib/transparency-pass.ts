@@ -31,7 +31,8 @@ export async function runTransparencyPass(
   const batch = Math.min(Math.max(options.batch ?? 400, 1), 1000);
   const concurrency = Math.min(Math.max(options.concurrency ?? 8, 1), 12);
   const rows = (await db.listing.findMany({
-    where: { ...publicListingWhere(), verified402: true, priceMatchesListing: null },
+    // Oldest first so rows compared before a compare fix are recomputed first.
+    where: { ...publicListingWhere(), verified402: true },
     orderBy: { lastCheckedAt: 'asc' },
     take: batch,
     select: {
