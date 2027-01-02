@@ -1,12 +1,19 @@
 import { prisma } from '@/lib/db';
 import { generatePartnerStatement } from '@/lib/revshare/generate';
-import type { PartnerRecord } from '@/lib/revshare/partners';
+import {
+  ATTRIBUTION_MODE_MARKER_LOG_MATCH,
+  buildMarkerMatchedStatement,
+  type SellerLogEntry,
+} from '@/lib/revshare/marker-match';
+import { partnerAttributionMode, type PartnerRecord } from '@/lib/revshare/partners';
 import { ensureStatementToken } from '@/lib/revshare/measurement';
+import { exclusionSet } from '@/lib/revshare/window';
 import { siteOrigin } from '@/lib/discovery-docs';
 
 export type MonthlySellerRow = {
   partner: string;
   name: string;
+  attributionMode?: string;
   billable: boolean;
   clicks: number;
   proxyCalls: number;
@@ -64,11 +71,65 @@ export async function buildMonthlyRevshareReport(month: string, origin = siteOri
   for (const partner of partners) {
     const c = counts.get(partner.id) ?? { clicks: 0, proxyCalls: 0, testEvents: 0 };
     const billable = partner.billable !== false;
+    const mode = partnerAttributionMode(partner as PartnerRecord);
     let attributedCalls = 0;
     let grossUsd = '0';
     let shareUsd = '0';
     let chainError: string | null = null;
-    if (partner.payTo && (c.proxyCalls > 0 || billable)) {
+
+    if (mode === ATTRIBUTION_MODE_MARKER_LOG_MATCH) {
+      // In marker_log_match mode, Base USDC transfers in the wallet window are candidates only;
+      // amount due stays 0 unless matched to a PaidByBots-issued marker imported from seller logs.
+      const importedRows = await prisma.revshareMarkerEvent.findMany({
+        where: {
+          partnerId: partner.id,
+          isTest: false,
+          txHash: { not: null },
+          importedAt: { not: null },
+        },
+      });
+      if (importedRows.length > 0 && partner.payTo) {
+        const exclusions = await prisma.revshareExclusion.findMany({
+          where: { OR: [{ partnerId: null }, { partnerId: partner.id }] },
+          select: { wallet: true },
+        });
+        const issuedMarkers = await prisma.revshareMarkerEvent.findMany({
+          where: { partnerId: partner.id },
+          select: { marker: true, isTest: true, issuedAt: true },
+        });
+        const { fetchUsdcTransfersToPayTo } = await import('@/lib/revshare/chain');
+        const transfers = await fetchUsdcTransfersToPayTo({
+          payTo: partner.payTo,
+          start: bounds.start,
+          end: bounds.end,
+        });
+        const sellerLogs: SellerLogEntry[] = importedRows.map((r) => ({
+          marker: r.marker,
+          txHash: r.txHash ?? '',
+          route: r.route,
+          amountAtomic: r.amountAtomic,
+          occurredAt: r.importedAt,
+        }));
+        const matched = buildMarkerMatchedStatement({
+          partnerSlug: partner.slug,
+          partnerName: partner.name,
+          payTo: partner.payTo,
+          rate: partner.rate,
+          startDate: partner.startDate,
+          thresholdUsd: partner.payoutThresholdUsd,
+          periodStart: bounds.start,
+          periodEnd: bounds.end,
+          rolloverInUsd: '0',
+          issuedMarkers,
+          sellerLogs,
+          transfers,
+          excludedWallets: exclusionSet(exclusions.map((e) => e.wallet)),
+        });
+        attributedCalls = matched.attributedCallCount;
+        grossUsd = matched.grossUsd;
+        shareUsd = matched.shareUsd;
+      }
+    } else if (partner.payTo && (c.proxyCalls > 0 || billable)) {
       try {
         const statement = await generatePartnerStatement({
           partner: partner as PartnerRecord,
@@ -84,9 +145,14 @@ export async function buildMonthlyRevshareReport(month: string, origin = siteOri
     }
     const token = await ensureStatementToken(partner.id, partner.statementToken);
     const amountDueUsd = billable ? shareUsd : '0';
+    const modeNote =
+      mode === ATTRIBUTION_MODE_MARKER_LOG_MATCH
+        ? 'Marker-log-match mode: Base USDC wallet-window transfers are candidates only ($0 due). A call counts toward revshare only when an imported seller log row contains a PaidByBots-issued X-PaidByBots-Ref marker for this seller on a paid request matched to a settled Base USDC tx_hash.'
+        : 'Attributed calls are Base USDC transfers from a wallet first seen on our referral proxy or MCP call_service, inside the attribution window, excluding seller, operator, verifier, probe and test wallets. Clicks are not paid calls. Direct calls to the seller URL cannot be attributed. A later direct payment by a wallet that once paid through us is counted, which is probabilistic if that wallet also buys directly.';
     sellers.push({
       partner: partner.slug,
       name: partner.name,
+      attributionMode: mode,
       billable,
       clicks: c.clicks,
       proxyCalls: c.proxyCalls,
@@ -101,8 +167,7 @@ export async function buildMonthlyRevshareReport(month: string, origin = siteOri
         billable
           ? 'Billable only under written revshare terms.'
           : 'Measurement only: no written revshare agreement, so 15% due is 0.',
-        'Attributed calls are Base USDC transfers from a wallet first seen on our referral proxy or MCP call_service, inside the attribution window, excluding seller, operator, verifier, probe and test wallets.',
-        'Clicks are not paid calls. Direct calls to the seller URL cannot be attributed. A later direct payment by a wallet that once paid through us is counted, which is probabilistic if that wallet also buys directly.',
+        modeNote,
         chainError ? `Chain read failed: ${chainError}` : '',
       ]
         .filter(Boolean)

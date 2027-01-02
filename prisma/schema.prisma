@@ -188,6 +188,8 @@ model RevsharePartner {
   rate                   String
   startDate              DateTime
   attributionWindowDays  Int      @default(30)
+  /// 'wallet_window' (legacy 30-day wallet window) or 'marker_log_match' (per-call X-PaidByBots-Ref + settled tx_hash).
+  attributionMode        String   @default("wallet_window")
   payoutThresholdUsd     String   @default("10")
   enabled                Boolean  @default(true)
   /// False for measurement-only sellers that have not agreed revshare terms. Their 15% due is always 0.
@@ -200,6 +202,7 @@ model RevsharePartner {
   attributions           WalletAttribution[]
   exclusions             RevshareExclusion[]
   statements             RevshareStatement[]
+  markerEvents           RevshareMarkerEvent[]
 
   @@index([listingId])
   @@index([endpointUrl])
@@ -276,6 +279,24 @@ model RevshareStatement {
 
   @@unique([partnerId, periodStart, periodEnd])
   @@index([partnerId, periodEnd])
+}
+
+/// Issued X-PaidByBots-Ref markers and imported seller log matches for marker_log_match mode.
+model RevshareMarkerEvent {
+  id          String          @id @default(cuid())
+  partnerId   String
+  marker      String          @unique
+  txHash      String?
+  route       String?
+  payerWallet String?
+  amountAtomic String?
+  isTest      Boolean         @default(false)
+  issuedAt    DateTime        @default(now())
+  importedAt  DateTime?
+  createdAt   DateTime        @default(now())
+  partner     RevsharePartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, txHash])
 }
 
 /// One unpaid probe result. History starts when this table ships; never backfilled.
