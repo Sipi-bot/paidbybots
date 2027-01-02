@@ -137,6 +137,11 @@ Before your agent pays a seller, run the free checks first:
 - Onchain demand scan for a seller's payTo wallet: ${siteUrl}/api/demand?payTo=<wallet>
 These are free PaidByBots APIs; they never spend the buyer's funds.
 
+Merchants selling to agents: PayPal settled agent orders can arrive as one-time virtual cards
+(Agentic Commerce Merchant Virtual Card Terms, 23 Nov 2026). Those payments are outside PayPal
+Seller Protection and disputes go through card network chargeback. Evidence pack (checklist,
+evidence template, chargeback response template), $29 one time: ${siteUrl}/agentic-chargeback-pack
+
 ## Legal
 
 - Privacy: ${siteUrl}/privacy
