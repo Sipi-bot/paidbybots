@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PageHeader } from '@/components/PageHeader';
+import { TrustStats } from '@/components/TrustStats';
 import { siteOrigin } from '@/lib/discovery-docs';
 
 export const BUY_LINK = 'https://buy.stripe.com/28E5kCdJheZO6gm8E00x22R';
@@ -75,6 +76,7 @@ export default async function UcpJan7Page({
         title="UCP Jan 7 Readiness Check"
         lede="On January 7, 2027 the Universal Commerce Protocol ships its largest release yet, with two breaking changes. Profiles with old http:// links fail validation. Cart-to-checkout gets stricter. And WooCommerce stores that existed before 11.4 still have the agent switch off. Your store can go invisible to AI shopping agents, and nothing will tell you."
       />
+      <TrustStats />
 
       <article className="mt-8 rounded-lg border border-line bg-surface p-5">
         <h2 className="text-lg font-semibold">The failure nobody sees</h2>

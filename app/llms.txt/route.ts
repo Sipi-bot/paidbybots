@@ -146,6 +146,18 @@ Merchants on UCP platforms: the January 7, 2027 release ships two breaking chang
 resource URLs, stricter cart-to-checkout) and pre-11.4 WooCommerce stores keep the agent switch
 off. Readiness checklist + weekly monitoring log, $29 one time: ${siteUrl}/ucp-jan7-readiness
 
+Agent operators that pay per call: flat Agent Monitor subscription, $19/month for unlimited
+x402 can-i-pay pre-checks (live 402 challenge, price, payTo stability, catalog corroboration)
+plus a payment receipt for every settled call, cancel anytime: ${siteUrl}/agent-monitor
+
+x402 sellers with decayed listings: done-for-you Listing Repair, $299 one time. We repair the
+challenge readability, payTo and rail fit, preview twin and catalog resubmission, include 30
+days of Market Monitor, and guarantee the listing passes our own seller-safety check or a full
+refund: ${siteUrl}/listing-repair
+
+Case study of a $19 audit that found header description loss, preview drift and a stale catalog
+sample on a live listing: ${siteUrl}/case-study
+
 ## Legal
 
 - Privacy: ${siteUrl}/privacy
