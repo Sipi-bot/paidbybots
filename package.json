@@ -10,6 +10,7 @@
     "start": "next start",
     "lint": "eslint",
     "test": "jest",
+    "check:first-party": "node scripts/check-first-party-vs-live.mjs",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "db:generate": "npx prisma generate",

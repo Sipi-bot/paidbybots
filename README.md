@@ -119,6 +119,18 @@ The site will be available at http://localhost:3000
 
 `data/first-party-routes.json` is the first-party seed. `npm run db:seed` upserts those rows with `operator_type` `first_party` and `sponsored` false.
 
+This file is maintained manually. Every production build overwrites the corresponding catalogue rows from it, so when a first-party endpoint changes its price or description, update its existing entry here as well. Check the price against an unpaid 402 response and update `__tests__/fixtures/first-party-live-prices.json`.
+
+### Mandatory check before every production deploy
+
+Run this from the exact checkout that will be deployed, immediately before deploying:
+
+```bash
+npm run check:first-party
+```
+
+It makes one read-only GET of https://sipiteno.com/.well-known/x402.json and compares the seed prices, payTo and descriptions. A non-zero exit means do not deploy: correct the seed and snapshot, then run it again. It also fails if the live manifest cannot be read. For first-party entries on other domains, check their unpaid 402 responses separately. The production build does not run this check automatically, and the normal Jest tests remain offline.
+
 Each entry should have:
 - `endpointUrl`: Your actual x402 endpoint URL
 - `name`: Display name
