@@ -119,6 +119,8 @@ The site will be available at http://localhost:3000
 
 `data/first-party-routes.json` is the first-party seed. `npm run db:seed` upserts those rows with `operator_type` `first_party` and `sponsored` false.
 
+This file is maintained manually. Every production build overwrites the corresponding catalogue rows from it, so when a first-party endpoint changes its price or description, update its existing entry here as well. Check the price against an unpaid 402 response and update `__tests__/fixtures/first-party-live-prices.json`.
+
 Each entry should have:
 - `endpointUrl`: Your actual x402 endpoint URL
 - `name`: Display name

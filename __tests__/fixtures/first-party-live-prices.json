@@ -1,0 +1,4167 @@
+{
+  "capturedAt": "2027-01-02 15:03-15:05 Athens",
+  "sources": [
+    "https://sipiteno.com/.well-known/x402.json",
+    "unpaid 402 responses from https://sanctionsai.dev/x402/sanctions and https://sipi.bot/v1/transactions/evaluate"
+  ],
+  "listings": [
+    {
+      "endpointUrl": "https://sanctionsai.dev/x402/sanctions",
+      "priceUsd": "0.05",
+      "priceAtomic": "50000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipi.bot/v1/transactions/evaluate",
+      "priceUsd": "0.02",
+      "priceAtomic": "20000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402-store-check",
+      "priceUsd": "0.05",
+      "priceAtomic": "50000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/base-tx",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/bridge-quote",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/company-enrich",
+      "priceUsd": "0.02",
+      "priceAtomic": "20000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/crypto-history",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/crypto-news",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/crypto-price",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/csv-preflight",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/defi-yields",
+      "priceUsd": "0.004",
+      "priceAtomic": "4000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/domain-trust",
+      "priceUsd": "0.05",
+      "priceAtomic": "50000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/email-check",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/email-send",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/ens-lookup",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/erc20-allowance",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/funding-rates",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/fx-rate",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/gas-cost-estimate",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/gas-fees",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/grants-search",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/iban-check",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/injection-screen",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/invoice-usdc",
+      "priceUsd": "0.004",
+      "priceAtomic": "4000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/package-guard",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/page-read",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/payment-proof",
+      "priceUsd": "0.004",
+      "priceAtomic": "4000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/payment-qr",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/polymarket-odds",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/portfolio-value",
+      "priceUsd": "0.006",
+      "priceAtomic": "6000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/preflight",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/rtl-fix",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/sanctions-screen",
+      "priceUsd": "0.1",
+      "priceAtomic": "100000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/sig-verify",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/sign-or-stop",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/source-search",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/stablecoin-peg",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/stock-quote",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/store-policy",
+      "priceUsd": "0.1",
+      "priceAtomic": "100000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/swap-quote",
+      "priceUsd": "0.004",
+      "priceAtomic": "4000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/token-safety",
+      "priceUsd": "0.1",
+      "priceAtomic": "100000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/trending-coins",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/trust-check",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/tx-guard",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/uk-officers-psc",
+      "priceUsd": "0.15",
+      "priceAtomic": "150000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/vat-check",
+      "priceUsd": "0.05",
+      "priceAtomic": "50000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/wallet-balance",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/wallet-multicall",
+      "priceUsd": "0.004",
+      "priceAtomic": "4000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/weather",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/weather-forecast",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/web-search",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-alphabet-index",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-bill-audit",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-bulk-probe",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-bulk-quote",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-buy-advisor",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-byte-size",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-card-validate",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-catalog-stats",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-color-contrast",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-color-convert",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-compat-check",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-country-codes",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-csv-transpose",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-date-math",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-duration-format",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-env-parse",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-cashtags",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-code-blocks",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-domains",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-emails",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-emojis",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-handles",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-hex-colors",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-ips",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-macs",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-md-links",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-measurements",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-money",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-nums",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-phones",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-ports",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-rgb-colors",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-roman-numerals",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-times",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-timezones",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-uuids",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-facilitator-check",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-filename-clean",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-fiscal-quarter",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-geo-distance",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-grammar-count",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-html-escape",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ini-json",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-iso-week",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-jwt-decode",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-latency-probe",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-line-numbers",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-list-format",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-listing-quality",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-mac-info",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-manifest-diff",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-manifest-forge",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-market-pulse",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-md-table",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-niche-audit",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-niche-scanner",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-normalize-whitespace",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-num-abbreviate",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-parse-name",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-password-strength",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-pay-decode",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-percent",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-plist-json",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-bench",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-check",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-forge",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-rank",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-reading-time",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-revenue-scan",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-rot-shift",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seller-compare",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seller-dashboard",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seller-health",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seller-score",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-sentences",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-settle-verify",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-sla-probe",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-sort-lines",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-soundex",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-spend-forecast",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-spend-scan",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-strip-accents",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-strip-html",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-strip-markdown",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-text-case",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-text-extract",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-text-stats",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-text-wrap",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-time-ago",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-timestamp-convert",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-token-compare",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-token-range",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-token-snapshot",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-token-volatility",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-toml-json",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-tool-finder",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-tx-audit",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-url-encode",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-url-parse",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-url-resolve",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-utm-builder",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-word-frequency",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-number-words",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-quotes",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-file-paths",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-extract-temperatures",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/list402",
+      "priceUsd": "0.5",
+      "priceAtomic": "500000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-a2a-agent-card-audit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-abtest-runtime-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-acp-checkout-audit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-action-log-chain",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ad-breakeven",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ad-fatigue-rotate",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-affiliate-commission-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-affiliate-payout-audit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-accountant-loop",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-accounting-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-adspend-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-age-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-airtable-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-analytics-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-api-gateway-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-approval-lag-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-audit-trail-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-autonomy-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-background-check-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-backup-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-booking-noshow-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-budget-pacing",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-bug-bounty-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-call-minutes-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-captcha-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-ci-minutes-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-cloudflare-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-compliance-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-conference-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-contract-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-copyqa-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-credential-exposure",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-crm-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-data-labeling-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-database-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-delegation-scope",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-ecommerce-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-egress-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-email-campaign-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-fleet-budget",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-form-builder-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-helpdesk-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-job-board-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-kb-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-kyc-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-lambda-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-legal-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-liability-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-llm-spend-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-lms-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-localization-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-maps-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-market-share",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-marketplace-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-model-router-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-mpp-channel-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-newsletter-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-notion-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-olap-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-orchestration-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-overlap-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-password-manager-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-permission-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-plagiarism-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-pm-seat-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-position-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-proxy-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-readiness",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-recruiting-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-render-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-retool-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-retry-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-scheduling-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-scraper-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-secrets-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-seo-tools-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-session-replay-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-slack-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-sms-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-spend-cap-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-standup-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-status-page-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-stock-photos-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-storage-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-stripe-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-support-resolution-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-survey-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-task-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-time-tracking-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-token-vault-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-transcription-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-translation-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-trust-ladder",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-unit-economics",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-voip-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-web-bot-auth-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-webhosting-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-webinar-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-whiteboard-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-workspace-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-annual-discount-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-annual-plan-pricer",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ap2-mandate-audit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-api-latency-credit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-api-margin",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-app-store-tax-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-asc-conformance",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-asc-policy-bundle",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-async-video-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-audit-log-spec",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-auth-cost-per-user",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-auth-split-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-bank-link-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-barcode",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-base64",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-batch-cost-compare",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-batch-planner",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-batch-settle-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-bazaar-metadata",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-break-even-units",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-browser-agent-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-browser-fleet-hosting-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-build-minute-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-burn-multiple",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-buyer-concentration",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-buyer-conformance-suite",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-cac-payback",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-can-i-pay",
+      "priceUsd": "0.05",
+      "priceAtomic": "50000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-cancel-flow-save-rate",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-canva-design-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-cart-abandonment-recovery",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-case",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-category-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-cdp-event-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-cf-gateway-audit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-chain-coverage-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-chain-price-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-channel-payback-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-chargeback-fight-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-chargeback-risk",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-check-endpoint",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-churn-prediction-payback",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-churn-sanity-check",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-circuit-breaker",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-clearing-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-cohort-mrr-forecast",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-cold-email-warmup",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-cold-start-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-community-mrr-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-conditional-settlement",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-context-window-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-contractor-vs-hire",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-cooldown-jitter",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-copilot-dev-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-covid-stats",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-crash-redo-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-crm-followup-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-cron",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-csat-roi-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-csv2json",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-data-licensing-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-deadline-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-define",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-delegation-arc",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-delegation-cap",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-delist-risk",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-delivery-proof",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-description-quality",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-diff",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-directory-coverage",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-discovery-files",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-dispute-log-spec",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-dispute-pack",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-dns-lookup",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-docs-decay-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-dso-reduction-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-dunning-recovery-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-duplicate-work-tax",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-duration",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-earn-readiness",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-email-blast-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-email-deliverability-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-email-segment-roi-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-email-sequence-decay",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-email-validate",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-embed-bill",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-error-budget-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-escrow-session-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-eval-suite-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-exit-intent-popup-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-exit-valuation",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-fanout-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-fba-storage-fee",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-feature-flag-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-fee-erosion",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-figma-seat-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-first-tx-flag",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-foundation-readiness",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-free-credit-breakeven",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-free-shipping-threshold-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-freemium-margin",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-friction-log",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-fx",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-geocode",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-guarantee-economics",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-guided-onboarding-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-handoff-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-hash",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-header-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-headless-cms-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-history-reread-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-holidays",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-html-text",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-human-vs-agent-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-iban",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-idempotency-key",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-idle-run-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-image-cdn-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-image-gen-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-incident-oncall-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-influencer-seeding-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-instant-settlement-value",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-insurance-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-invoice-check",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-invoice-dispute",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-invoice-late-fee-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ip-geo",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-irresistible-offer",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-jokes",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-json2csv",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-jurisdiction-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-keyless-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-landing-page-abandonment-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-language",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-lead-response-time-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-liability-terms",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-lifecycle-audit",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-lifetime-deal-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-lnbtc-readiness",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-loan-payment",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-loop-overrun-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-loyalty-points-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-loyalty-points-liability",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ltv-cac",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-machine-paywall-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-marginal-value",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-mcp-listing-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-md-links",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-meeting-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-memory-bloat-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-mercator",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-metered-session",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-micropayments-price-floor",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-model-escalation-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-model-fallback-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-model-mix",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-model-swap-tradeoff",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-monetization-gateway-readiness",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-mpp-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-net-terms-vs-instant-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-notification-priority",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-notify-channel-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-nps",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-nrr",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-observability-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ocr-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-og-meta",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-onboarding-ttv-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ontario-readiness",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ontario-visibility",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-organic-bar-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-organic-progress-tracker",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-overcharge-guard",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-payee-binding-check",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-payer-attestation",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-payer-quality-audit",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-payer-risk-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-payment-hold",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-payment-methods-manifest",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-payment-policy",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-payroll-run-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-payto-stability",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-pdf-text",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-phone",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-pii-redact",
+      "priceUsd": "0.001",
+      "priceAtomic": "1000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-plan-churn-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-podcast-sponsor-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-poll-interval",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-position-sizing",
+      "priceUsd": "0.05",
+      "priceAtomic": "50000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-anchor",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-band-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-benchmark",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-drift",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-elasticity",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-increase-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-intel",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-pricing-page-teardown-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-promoted-placement-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-prompt-budget",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-prompt-cache-economics",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-proof-of-agency",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-protocol-coverage",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-queue-depth",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-quote-stability-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-quote-timeout-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-quotes",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-rail-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-rank-tracking-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-rate-limit-budget",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-rate-plan",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-readability",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-realtime-connections-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-receipt-check",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-reconciliation-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-referral-loop",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-referral-program-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-referral-program-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-refund-buffer-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-refund-sla",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-regex",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-registry-noise-index",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-reorder-point-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-retention-bar-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-retry-budget",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-revenue-churn",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-review-feed",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-review-incentive-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-review-response-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-runway",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-sales-call-no-show-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-sandbox-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-search-api-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-search-rank",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-secret-token",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-secure-random",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seller-identity",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seller-payer-stats",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seller-qualification",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seller-safety",
+      "priceUsd": "0.05",
+      "priceAtomic": "50000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seller-standing",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seo-content-decay-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-session-growth-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-session-replay-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-settle-schedule-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-shipping-sla-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-signature-sla",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-sla-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-spend-guard-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-split-net",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-splits-validator",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ssl-cert-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-startup-signal-lookup",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-structured-output-tax",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-subscription-health",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-subscription-pause-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-support-deflection-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-support-sla-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-task-queue-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-tax-rate-check",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-test-buy-readiness",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-thinking-token-tax",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-timeout-advisor",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-token-estimator",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-token-latency-budget",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-tool-paywall-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-tool-registry-audit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-tool-reputation",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-tool-response-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-tool-schema-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-translate",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-trial-conversion",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-trial-length-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-tts-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ua-parse",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ucp-readiness",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-units",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-uptime-sla-calculator",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-uptime-sla-credit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-upto-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-upto-plan",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-usage-based-pricing-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-uuid-gen",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-value-ladder",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-vector-search-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-vendor-allowlist",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-vendor-compare",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-verbosity-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-video-gen-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-vision-token-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-volume-hygiene",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-wait-strategy-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-warehouse-scan-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-webhook-health-check",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-webhook-verify",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-webinar-roi",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-whois",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-workflow-pricing",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-xrpl-address-verify",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-xrpl-dispute-pack",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-xrpl-micropay-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-xrpl-rail-choice",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-xrpl-trustline-cost",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402",
+      "priceUsd": "0.005",
+      "priceAtomic": "5000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/mydata-precheck",
+      "priceUsd": "0.01",
+      "priceAtomic": "10000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-3d-commerce-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-agent-partner-conversion-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-ai-act-disclosure-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-billing-semantics-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-card-vs-protocol-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-catalog-shortlist",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-chain-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-chat-commerce-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-clearing-readiness",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-free-competitor-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-funnel-gap",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-kya-tier-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-offer-surface-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-payer-quality-classifier",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-personal-agent-opt",
+      "priceUsd": "0.003",
+      "priceAtomic": "3000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-price-cap-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-promo-agent-exposure",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-real-volume-audit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-regional-rail-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seller-protection-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-seller-traction-benchmark",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-settlement-survival",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-shibarium-rail-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-shopping-agent-pricing",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-skill-supply-chain-audit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-split-payout-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-storefront-vs-domain-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-tron-usdt-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-undercut-response-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-wallet-fund-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-workspace-mcp-quota-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    },
+    {
+      "endpointUrl": "https://sipiteno.com/api/x402/x402-xdc-rail-fit",
+      "priceUsd": "0.002",
+      "priceAtomic": "2000",
+      "network": "eip155:8453",
+      "payTo": "0xd9f5d6c343cd83e1b35d5ae4039a1213cb9c3ef2"
+    }
+  ]
+}
