@@ -51,6 +51,30 @@ describe('first-party seed prices', () => {
     expect(mismatches).toEqual([]);
   });
 
+  const recorded: { endpointUrl: string; description?: string }[] = snapshot.listings;
+
+  it.each([
+    'https://sipiteno.com/api/x402-store-check',
+    'https://sipiteno.com/api/x402/email-send',
+  ])('%s keeps the recorded live description', (url) => {
+    const expected = recorded.find((row) => row.endpointUrl === url)?.description;
+    const row = routes.find((item) => item.endpointUrl === url)!;
+    expect(typeof expected).toBe('string');
+    expect(expected?.length).toBeGreaterThan(0);
+    expect(row.description).toBe(expected);
+    expect(toFirstPartyRow(row).description).toBe(expected);
+  });
+
+  it('matches every recorded live sipiteno description', () => {
+    const expected = new Map(recorded.map((row) => [row.endpointUrl, row.description]));
+    const sipiteno = routes.filter((row) => new URL(row.endpointUrl).hostname === 'sipiteno.com');
+    expect(sipiteno.length).toBeGreaterThan(0);
+    const changed = sipiteno
+      .filter((row) => typeof expected.get(row.endpointUrl) !== 'string' || row.description !== expected.get(row.endpointUrl))
+      .map((row) => row.endpointUrl);
+    expect(changed).toEqual([]);
+  });
+
   it('overwrites stale catalogue rows with the current prices when the seed runs', async () => {
     const stale: Record<string, Record<string, unknown>> = {
       [CAN_I_PAY]: { id: 'can-i-pay', endpointUrl: CAN_I_PAY, priceUsd: '0.003', priceAtomic: '3000', operatorType: 'first_party', payTo: PAY_TO },

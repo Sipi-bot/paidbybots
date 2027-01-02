@@ -195,6 +195,8 @@ vercel env add FEATURED_PAY_TO_ADDRESS production
 ```
 The seed forces `operator_type` `first_party` and `sponsored` false. It upserts on `endpointUrl`.
 
+**Mandatory before every production deploy:** run `npm run check:first-party` from the exact checkout to be deployed. Stop if it exits non-zero.
+
 ### 4. Configure Domain
 
 In Vercel dashboard:
