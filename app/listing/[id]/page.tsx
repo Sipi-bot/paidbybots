@@ -7,6 +7,8 @@ import { CopyButton } from '@/components/CopyButton';
 import { JsonLd } from '@/components/JsonLd';
 import { titleRowClass, titleTextClass, verifiedBadgeClass } from '@/components/ListingCard';
 import { prisma } from '@/lib/db';
+import { applySellerRefresh } from '@/lib/seller-refresh';
+import { withLiveSellerPrices } from '@/lib/seller-live-refresh';
 import { claimHref } from '@/lib/directory';
 import { siteOrigin } from '@/lib/discovery-docs';
 import { outboundHref } from '@/lib/outbound';
@@ -48,9 +50,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ListingPage({ params }: PageProps) {
   const { id } = await params;
   
-  const listing = await prisma.listing.findUnique({
+  const storedListing = await prisma.listing.findUnique({
     where: { id },
   });
+  const listing = storedListing ? (await withLiveSellerPrices([applySellerRefresh(storedListing)]))[0] : null;
 
   if (!listing) {
     notFound();

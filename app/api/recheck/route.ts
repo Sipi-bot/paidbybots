@@ -5,6 +5,7 @@ import { isFreeListingKind } from '@/lib/listing-kind';
 import { recheckConfig, runRecheck } from '@/lib/recheck';
 import { probeX402Endpoint } from '@/lib/x402-probe';
 import { checkBasePayTo, fetchAfgPlanted, makeGetCode } from '@/lib/payto-guard';
+import { persistSellerRefresh } from '@/lib/seller-live-refresh';
 
 export const maxDuration = 60;
 
@@ -44,8 +45,19 @@ export async function GET(request: NextRequest) {
         checkBasePayTo(payTo, { getCode: makeGetCode(), afgPlanted: (address) => fetchAfgPlanted(address) }),
     });
 
+    // Retry any remaining corrections for this seller; no-op once all are stored.
+    let sellerRefresh = null;
+    if (process.env.VERCEL_ENV === 'production') {
+      try {
+        sellerRefresh = await persistSellerRefresh({ listing: prisma.listing } as unknown as Parameters<typeof persistSellerRefresh>[0]);
+      } catch (error) {
+        console.error('402.com.tr refresh error:', error);
+      }
+    }
+
     return NextResponse.json({
       success: true,
+      sellerRefresh,
       checked: report.checked,
       skipped: report.skipped,
       results: report.results,

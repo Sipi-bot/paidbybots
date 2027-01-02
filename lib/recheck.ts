@@ -4,6 +4,8 @@ import { compareDeclaredVsLive, formatMismatchFields, type TransparencyTerms } f
 import { isTestnetNetwork, type ProbeResult } from '@/lib/x402-probe';
 import { HOLD_MESSAGE, HOLD_REASON_GUARD, heldFields, holdReasonForPayTo, holdStatusFor, type PayToCheckVerdict } from '@/lib/payto-guard';
 import { recordPayToObservation } from '@/lib/payto-portability';
+import { plainDescription } from '@/lib/plain-description';
+import { isRefreshSellerListing } from '@/lib/seller-live-refresh';
 
 export type RecheckRow = {
   id: string;
@@ -16,6 +18,8 @@ export type RecheckRow = {
   listingKind?: string | null;
   method?: string | null;
   claimed?: boolean;
+  description?: string | null;
+  scheme?: string | null;
   // Declared listing terms, used for the price-transparency comparison.
   priceUsd?: string | null;
   asset?: string | null;
@@ -38,6 +42,8 @@ export type RecheckProbeResult = {
   paymentRequirements?: ProbeResult['paymentRequirements'];
   x402Version?: string;
   methodUsed?: string;
+  challengeDescription?: string;
+  scheme?: string;
 };
 
 export type RecheckConfig = {
@@ -57,6 +63,7 @@ type RecheckDb = {
       take: number;
     }) => Promise<RecheckRow[]>;
     update: (args: { where: { id: string }; data: Record<string, unknown> }) => Promise<unknown>;
+    updateMany?: (args: { where: Record<string, unknown>; data: Record<string, unknown> }) => Promise<{ count: number }>;
   };
   listingProbeHistory?: { create: (args: { data: Record<string, unknown> }) => Promise<unknown> };
 };
@@ -383,8 +390,27 @@ export async function runRecheck(options: {
           // alone) lets the updated payTo go back live.
           ...(payToObservation.guardHold ? heldFields(HOLD_REASON_GUARD) : {}),
         };
-    await options.db.listing.update({ where: { id: row.id }, data: recheckData });
     const guardHeld = payToHoldReason != null || payToObservation.guardHold;
+    // Fill missing metadata only, limited to the seller this refresh covers.
+    // Stored schemes and non-empty descriptions are never overwritten.
+    const metadata: Record<string, unknown> = {};
+    if (mainnet && terms && !guardHeld && isRefreshSellerListing(row)) {
+      if (probeResult.scheme && !(row.scheme && row.scheme.trim())) metadata.scheme = probeResult.scheme;
+      const description = plainDescription(probeResult.challengeDescription);
+      if (description && !(row.description && row.description.trim())) metadata.description = description;
+    }
+    if (!options.db.listing.updateMany) Object.assign(recheckData, metadata);
+    await options.db.listing.update({ where: { id: row.id }, data: recheckData });
+    if (options.db.listing.updateMany) {
+      // Conditional writes preserve values saved while the probe was running.
+      for (const field of ['description', 'scheme'] as const) {
+        if (metadata[field] === undefined) continue;
+        await options.db.listing.updateMany({
+          where: { id: row.id, operatorType: 'third_party', [field]: row[field] ?? null },
+          data: { [field]: metadata[field] },
+        });
+      }
+    }
     const recordStatus = payToHoldReason
       ? holdStatusFor(payToHoldReason)
       : payToObservation.guardHold

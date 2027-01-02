@@ -5,6 +5,8 @@ import { directoryOrderBy } from '@/lib/ranking';
 import { siteOrigin } from '@/lib/discovery-docs';
 import { discoveryPageWindow, fastTrackAllowedByFilter, fastTrackDiscoveryItem } from '@/lib/fast-track';
 import { bazaarListingFields } from '@/lib/bazaar-listing';
+import { applySellerRefresh } from '@/lib/seller-refresh';
+import { withLiveSellerPrices } from '@/lib/seller-live-refresh';
 import { publicListingAnd, publicListingWhere } from '@/lib/listing-kind';
 import { BAZAAR_DOCUMENT_VERSION } from '@/lib/x402-version';
 
@@ -39,7 +41,7 @@ export async function GET(request: NextRequest) {
     });
     
     // Transform to Bazaar format
-    const items = listings.map(listing => {
+    const items = (await withLiveSellerPrices(listings.map(applySellerRefresh))).map(listing => {
       const item: any = {
         ...bazaarListingFields(listing),
         lastUpdated: listing.updatedAt.toISOString(),
