@@ -9,7 +9,7 @@ describe('well-known manifest mapping', () => {
     const rows = mapWellKnownX402({ resources: [{
       url: 'https://sipiteno.com/api/x402/agent-payee-checks',
       description: 'Payee checks', category: 'payee', method: 'POST', priceUsdc: 0.02, x402Version: 2,
-      accepts: [{ scheme: 'exact', network: 'eip155:8453', amount: '20000', asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', payTo: '0xe30f9cf88d8Aa89b7265685318a7ab085D8e4b85' }],
+      accepts: [{ scheme: 'exact', network: 'eip155:8453', amount: '20000', asset: '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913', payTo: '0xD9F5d6c343cD83e1B35D5ae4039A1213cB9c3ef2' }],
     }] }, 'https://sipiteno.com/.well-known/x402');
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({ category: 'payee', method: 'POST', priceUsd: '0.02', priceAtomic: '20000', asset: 'USDC', name: 'agent-payee-checks', x402Version: '2' });
