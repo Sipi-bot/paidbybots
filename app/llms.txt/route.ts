@@ -156,8 +156,7 @@ challenge readability, payTo and rail fit, preview twin and catalog resubmission
 days of Market Monitor, and guarantee the listing passes our own seller-safety check or a full
 refund: ${siteUrl}/listing-repair
 
-Case study of a $19 audit that found header description loss, preview drift and a stale catalog
-sample on a live listing: ${siteUrl}/case-study
+What the AI Read Check looks at ($19 written report within 24 hours): ${siteUrl}/case-study
 
 ## Legal
 
