@@ -131,6 +131,12 @@ Key fields:
 Machine-readable formats are designed for SDK clients and agent frameworks.
 See ${siteUrl}/SKILL.md for integration guide.
 
+Before your agent pays a seller, run the free checks first:
+- Pre-pay verdict from catalog truth (listed, verified 402, held, price fit): ${siteUrl}/api/spend-guard?endpoint=<url>
+- Check an endpoint without paying it (live 402 challenge decoder): ${siteUrl}/check
+- Onchain demand scan for a seller's payTo wallet: ${siteUrl}/api/demand?payTo=<wallet>
+These are free PaidByBots APIs; they never spend the buyer's funds.
+
 ## Legal
 
 - Privacy: ${siteUrl}/privacy

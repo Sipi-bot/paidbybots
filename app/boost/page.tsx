@@ -84,6 +84,21 @@ export default async function BoostPage({
             Leave your email if you want a follow-up about Launch Boost.
           </p>
           <BoostLeadForm />
+          <p className="mt-4 text-sm text-muted">
+            Free first steps: the{' '}
+            <Link href="/health" className="text-warm hover:underline">
+              seller health report
+            </Link>{' '}
+            and the{' '}
+            <Link href="/price-transparency" className="text-warm hover:underline">
+              price transparency check
+            </Link>{' '}
+            cost nothing. Ongoing monitoring is Seller Watch, $29/month, on{' '}
+            <Link href="/pricing" className="text-warm hover:underline">
+              /pricing
+            </Link>
+            .
+          </p>
         </article>
       </main>
     </div>
