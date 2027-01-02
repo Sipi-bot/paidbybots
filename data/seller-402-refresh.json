@@ -592,5 +592,28 @@
    ],
    "serviceName": "Weather Forecast"
   }
- ]
+ ],
+ "stalePriceAtomic": {
+  "https://402.com.tr/api/x402/buy-credits": "5000000",
+  "https://402.com.tr/api/x402/chain-status": "10000",
+  "https://402.com.tr/api/x402/defi-tvl": "10000",
+  "https://402.com.tr/api/x402/domain-check": "20000",
+  "https://402.com.tr/api/x402/ens-resolve": "10000",
+  "https://402.com.tr/api/x402/gas-oracle": "10000",
+  "https://402.com.tr/api/x402/geocode": "10000",
+  "https://402.com.tr/api/x402/multi-chain-gas": "10000",
+  "https://402.com.tr/api/x402/multi-price": "20000",
+  "https://402.com.tr/api/x402/perp-funding": "40000",
+  "https://402.com.tr/api/x402/polymarket-odds": "20000",
+  "https://402.com.tr/api/x402/sanctions": "20000",
+  "https://402.com.tr/api/x402/ssl-check": "10000",
+  "https://402.com.tr/api/x402/token-info": "10000",
+  "https://402.com.tr/api/x402/token-pools": "20000",
+  "https://402.com.tr/api/x402/token-price": "20000",
+  "https://402.com.tr/api/x402/tx-decode": "20000",
+  "https://402.com.tr/api/x402/wallet-portfolio": "20000",
+  "https://402.com.tr/api/x402/wallet-tokens": "20000",
+  "https://402.com.tr/api/x402/yield-scout": "10000"
+ },
+ "pricesCheckedAt": "2027-01-02 16:29 Athens; only the previous stale prices are stored; replacement prices are read live"
 }

@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { plainDescription } from '@/lib/plain-description';
 import { ProbeBlockedError, ProbeBudgetError, safeProbeRequest } from '@/lib/probe-transport';
 import { isKaspaAddress, isKaspaNetwork, kaspaAddressMatchesNetwork } from '@/lib/kaspa-address';
 import { atomicToDecimal, isBscUsdcAsset } from '@/lib/payment-display';
@@ -1019,9 +1020,7 @@ function descriptionOf(doc: unknown): string | null {
     resource && typeof resource === 'object' ? (resource as { description?: unknown }).description : undefined;
   const value = typeof fromResource === 'string' ? fromResource : typeof record.description === 'string' ? record.description : null;
   if (value === null) return null;
-  const cleaned = value.replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '').trim();
-  if (!cleaned) return null;
-  return cleaned.length > CHALLENGE_DESCRIPTION_LIMIT ? cleaned.slice(0, CHALLENGE_DESCRIPTION_LIMIT) : cleaned;
+  return plainDescription(value);
 }
 
 /** Seller-published description from the 402: v2 PAYMENT-REQUIRED header first, then the JSON body. */
