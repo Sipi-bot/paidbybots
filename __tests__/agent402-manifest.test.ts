@@ -2,7 +2,9 @@ const mockFindMany = jest.fn();
 jest.mock('@/lib/db', () => ({ prisma: { listing: { findMany: (...args: unknown[]) => mockFindMany(...args) } } }));
 
 import { MANIFEST_LIMIT_BYTES } from '@/lib/well-known-manifest';
-import { openApiDocument } from '@/lib/discovery-docs';
+import { ardDocument, openApiDocument } from '@/lib/discovery-docs';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   FAST_TRACK_AMOUNT,
   FAST_TRACK_PRICE_USD,
@@ -124,5 +126,14 @@ describe('PaidByBots OpenAPI payment annotations', () => {
     const paid = Object.entries(doc.paths).flatMap(([p, ops]) =>
       Object.entries(ops).filter(([, op]) => op['x-payment-info']?.required === true).map(([m]) => `${m} ${p}`));
     expect(paid).toEqual(['post /api/submit/fast-track']);
+  });
+});
+
+describe('PaidByBots catalog links', () => {
+  it('advertises /.well-known/x402.json in discovery documents', () => {
+    for (const file of ['app/llms.txt/route.ts', 'app/SKILL.md/route.ts']) {
+      expect(fs.readFileSync(path.join(process.cwd(), file), 'utf8')).toContain('/.well-known/x402.json');
+    }
+    expect(ardDocument().resources.map(r => r.uri)).toContain(CATALOG_URL);
   });
 });

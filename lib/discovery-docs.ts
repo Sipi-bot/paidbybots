@@ -162,6 +162,7 @@ export function ardDocument(origin = siteOrigin()) {
       { uri: `${origin}/mcp`, methods: ['POST'], description: 'MCP server', paymentRequired: false },
       { uri: `${origin}/openapi.json`, methods: ['GET'], description: 'OpenAPI 3.1 description', paymentRequired: false },
       { uri: `${origin}/.well-known/x402`, methods: ['GET'], description: 'First-party x402 discovery file', paymentRequired: false },
+      { uri: `${origin}/.well-known/x402.json`, methods: ['GET'], description: 'Full first-party x402 catalog', paymentRequired: false },
       { uri: `${origin}/api/catalog`, methods: ['GET'], description: 'CC BY 4.0 catalog', paymentRequired: false },
       { uri: attributionSpecUrl(origin), methods: ['GET'], description: `Attribution spec for ${ATTRIBUTION_HEADER}`, paymentRequired: false, attribution: discoveryAttribution(origin) },
     ],
