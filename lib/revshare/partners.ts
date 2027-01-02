@@ -3,6 +3,15 @@ import { siteOrigin } from '@/lib/discovery-docs';
 import { KRISTO_PARTNER, NEXUS_PARTNER, REVSHARE_PARTNERS, SOORA_PARTNER } from '@/lib/revshare/constants';
 import { normalizeWallet } from '@/lib/revshare/wallets';
 import { discoveryAttribution } from '@/lib/attribution-spec';
+import {
+  ATTRIBUTION_MODE_MARKER_LOG_MATCH,
+  ATTRIBUTION_MODE_WALLET_WINDOW,
+  type RevshareAttributionMode,
+} from '@/lib/revshare/marker-match';
+
+export const NEW_PARTNER_DEFAULT_ATTRIBUTION_MODE: RevshareAttributionMode =
+  ATTRIBUTION_MODE_MARKER_LOG_MATCH;
+export const NEW_PARTNER_DEFAULT_BILLABLE = false;
 
 export type PartnerRecord = {
   id: string;
@@ -14,12 +23,22 @@ export type PartnerRecord = {
   rate: string;
   startDate: Date;
   attributionWindowDays: number;
+  /** 'wallet_window' (legacy 30-day window) or 'marker_log_match' (per-call marker + settled tx). Missing means 'wallet_window'. */
+  attributionMode?: string | null;
   payoutThresholdUsd: string;
   enabled: boolean;
   /** False when the seller has not agreed revshare terms. Missing means billable (legacy partners). */
   billable?: boolean;
   statementToken?: string | null;
 };
+
+export function partnerAttributionMode(partner: {
+  attributionMode?: string | null;
+}): RevshareAttributionMode {
+  return partner.attributionMode === ATTRIBUTION_MODE_MARKER_LOG_MATCH
+    ? ATTRIBUTION_MODE_MARKER_LOG_MATCH
+    : ATTRIBUTION_MODE_WALLET_WINDOW;
+}
 
 export function referralUrl(listingId: string, origin = siteOrigin()): string {
   return `${origin}/r/${listingId}`;
