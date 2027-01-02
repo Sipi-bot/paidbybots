@@ -1,3 +1,10 @@
+import {
+  FAST_TRACK_AMOUNT,
+  FAST_TRACK_DESCRIPTION,
+  FAST_TRACK_NETWORK,
+  FAST_TRACK_PAY_TO,
+  FAST_TRACK_PRICE_USD,
+} from '@/lib/fast-track';
 import { ATTRIBUTION_HEADER, attributionSpecUrl, discoveryAttribution } from '@/lib/attribution-spec';
 
 export function siteOrigin(): string {
@@ -79,6 +86,30 @@ export function openApiDocument(origin = siteOrigin(), email = contactEmail()) {
           'x-payment-info': freePayment,
           parameters: [{ name: 'domain', in: 'query', required: true, schema: { type: 'string' } }],
           responses: { '200': { description: 'Health report summary' } },
+        },
+      },
+      '/api/submit/fast-track': {
+        post: {
+          operationId: 'submitFastTrack',
+          summary: 'Paid fast-track listing: immediate probe, immediate listing if it passes, and the full /check diagnosis report',
+          description: FAST_TRACK_DESCRIPTION,
+          'x-payment-info': {
+            required: true,
+            price: FAST_TRACK_PRICE_USD,
+            amount: FAST_TRACK_AMOUNT,
+            asset: 'USDC',
+            network: FAST_TRACK_NETWORK,
+            payTo: FAST_TRACK_PAY_TO,
+            protocols: [{ x402: {} }],
+          },
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { type: 'object', required: ['endpointUrl'], properties: { endpointUrl: { type: 'string' } } } } },
+          },
+          responses: {
+            '200': { description: 'Fast-track result' },
+            '402': { description: 'Payment Required: x402 v2 challenge, ' + FAST_TRACK_PRICE_USD + ' USDC on Base' },
+          },
         },
       },
       '/api/catalog': {
