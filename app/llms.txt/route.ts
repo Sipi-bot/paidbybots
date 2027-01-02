@@ -142,6 +142,10 @@ Merchants selling to agents: PayPal settled agent orders can arrive as one-time 
 Seller Protection and disputes go through card network chargeback. Evidence pack (checklist,
 evidence template, chargeback response template), $29 one time: ${siteUrl}/agentic-chargeback-pack
 
+Merchants on UCP platforms: the January 7, 2027 release ships two breaking changes (https-only
+resource URLs, stricter cart-to-checkout) and pre-11.4 WooCommerce stores keep the agent switch
+off. Readiness checklist + weekly monitoring log, $29 one time: ${siteUrl}/ucp-jan7-readiness
+
 ## Legal
 
 - Privacy: ${siteUrl}/privacy
