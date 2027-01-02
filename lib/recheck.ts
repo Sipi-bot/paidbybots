@@ -16,6 +16,8 @@ export type RecheckRow = {
   listingKind?: string | null;
   method?: string | null;
   claimed?: boolean;
+  description?: string | null;
+  scheme?: string | null;
   // Declared listing terms, used for the price-transparency comparison.
   priceUsd?: string | null;
   asset?: string | null;
@@ -38,6 +40,8 @@ export type RecheckProbeResult = {
   paymentRequirements?: ProbeResult['paymentRequirements'];
   x402Version?: string;
   methodUsed?: string;
+  challengeDescription?: string;
+  scheme?: string;
 };
 
 export type RecheckConfig = {
@@ -364,6 +368,13 @@ export async function runRecheck(options: {
                 network: terms.network,
                 payTo: terms.payTo,
                 x402Version: probeResult.x402Version,
+                // Seller metadata from the live 402: store the declared scheme,
+                // and fill a description only when the stored one is empty.
+                // A non-empty description (seller- or import-set) is never overwritten.
+                ...(probeResult.scheme ? { scheme: probeResult.scheme } : {}),
+                ...(probeResult.challengeDescription && !(row.description && row.description.trim())
+                  ? { description: probeResult.challengeDescription }
+                  : {}),
                 ...(probeResult.methodUsed === 'mcp-jsonrpc' ? { method: 'mcp-jsonrpc' } : {}),
               }
             : {}),

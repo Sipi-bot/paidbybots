@@ -8,6 +8,8 @@ import { bazaarListingFields } from '@/lib/bazaar-listing';
 import { publicListingAnd } from '@/lib/listing-kind';
 import { BAZAAR_DOCUMENT_VERSION } from '@/lib/x402-version';
 import { recordDiscoveryImpressions } from '@/lib/dashboard-stats';
+import { applySellerRefresh, sellerRefreshDiscoveryItem, sellerRefreshSearchAdditions } from '@/lib/seller-refresh';
+import { discoveryAttribution } from '@/lib/attribution-spec';
 
 // Implements Bazaar-compatible /discovery/search endpoint
 // Spec: https://github.com/x402-foundation/x402/blob/main/specs/extensions/bazaar.md
@@ -56,7 +58,7 @@ export async function GET(request: NextRequest) {
     
     const hasMore = listings.length > page.dbLimit;
     await recordDiscoveryImpressions(prisma as any, listings.slice(0, page.dbLimit).map(l => l.id), 'discovery_search');
-    const results = listings.slice(0, page.dbLimit);
+    const results = listings.slice(0, page.dbLimit).map(applySellerRefresh);
     
     // Transform to Bazaar search format
     const resources = results.map(listing => ({
@@ -76,6 +78,27 @@ export async function GET(request: NextRequest) {
     
     if (page.includeFastTrack) {
       resources.unshift(fastTrackDiscoveryItem(siteOrigin()));
+    }
+
+    // Seller refresh: routes the seller publishes in its own 402 but that are
+    // not public here yet. Only on the first page, and only while absent.
+    if (offset === 0) {
+      const additions = await sellerRefreshSearchAdditions(
+        query,
+        resources.map((r: { resource: string }) => r.resource),
+        async (urls) => {
+          const rows = await prisma.listing.findMany({
+            where: publicListingAnd({ endpointUrl: { in: urls } }),
+            select: { endpointUrl: true },
+          });
+          return new Set(rows.map((row) => row.endpointUrl));
+        }
+      );
+      const extra = additions.map((route) => ({
+        ...sellerRefreshDiscoveryItem(route, discoveryAttribution(siteOrigin())),
+        operator_type: 'third_party',
+      }));
+      resources.push(...(extra as unknown as typeof resources));
     }
 
     const response: any = {
