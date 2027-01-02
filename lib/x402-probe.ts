@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { plainDescription } from '@/lib/plain-description';
 import { ProbeBlockedError, ProbeBudgetError, safeProbeRequest } from '@/lib/probe-transport';
 import { isKaspaAddress, isKaspaNetwork, kaspaAddressMatchesNetwork } from '@/lib/kaspa-address';
 import { atomicToDecimal, isBscUsdcAsset } from '@/lib/payment-display';
@@ -50,6 +51,10 @@ export interface ProbeResult {
   paymentRequirements?: X402PaymentRequirements;
   x402Version?: string;
   options?: PaymentOption[];
+  /** resource.description from the seller's own 402 (v2 header or body), trimmed and capped at 500 chars. */
+  challengeDescription?: string;
+  /** accepts[].scheme of the selected payment option, as the seller declares it (e.g. "exact"). */
+  scheme?: string;
   methodUsed?: ProbeTransport;
   httpStatus?: number;
   postOnly?: boolean;
@@ -473,6 +478,10 @@ export function evaluateX402Challenge(
   if (evaluated.result) {
     const rawChallenge = captureRawChallenge(body, header);
     if (rawChallenge) evaluated.result = { ...evaluated.result, rawChallenge };
+    const description = challengeDescription(body, header);
+    if (description) evaluated.result = { ...evaluated.result, challengeDescription: description };
+    const scheme = selectedScheme(evaluated.options, evaluated.result.paymentRequirements);
+    if (scheme) evaluated.result = { ...evaluated.result, scheme };
   }
   return evaluated;
 }
@@ -999,4 +1008,53 @@ export async function verifyFeaturedPayment(
       message: error instanceof Error ? `Blockchain verification failed: ${error.message}` : 'Blockchain verification failed',
     };
   }
+}
+
+export const CHALLENGE_DESCRIPTION_LIMIT = 500;
+
+function descriptionOf(doc: unknown): string | null {
+  if (!doc || typeof doc !== 'object') return null;
+  const record = doc as { resource?: unknown; description?: unknown };
+  const resource = record.resource;
+  const fromResource =
+    resource && typeof resource === 'object' ? (resource as { description?: unknown }).description : undefined;
+  const value = typeof fromResource === 'string' ? fromResource : typeof record.description === 'string' ? record.description : null;
+  if (value === null) return null;
+  return plainDescription(value);
+}
+
+/** Seller-published description from the 402: v2 PAYMENT-REQUIRED header first, then the JSON body. */
+export function challengeDescription(body: unknown, header: string | undefined): string | null {
+  if (header) {
+    try {
+      const fromHeader = descriptionOf(JSON.parse(Buffer.from(header, 'base64').toString('utf-8')));
+      if (fromHeader) return fromHeader;
+    } catch {
+      // Not base64 JSON.
+    }
+  }
+  if (typeof body === 'string') {
+    try {
+      return descriptionOf(JSON.parse(body));
+    } catch {
+      return null;
+    }
+  }
+  return descriptionOf(body);
+}
+
+/** Scheme declared on the accept that matches the selected payment terms. */
+export function selectedScheme(
+  options: PaymentOption[],
+  terms: X402PaymentRequirements | undefined
+): string | null {
+  if (!terms) return null;
+  const match = options.find(
+    (option) =>
+      option.network === terms.network &&
+      option.payTo.toLowerCase() === terms.payTo.toLowerCase() &&
+      option.priceAtomic === terms.priceAtomic
+  );
+  const scheme = match ? optionSchemes.get(match) ?? '' : '';
+  return scheme && /^[a-z0-9_-]{1,40}$/i.test(scheme) ? scheme : null;
 }

@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { logRequest } from '@/lib/access-log';
 import { catalogNextOffset, catalogOrderBy, catalogTransparencyFilter, catalogWindow, transparencyWhere } from '@/lib/catalog';
 import { prisma } from '@/lib/db';
+import { applySellerRefresh } from '@/lib/seller-refresh';
+import { withLiveSellerPrices } from '@/lib/seller-live-refresh';
 import { listingKindOf, publicListingWhere } from '@/lib/listing-kind';
 import { attributionSpecUrl, discoveryAttribution } from '@/lib/attribution-spec';
 import { siteOrigin } from '@/lib/discovery-docs';
@@ -14,7 +16,7 @@ export async function GET(request: NextRequest) {
     const { limit, offset } = catalogWindow(request.nextUrl.searchParams);
     const transparent = catalogTransparencyFilter(request.nextUrl.searchParams);
     const where = { ...publicListingWhere(), ...transparencyWhere(transparent) };
-    const [total, listings] = await Promise.all([
+    const [total, storedListings] = await Promise.all([
       prisma.listing.count({ where }),
       prisma.listing.findMany({
         where,
@@ -54,6 +56,8 @@ export async function GET(request: NextRequest) {
         },
       }),
     ]);
+
+    const listings = await withLiveSellerPrices(storedListings.map((listing) => applySellerRefresh(listing)));
 
     return NextResponse.json({
       version: '1.0',
