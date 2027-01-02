@@ -9,6 +9,7 @@ import {
   unwrapX402ListDetail,
 } from '@/lib/importers/map';
 import { emptyReport, type ImportReport, type ImportRow, type RequestBudget } from '@/lib/importers/types';
+import { loadFirstPartyManifest } from '@/lib/importers/first-party-manifest';
 
 export type FetchLike = (input: string, init?: RequestInit) => Promise<Response>;
 
@@ -274,15 +275,28 @@ export async function importOriginFiles(options: {
     // and caps response size.
     if (!(await options.budget.take())) {
       report.stoppedReason = 'request budget exhausted';
+      if (firstParty) console.error(`[ingest] skipped first-party update for ${origin}; stored listings preserved: request budget exhausted`);
       return report;
     }
     report.requests += 1;
     const llms = await fetchText(`${origin}/llms.txt`, options.fetchImpl);
     if (!llms.ok && llms.status === 429) {
       report.stoppedReason = llms.message;
+      if (firstParty) console.error(`[ingest] skipped first-party update for ${origin}; stored listings preserved: rate limited`);
       return report;
     }
     const hasLlmsTxt = llms.ok && llms.text.trim().length > 0;
+    if (firstParty) {
+      const rows = await loadFirstPartyManifest({
+        origin,
+        fetchImpl: options.fetchImpl,
+        budget: options.budget,
+        report,
+        hasLlmsTxt,
+      });
+      if (rows) await saveRows(report, rows, options.save);
+      continue;
+    }
     const exactTargets = (Array.isArray(originEntry) ? originInputs : [])
       .map((input) => new URL(input))
       .filter((url) => url.pathname !== '/')

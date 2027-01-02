@@ -41,9 +41,9 @@ export async function runIngestSync(options: {
   save: SaveRow;
   now?: Date;
 }): Promise<{ sipiteno: ImportReport; sellers: ImportReport; index402: ImportReport; offset: number }> {
-  // First-party llms + manifest, standard seller scans, exact warm-seller
+  // First-party llms + compact and full manifests, standard seller scans, exact warm-seller
   // files, llms.txt per origin, and one 402 Index page, with headroom.
-  const budget = new RequestBudget(76, 50);
+  const budget = new RequestBudget(77, 50);
   const sipiteno = await importOriginFiles({
     origins: FIRST_PARTY_ORIGINS,
     firstPartyOrigins: FIRST_PARTY_ORIGINS,
