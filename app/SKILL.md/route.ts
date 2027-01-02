@@ -164,6 +164,7 @@ Full attribution: ${siteUrl}/attribution
 **Standard discovery formats:**
 - OpenAPI 3.1 with x-payment-info: ${siteUrl}/openapi.json
 - x402 well-known file: ${siteUrl}/.well-known/x402
+- Full first-party x402 catalog (larger than 512 KB): ${siteUrl}/.well-known/x402.json
 - API Resource Discovery: ${siteUrl}/.well-known/ard.json
 - API Catalog: ${siteUrl}/.well-known/api-catalog
 - MCP server card: ${siteUrl}/.well-known/mcp/server-card.json

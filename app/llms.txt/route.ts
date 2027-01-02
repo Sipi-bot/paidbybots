@@ -37,6 +37,7 @@ For programmatic access, use these machine-readable formats:
 - OpenAPI 3.1: ${siteUrl}/openapi.json
 - JSON catalog (CC BY 4.0), paged with limit and offset, first-party rows first: ${siteUrl}/api/catalog?limit=1000&offset=0
 - Well-known file: ${siteUrl}/.well-known/x402
+- Full first-party x402 catalog (larger than 512 KB): ${siteUrl}/.well-known/x402.json
 - ARD format: ${siteUrl}/.well-known/ard.json
 - Agent card: ${siteUrl}/.well-known/agent-card.json
 - API catalog: ${siteUrl}/.well-known/api-catalog

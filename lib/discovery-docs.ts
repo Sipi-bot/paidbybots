@@ -1,3 +1,10 @@
+import {
+  FAST_TRACK_AMOUNT,
+  FAST_TRACK_DESCRIPTION,
+  FAST_TRACK_NETWORK,
+  FAST_TRACK_PAY_TO,
+  FAST_TRACK_PRICE_USD,
+} from '@/lib/fast-track';
 import { ATTRIBUTION_HEADER, attributionSpecUrl, discoveryAttribution } from '@/lib/attribution-spec';
 
 export function siteOrigin(): string {
@@ -81,6 +88,30 @@ export function openApiDocument(origin = siteOrigin(), email = contactEmail()) {
           responses: { '200': { description: 'Health report summary' } },
         },
       },
+      '/api/submit/fast-track': {
+        post: {
+          operationId: 'submitFastTrack',
+          summary: 'Paid fast-track listing: immediate probe, immediate listing if it passes, and the full /check diagnosis report',
+          description: FAST_TRACK_DESCRIPTION,
+          'x-payment-info': {
+            required: true,
+            price: FAST_TRACK_PRICE_USD,
+            amount: FAST_TRACK_AMOUNT,
+            asset: 'USDC',
+            network: FAST_TRACK_NETWORK,
+            payTo: FAST_TRACK_PAY_TO,
+            protocols: [{ x402: {} }],
+          },
+          requestBody: {
+            required: true,
+            content: { 'application/json': { schema: { type: 'object', required: ['endpointUrl'], properties: { endpointUrl: { type: 'string' } } } } },
+          },
+          responses: {
+            '200': { description: 'Fast-track result' },
+            '402': { description: 'Payment Required: x402 v2 challenge, ' + FAST_TRACK_PRICE_USD + ' USDC on Base' },
+          },
+        },
+      },
       '/api/catalog': {
         get: {
           operationId: 'catalog',
@@ -131,6 +162,7 @@ export function ardDocument(origin = siteOrigin()) {
       { uri: `${origin}/mcp`, methods: ['POST'], description: 'MCP server', paymentRequired: false },
       { uri: `${origin}/openapi.json`, methods: ['GET'], description: 'OpenAPI 3.1 description', paymentRequired: false },
       { uri: `${origin}/.well-known/x402`, methods: ['GET'], description: 'First-party x402 discovery file', paymentRequired: false },
+      { uri: `${origin}/.well-known/x402.json`, methods: ['GET'], description: 'Full first-party x402 catalog', paymentRequired: false },
       { uri: `${origin}/api/catalog`, methods: ['GET'], description: 'CC BY 4.0 catalog', paymentRequired: false },
       { uri: attributionSpecUrl(origin), methods: ['GET'], description: `Attribution spec for ${ATTRIBUTION_HEADER}`, paymentRequired: false, attribution: discoveryAttribution(origin) },
     ],
