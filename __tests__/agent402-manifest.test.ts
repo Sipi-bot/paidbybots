@@ -1,99 +1,100 @@
-import {
-  COMPACT_DESCRIPTION_CHARS,
-  MANIFEST_LIMIT_BYTES,
-  compactWellKnownManifest,
-  fullWellKnownManifest,
-  manifestBytes,
-  type WellKnownResource,
-} from '@/lib/well-known-manifest';
+const mockFindMany = jest.fn();
+jest.mock('@/lib/db', () => ({ prisma: { listing: { findMany: (...args: unknown[]) => mockFindMany(...args) } } }));
+
+import { MANIFEST_LIMIT_BYTES } from '@/lib/well-known-manifest';
 import { openApiDocument } from '@/lib/discovery-docs';
 import {
   FAST_TRACK_AMOUNT,
-  FAST_TRACK_PAY_TO,
   FAST_TRACK_PRICE_USD,
 } from '@/lib/fast-track';
+import { GET as getManifest } from '@/app/.well-known/x402/route';
+import { GET as getCatalog } from '@/app/.well-known/x402.json/route';
 
+const ORIGIN = 'https://paidbybots.com';
 const OPERATOR_PAY_TO = '0xD9F5d6c343cD83e1B35D5ae4039A1213cB9c3ef2';
 const RETIRED = '0x' + 'e30f';
+const CATALOG_URL = ORIGIN + '/.well-known/x402.json';
 
-// 1100 catalog-sized entries with long descriptions, like the live manifest (~680 KB).
-function fixture(n = 1100): WellKnownResource[] {
-  const rows: WellKnownResource[] = [];
-  for (let i = 0; i < n; i++) {
-    rows.push({
-      url: `https://sipiteno.com/api/x402/tool-${i}`,
-      method: i % 5 === 0 ? 'POST' : 'GET',
-      price: '0.005',
-      asset: 'USDC',
-      network: 'eip155:8453',
-      payTo: OPERATOR_PAY_TO.toLowerCase(),
-      description: `tool-${i}: deterministic check for agents before they act. `.repeat(8) + 'Params: a= (required), b=. $0.005 on Base.',
-    });
-  }
-  rows.push({
-    url: 'https://paidbybots.com/api/submit/fast-track',
-    method: 'POST',
-    price: FAST_TRACK_PRICE_USD,
+// 1100 catalog-sized entries with long descriptions, like the live catalog (~680 KB).
+function fixture(n = 1100) {
+  return Array.from({ length: n }, (_, i) => ({
+    endpointUrl: 'https://sipiteno.com/api/x402/tool-' + i,
+    method: i % 5 === 0 ? 'POST' : 'GET',
+    priceUsd: '0.005',
     asset: 'USDC',
     network: 'eip155:8453',
-    payTo: FAST_TRACK_PAY_TO,
-    description: 'Paid fast-track gets an immediate probe, an immediate listing if it passes, and the full /check diagnosis report saved on the listing.',
-  });
-  return rows;
+    payTo: OPERATOR_PAY_TO.toLowerCase(),
+    description: ('tool-' + i + ': deterministic check for agents before they act. ').repeat(8),
+  }));
 }
 
-function checkCompact(full: ReturnType<typeof fullWellKnownManifest>, compact: ReturnType<typeof compactWellKnownManifest>) {
-  const errors: string[] = [];
-  const bytes = manifestBytes(compact);
-  if (!(bytes < MANIFEST_LIMIT_BYTES)) errors.push(`compact manifest is ${bytes} bytes`);
-  if (compact.version !== full.version) errors.push('version changed');
-  if (JSON.stringify(compact.attribution) !== JSON.stringify(full.attribution)) errors.push('attribution changed');
-  if (compact.resources.length !== full.resources.length) errors.push('resource count changed');
-  full.resources.forEach((f, i) => {
-    const c = compact.resources[i];
-    if (!c) { errors.push(`missing entry ${i}`); return; }
-    for (const k of ['url', 'method', 'price', 'asset', 'network', 'payTo'] as const) {
-      if (c[k] !== f[k]) errors.push(`entry ${i} ${k} changed`);
+beforeEach(() => {
+  mockFindMany.mockReset();
+  mockFindMany.mockResolvedValue(fixture());
+});
+
+describe('PaidByBots /.well-known/x402', () => {
+  it('lists only PaidByBots own paid route on the same host', async () => {
+    const res = await getManifest();
+    expect(res.status).toBe(200);
+    const text = await res.text();
+    const doc = JSON.parse(text);
+    expect(Buffer.byteLength(text)).toBeLessThan(MANIFEST_LIMIT_BYTES);
+    expect(doc.version).toBe(1);
+    expect(doc.resources).toHaveLength(1);
+    for (const r of doc.resources) {
+      expect(new URL(r.url).host).toBe('paidbybots.com');
     }
-    if (!f.description.startsWith(c.description.replace(/\u2026$/, '').trimEnd())) errors.push(`entry ${i} description is not a prefix of the full one`);
-  });
-  return errors;
-}
+    expect(doc.resources[0]).toMatchObject({
+      url: ORIGIN + '/api/submit/fast-track',
+      method: 'POST',
+      price: '0.25',
+      payTo: OPERATOR_PAY_TO,
+      accepts: [{
+        scheme: 'exact',
+        network: 'eip155:8453',
+        amount: FAST_TRACK_AMOUNT,
+        payTo: OPERATOR_PAY_TO,
+      }],
+    });
+    expect(doc.instructions).toContain(CATALOG_URL);
+    expect(res.headers.get('link')).toBe('<' + CATALOG_URL + '>; rel="related"');
 
-describe('Agent402 manifest size guard', () => {
-  it('compacts a catalog-sized manifest under 512 KB and keeps every entry consistent', () => {
+    const openapi = openApiDocument() as { paths: Record<string, Record<string, unknown>> };
+    expect(openapi.paths[new URL(doc.resources[0].url).pathname]?.post).toBeDefined();
+  });
+
+  it('keeps the full catalog reachable at /.well-known/x402.json', async () => {
     const rows = fixture();
-    const full = fullWellKnownManifest(rows);
-    expect(manifestBytes(full)).toBeGreaterThan(MANIFEST_LIMIT_BYTES);
-    const compact = compactWellKnownManifest(rows);
-    expect(checkCompact(full, compact)).toEqual([]);
-    expect(compact.full_manifest).toBe('https://paidbybots.com/.well-known/x402.json');
-    expect(JSON.parse(JSON.stringify(compact))).toEqual(compact);
-    const ft = compact.resources.find(r => r.url === 'https://paidbybots.com/api/submit/fast-track');
-    expect(ft?.price).toBe(FAST_TRACK_PRICE_USD);
-    expect(ft?.payTo).toBe(OPERATOR_PAY_TO);
+    const res = await getCatalog();
+    expect(res.status).toBe(200);
+    const doc = await res.json();
+    expect(mockFindMany).toHaveBeenCalledWith(expect.objectContaining({
+      where: { verified402: true, operatorType: 'first_party' },
+    }));
+    expect(doc.version).toBe(1);
+    expect(doc.resources).toHaveLength(rows.length + 1);
+    expect(doc.resources.slice(0, -1)).toEqual(rows.map(r => ({
+      url: r.endpointUrl,
+      method: r.method,
+      price: r.priceUsd,
+      asset: r.asset,
+      network: r.network,
+      payTo: r.payTo,
+      description: r.description,
+    })));
+    const manifest = await (await getManifest()).json();
+    const { accepts, ...entry } = manifest.resources[0];
+    expect(accepts).toHaveLength(1);
+    expect(doc.resources[doc.resources.length - 1]).toEqual(entry);
   });
 
-  it('shortens descriptions to at most the compact length', () => {
-    const compact = compactWellKnownManifest(fixture(50));
-    for (const r of compact.resources) expect(r.description.length).toBeLessThanOrEqual(COMPACT_DESCRIPTION_CHARS);
-  });
-
-  it('detects a dropped, altered or oversized manifest', () => {
-    const rows = fixture();
-    const full = fullWellKnownManifest(rows);
-    const compact = compactWellKnownManifest(rows);
-    const dropped = { ...compact, resources: compact.resources.slice(1) };
-    expect(checkCompact(full, dropped).length).toBeGreaterThan(0);
-    const altered = JSON.parse(JSON.stringify(compact));
-    altered.resources[3].price = '9.99';
-    expect(checkCompact(full, altered).length).toBeGreaterThan(0);
-    expect(checkCompact(full, full as typeof compact).some(e => e.includes('bytes'))).toBe(true);
-  });
-
-  it('serves no retired wallet', () => {
-    const compact = compactWellKnownManifest(fixture(20));
-    expect(JSON.stringify(compact).toLowerCase()).not.toContain(RETIRED);
+  it('serves no retired wallet', async () => {
+    for (const res of [await getManifest(), await getCatalog()]) {
+      expect(res.status).toBe(200);
+      const text = [await res.text(), JSON.stringify(Array.from(res.headers.entries()))].join('');
+      expect(text.toLowerCase().split(RETIRED).length - 1).toBe(0);
+    }
     expect(JSON.stringify(openApiDocument()).toLowerCase()).not.toContain(RETIRED);
   });
 });

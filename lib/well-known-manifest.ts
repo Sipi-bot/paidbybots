@@ -1,14 +1,12 @@
 import { prisma } from '@/lib/db';
 import { siteOrigin } from '@/lib/discovery-docs';
-import { fastTrackWellKnownResource } from '@/lib/fast-track';
+import { fastTrackChallenge, fastTrackWellKnownResource } from '@/lib/fast-track';
 import { discoveryAttribution } from '@/lib/attribution-spec';
 
-// Agent402 and similar crawlers refuse discovery documents over 512 KB.
-// /.well-known/x402 serves a compact manifest (same entries, same fields, descriptions
-// shortened); the full manifest with complete descriptions stays at /.well-known/x402.json.
+// Agent402 lists only routes on the registered origin and refuses discovery documents over 512 KB.
+// /.well-known/x402 lists only PaidByBots' own paid route; the full catalog with complete
+// descriptions is at /.well-known/x402.json.
 export const MANIFEST_LIMIT_BYTES = 512 * 1024;
-export const COMPACT_DESCRIPTION_CHARS = 160;
-const COMPACT_TARGET_BYTES = 440 * 1024;
 
 export type WellKnownResource = {
   url: string;
@@ -24,7 +22,6 @@ export type WellKnownManifest = {
   version: 1;
   attribution: ReturnType<typeof discoveryAttribution>;
   resources: WellKnownResource[];
-  full_manifest?: string;
 };
 
 export async function loadWellKnownResources(origin = siteOrigin()): Promise<WellKnownResource[]> {
@@ -59,31 +56,14 @@ export function fullWellKnownManifest(resources: WellKnownResource[], origin = s
   };
 }
 
-export function shortenDescription(text: string, max: number): string {
-  if (max <= 0) return '';
-  if (text.length <= max) return text;
-  if (max === 1) return '\u2026';
-  const cut = text.slice(0, max - 1);
-  const space = cut.lastIndexOf(' ');
-  return (space > max * 0.6 ? cut.slice(0, space) : cut).trimEnd() + '\u2026';
-}
-
-export function manifestBytes(doc: unknown): number {
-  return Buffer.byteLength(JSON.stringify(doc));
-}
-
-export function compactWellKnownManifest(resources: WellKnownResource[], origin = siteOrigin()): WellKnownManifest {
-  const build = (max: number): WellKnownManifest => ({
-    version: 1,
+export function ownWellKnownManifest(origin = siteOrigin()) {
+  const own = fastTrackWellKnownResource(origin);
+  return {
+    version: 1 as const,
+    x402Version: 2,
     attribution: discoveryAttribution(origin),
-    full_manifest: `${origin}/.well-known/x402.json`,
-    resources: resources.map(r => ({ ...r, description: shortenDescription(r.description, max) })),
-  });
-  let max = COMPACT_DESCRIPTION_CHARS;
-  let doc = build(max);
-  while (manifestBytes(doc) > COMPACT_TARGET_BYTES && max > 0) {
-    max = Math.floor(max / 2);
-    doc = build(max);
-  }
-  return doc;
+    // x402scan documents the optional "instructions" field for additional guidance.
+    instructions: 'Full PaidByBots catalog of listed seller endpoints: ' + origin + '/.well-known/x402.json',
+    resources: [{ ...own, accepts: fastTrackChallenge(own.url).accepts }],
+  };
 }
